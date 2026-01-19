@@ -39,6 +39,30 @@ function isSubscriptionActive(subscription: TSubscription | null): boolean {
 }
 
 /**
+ * Проверка прав администратора
+ * Глобальный админ: u_role === "4"
+ * Администратор команды: admin_id === u_id
+ */
+function canManageSubscription(
+  user: { u_id: string; u_role: string } | null,
+  teamAdminId: string | null
+): boolean {
+  if (!user) return false
+  
+  // Глобальный администратор (u_role = "4") может управлять подписками всех команд
+  if (user.u_role === '4') {
+    return true
+  }
+  
+  // Администратор команды может управлять подпиской своей команды
+  if (teamAdminId && teamAdminId === String(user.u_id)) {
+    return true
+  }
+  
+  return false
+}
+
+/**
  * Хук для проверки подписки команды
  * Автоматически проверяет подписку при изменении текущей команды
  */
@@ -47,6 +71,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
   const teamSubscription = useTeamStore(state => state.teamSubscription)
   const subscriptionLoading = useTeamStore(state => state.subscriptionLoading)
   const checkTeamSubscription = useTeamStore(state => state.checkTeamSubscription)
+  const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
   const user = useUserStore(state => state.user)
   const pathname = usePathname()
   const lastCheckedTeamId = useRef<string | null>(null)
@@ -83,7 +108,11 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
     const daysLeft = teamSubscription?.cancellation_date 
       ? calculateDaysLeft(teamSubscription.cancellation_date)
       : 0
-    const isAdmin = currentTeam?.admin_id === user?.u_id
+    
+    // Используем getTeamAdminId для правильного определения администратора
+    const adminId = currentTeam ? getTeamAdminId(currentTeam) : null
+    // Проверяем права: глобальный админ (u_role=4) или администратор команды
+    const isAdmin = canManageSubscription(user, adminId)
 
     return {
       subscription: teamSubscription,
@@ -92,7 +121,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
       isAdmin,
       isLoading: subscriptionLoading
     }
-  }, [teamSubscription, currentTeam, user, subscriptionLoading])
+  }, [teamSubscription, currentTeam, user, subscriptionLoading, getTeamAdminId])
 
   return status
 }

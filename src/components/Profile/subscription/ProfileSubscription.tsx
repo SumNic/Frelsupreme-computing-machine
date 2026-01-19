@@ -37,8 +37,23 @@ export default function ProfileSubscription() {
   const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
   
   const adminId = currentTeam ? getTeamAdminId(currentTeam) : null
-  const isTeamAdmin = adminId === String(user?.u_id)
+  
+  // Проверяем права: глобальный админ (u_role=4) или администратор команды
+  const isTeamAdmin = (() => {
+    if (!user) return false
+    // Глобальный администратор (u_role = "4") может управлять подписками всех команд
+    if (user.u_role === '4') {
+      return true
+    }
+    // Администратор команды может управлять подпиской своей команды
+    if (adminId && adminId === String(user.u_id)) {
+      return true
+    }
+    return false
+  })()
+  
   console.log('[ProfileSubscription] adminId команды:', adminId)
+  console.log('[ProfileSubscription] user.u_role:', user?.u_role)
   console.log('[ProfileSubscription] isTeamAdmin:', isTeamAdmin)
   
   // Загружаем подписку команды, если она еще не загружена

@@ -24,11 +24,13 @@ export default function UsersPage() {
   const [copied, setCopied] = useState(false);
 
   // Код приглашения команды (group_invite_code) берется из car.details.group_invite_code или car.c_details.group_invite_code
+  // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
   // НЕ используем ref_code пользователя (uid906) - это реферальный код, не код команды
   // Если кода нет, значит он еще не сгенерирован на бэкенде при создании команды
+  const currentTeamAny = currentTeam as any
   const displayInviteCode = inviteCode || 
-                            currentTeam?.c_details?.group_invite_code || 
-                            (currentTeam as any)?.details?.group_invite_code ||
+                            currentTeamAny?.details?.group_invite_code || 
+                            currentTeam?.c_details?.group_invite_code ||
                             null;
   
   // Логируем для отладки

@@ -2,9 +2,10 @@ import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
 import teamService from '../api/team.service'
 import { tryCatch } from '../utils/tryCatch'
-import { TCreateTeamRequest, TJoinTeamRequest, TTeam } from '../types/team.types'
+import { TCreateTeamRequest, TJoinTeamRequest, TTeam, TTeamDetails } from '../types/team.types'
 import { TSubscription } from '../types/user.types'
 import ApiService from '../api/ibronevik.service'
+import { useUserStore } from './user.store'
 
 interface TState {
   currentTeam: TTeam | null
@@ -87,19 +88,36 @@ export const useTeamStore = create(
               throw { status: 'error', message: 'Failed to get team data' }
             }
 
+            // Нормализуем команду: маппим details в c_details, если c_details отсутствует
+            const teamAny = newTeam as any
+            if (!newTeam.c_details && teamAny.details) {
+              newTeam.c_details = teamAny.details as TTeamDetails
+            }
+
+            // Используем только данные с сервера, не устанавливаем admin_id локально
+            const currentUser = useUserStore.getState().user
+            console.log('[createTeam] Созданная команда с сервера:', newTeam)
+            console.log('[createTeam] admin_id команды (с сервера):', newTeam.admin_id)
+            console.log('[createTeam] u_id текущего пользователя:', currentUser?.u_id)
+            
+            if (!newTeam.admin_id) {
+              console.warn('[createTeam] ВНИМАНИЕ: admin_id не пришел с сервера! Команда может быть создана некорректно.')
+            } else {
+              console.log('[createTeam] Совпадают?', newTeam.admin_id === String(currentUser?.u_id))
+            }
+
+            // Извлекаем group_invite_code из команды (приоритет: details, потом c_details)
+            const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
+                                       newTeam?.c_details?.group_invite_code ||
+                                       null
+            console.log('[createTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
+
             set({
               currentTeam: newTeam,
               teams: [...get().teams, newTeam],
+              inviteCode: inviteCodeFromTeam,
               isLoading: false
             })
-
-            // Генерируем код приглашения для новой команды
-            try {
-              const inviteResult = await teamService.generateInviteCode(c_id)
-              set({ inviteCode: inviteResult.data.invite_code })
-            } catch (e) {
-              console.warn('Failed to generate invite code:', e)
-            }
 
             return c_id
           },
@@ -120,11 +138,23 @@ export const useTeamStore = create(
               // Получаем данные команды после присоединения
               const { data: teamData } = await teamService.getTeam(responseData.data.c_id)
 
-              const joinedTeam = teamData.data.car
+              let joinedTeam = teamData.data.car as TTeam
+              
+              // Нормализуем команду: маппим details в c_details, если c_details отсутствует
+              const teamAny = joinedTeam as any
+              if (!joinedTeam.c_details && teamAny.details) {
+                joinedTeam = { ...joinedTeam, c_details: teamAny.details as TTeamDetails }
+              }
+              
+              // Извлекаем group_invite_code из команды
+              const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
+                                         joinedTeam?.c_details?.group_invite_code ||
+                                         null
 
               set({
                 currentTeam: joinedTeam,
                 teams: [...get().teams, joinedTeam],
+                inviteCode: inviteCodeFromTeam,
                 isLoading: false
               })
 
@@ -173,12 +203,23 @@ export const useTeamStore = create(
                 })
               : allCars
 
-            const selectedTeam = get().currentTeam || teams[0] || null
+            // Нормализуем команды: маппим details в c_details
+            const normalizedTeams = teams.map(team => {
+              const teamAny = team as any
+              if (!team.c_details && teamAny.details) {
+                return { ...team, c_details: teamAny.details as TTeamDetails }
+              }
+              return team
+            })
+            
+            const selectedTeam = get().currentTeam || normalizedTeams[0] || null
             
             // Извлекаем group_invite_code из команды (car)
+            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
             // НЕ используем ref_code пользователя - это реферальный код, не код команды
-            const inviteCodeFromTeam = selectedTeam?.c_details?.group_invite_code || 
-                                       (selectedTeam as any)?.details?.group_invite_code ||
+            const selectedTeamAny = selectedTeam as any
+            const inviteCodeFromTeam = selectedTeamAny?.details?.group_invite_code || 
+                                       selectedTeam?.c_details?.group_invite_code ||
                                        null
             
             console.log('[getUserTeams] selectedTeam:', selectedTeam)
@@ -227,16 +268,23 @@ export const useTeamStore = create(
               throw { status: 'error', message: `Team with ID ${c_id} not found` }
             }
 
+            // Нормализуем команду: маппим details в c_details, если c_details отсутствует
+            // API возвращает details, но тип TTeam использует c_details
+            const teamAny = team as any
+            if (!team.c_details && teamAny.details) {
+              team.c_details = teamAny.details as TTeamDetails
+            }
+
             // Логируем структуру команды для отладки
             console.log('[getTeam] Структура команды:', team)
             console.log('[getTeam] team.c_details:', team.c_details)
-            console.log('[getTeam] team.details:', (team as any).details)
+            console.log('[getTeam] team.details (raw):', teamAny.details)
             
             // Извлекаем group_invite_code из команды (car)
+            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
             // НЕ используем ref_code пользователя - это реферальный код, не код команды
-            // API может вернуть details или c_details
-            const inviteCodeFromTeam = team.c_details?.group_invite_code || 
-                                       (team as any).details?.group_invite_code ||
+            const inviteCodeFromTeam = teamAny.details?.group_invite_code || 
+                                       team.c_details?.group_invite_code ||
                                        null
 
             console.log('[getTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
@@ -260,10 +308,17 @@ export const useTeamStore = create(
          * Установка текущей команды
          */
         setCurrentTeam: (team) => {
+          // Нормализуем команду: маппим details в c_details, если c_details отсутствует
+          const teamAny = team as any
+          if (team && !team.c_details && teamAny.details) {
+            team.c_details = teamAny.details as TTeamDetails
+          }
+          
           // Извлекаем group_invite_code из команды (car)
+          // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
           // НЕ используем ref_code пользователя - это реферальный код, не код команды
-          const inviteCodeFromTeam = team?.c_details?.group_invite_code || 
-                                     (team as any)?.details?.group_invite_code ||
+          const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
+                                     team?.c_details?.group_invite_code ||
                                      null
           
           console.log('[setCurrentTeam] team:', team)
@@ -287,10 +342,12 @@ export const useTeamStore = create(
             await get().getTeam(c_id)
 
             // Возвращаем group_invite_code из обновленной команды
+            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
             // НЕ используем ref_code пользователя - это реферальный код, не код команды
             const updatedTeam = get().currentTeam
-            const codeFromTeam = updatedTeam?.c_details?.group_invite_code || 
-                                  (updatedTeam as any)?.details?.group_invite_code ||
+            const updatedTeamAny = updatedTeam as any
+            const codeFromTeam = updatedTeamAny?.details?.group_invite_code || 
+                                  updatedTeam?.c_details?.group_invite_code ||
                                   (typeof data.invite_code === 'string' ? data.invite_code : undefined)
 
             if (codeFromTeam && typeof codeFromTeam === 'string') {
@@ -315,14 +372,24 @@ export const useTeamStore = create(
         getTeamAdminId: (team: TTeam) => {
           console.log('[getTeamAdminId] team:', team)
           console.log('[getTeamAdminId] team.admin_id:', team.admin_id)
+          console.log('[getTeamAdminId] team.u_id:', team.u_id)
           
           // Используем admin_id если есть
           if (team.admin_id) {
-            console.log('[getTeamAdminId] Возвращаем admin_id:', team.admin_id)
-            return team.admin_id
+            const adminId = String(team.admin_id)
+            console.log('[getTeamAdminId] Возвращаем admin_id (как строку):', adminId)
+            return adminId
+          }
+          
+          // Если admin_id нет, берем первый элемент из массива u_id (администратор команды)
+          if (team.u_id && Array.isArray(team.u_id) && team.u_id.length > 0) {
+            const adminId = String(team.u_id[0])
+            console.log('[getTeamAdminId] Возвращаем первый u_id из массива (как строку):', adminId)
+            return adminId
           }
           
           console.warn('[getTeamAdminId] Не удалось определить admin_id, возвращаем пустую строку')
+          console.warn('[getTeamAdminId] team объект:', JSON.stringify(team, null, 2))
           return ''
         },
 

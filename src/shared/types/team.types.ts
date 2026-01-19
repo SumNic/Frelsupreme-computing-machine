@@ -20,7 +20,8 @@ export type TTeam = {
   c_name: string
   c_state: string
   c_details: TTeamDetails
-  admin_id: string
+  admin_id?: string  // опционально, может отсутствовать
+  u_id?: string[]    // массив ID пользователей команды (первый элемент - администратор)
   created_at?: string
   members?: TTeamMember[]
 }
