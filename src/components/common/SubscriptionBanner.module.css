@@ -1,0 +1,94 @@
+.banner {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.banner.animate {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.banner.warning {
+  background-color: #fef3c7;
+  border: 1px solid #fbbf24;
+  color: #92400e;
+}
+
+.banner.error {
+  background-color: #fee2e2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+}
+
+.bannerContent {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.bannerIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.bannerMessage {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.bannerButton {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  white-space: nowrap;
+}
+
+.banner.warning .bannerButton {
+  background-color: #f59e0b;
+  color: white;
+}
+
+.banner.warning .bannerButton:hover {
+  background-color: #d97706;
+}
+
+.banner.error .bannerButton {
+  background-color: #ef4444;
+  color: white;
+}
+
+.banner.error .bannerButton:hover {
+  background-color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .bannerContent {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bannerButton {
+    width: 100%;
+  }
+}

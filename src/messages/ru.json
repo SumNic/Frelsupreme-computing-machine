@@ -1,0 +1,705 @@
+{
+    "common": {
+        "minutesOnly": "{minutes}м",
+        "hoursOnly": "{hours}ч",
+        "hoursMinutes": "{hours}ч {minutes}м",
+        "selectPeriod": "Выберите период",
+        "clear": "Очистить",
+        "error": "Ошибка",
+        "close": "Закрыть",
+        "weekdays": {
+            "mon": "Пн",
+            "tue": "Вт",
+            "wed": "Ср",
+            "thu": "Чт",
+            "fri": "Пт",
+            "sat": "Сб",
+            "sun": "Вс"
+        },
+        "months": {
+            "0": "Январь",
+            "1": "Февраль",
+            "2": "Март",
+            "3": "Апрель",
+            "4": "Май",
+            "5": "Июнь",
+            "6": "Июль",
+            "7": "Август",
+            "8": "Сентябрь",
+            "9": "Октябрь",
+            "10": "Ноябрь",
+            "11": "Декабрь"
+        }
+    },
+    "landing": {
+        "header": {
+            "logo": "Мониторинг",
+            "login": "Войти",
+            "signup": "Начать бесплатно",
+            "language": "Язык"
+        },
+        "hero": {
+            "title": "Повысьте свою продуктивность с помощью умной аналитики",
+            "description": "Автоматически отслеживайте рабочее время, анализируйте активность и повышайте эффективность с помощью нашей интеллектуальной системы мониторинга.",
+            "tryFree": "Попробовать бесплатно",
+            "seeDemo": "Посмотреть демо",
+            "stats": {
+                "rating": "Рейтинг 4.9/5",
+                "users": "10,000+ пользователей"
+            },
+            "dashboardTitle": "Панель",
+            "stat1": "8ч 32м",
+            "stat2": "85%",
+            "label1": "Сегодня",
+            "label2": "Продуктивность"
+        },
+        "features": {
+            "title": "Мощные функции для максимальной эффективности",
+            "description": "Все инструменты, необходимые для мониторинга и повышения продуктивности",
+            "feature1": {
+                "title": "Автоматический учет времени",
+                "description": "Отслеживайте время в приложениях и на сайтах без ручного ввода."
+            },
+            "feature2": {
+                "title": "Детальная аналитика",
+                "description": "Подробные отчеты с диаграммами и графиками для анализа рабочих привычек."
+            },
+            "feature3": {
+                "title": "Управление командой",
+                "description": "Отслеживайте активность сотрудников и оптимизируйте процессы."
+            },
+            "feature4": {
+                "title": "Безопасность данных",
+                "description": "Ваши данные защищены современными методами шифрования."
+            }
+        },
+        "benefits": {
+            "title": "Почему выбирают нас",
+            "description": "Наша платформа помогает тысячам пользователей оптимизировать рабочие процессы и достигать результатов",
+            "benefit1": "Повышение продуктивности на 30%",
+            "benefit2": "Автоматизированный учет времени",
+            "benefit3": "Детальная аналитика активности",
+            "benefit4": "Управление командными проектами",
+            "benefit5": "Безопасное хранение данных",
+            "benefit6": "Интеграция с инструментами",
+            "stats": {
+                "users": "Активных пользователей",
+                "companies": "Доверяющих компаний",
+                "uptime": "Аптайм",
+                "support": "Поддержка"
+            }
+        },
+        "howItWorks": {
+            "title": "Как это работает",
+            "description": "Простой процесс настройки в 3 шага",
+            "step1": {
+                "title": "Регистрация",
+                "description": "Создайте аккаунт за 30 секунд и получите доступ."
+            },
+            "step2": {
+                "title": "Настройка",
+                "description": "Установите приложение и настройте параметры."
+            },
+            "step3": {
+                "title": "Анализ",
+                "description": "Получайте отчеты и повышайте свою продуктивность."
+            }
+        },
+        "cta": {
+            "title": "Готовы повысить свою продуктивность?",
+            "description": "Присоединяйтесь к тысячам пользователей",
+            "button": "Начать бесплатно"
+        },
+        "Footer": {
+            "brand": {
+                "title": "Мониторинг Панель",
+                "description": "Умная система мониторинга для команд"
+            },
+            "links": {
+                "product": {
+                    "title": "Продукт",
+                    "items": {
+                        "features": "Функции",
+                        "pricing": "Цены",
+                        "security": "Безопасность"
+                    }
+                },
+                "support": {
+                    "title": "Поддержка",
+                    "items": {
+                        "docs": "Документация",
+                        "help": "Помощь",
+                        "contacts": "Контакты"
+                    }
+                },
+                "company": {
+                    "title": "Компания",
+                    "items": {
+                        "about": "О нас",
+                        "blog": "Блог",
+                        "careers": "Карьера"
+                    }
+                }
+            },
+            "copyright": "Все права защищены"
+        }
+    },
+    "subscription": {
+        "expiringWarning": "Ваша подписка истекает через {days} дней. Продлите для сохранения доступа.",
+        "expiringSoon": "Подписка истекает через {days} дня!",
+        "renewNow": "Продлить сейчас",
+        "expired": "Подписка истекла. Доступ ограничен",
+        "expiredMessage": "Для продолжения работы необходимо продлить подписку.",
+        "paySubscription": "Оплатить подписку",
+        "learnMore": "Узнать больше",
+        "blockedMessage": "Для доступа к системе необходимо активировать подписку.",
+        "blockedMessageManager": "Подписка команды истекла. Свяжитесь с администратором команды для продления подписки."
+    },
+    "teamSetup": {
+        "title": "Настройка команды",
+        "subtitle": "Создайте новую команду или присоединитесь к существующей",
+        "createTitle": "Создать команду",
+        "createDescription": "Вы станете администратором новой команды",
+        "joinTitle": "Присоединиться к команде",
+        "joinDescription": "Введите код приглашения от вашего администратора",
+        "teamNameLabel": "Название команды",
+        "teamNamePlaceholder": "Введите название команды",
+        "inviteCodeLabel": "Код приглашения",
+        "inviteCodePlaceholder": "Введите код приглашения",
+        "createTeam": "Создать команду",
+        "joinTeam": "Присоединиться",
+        "creating": "Создание...",
+        "joining": "Присоединение...",
+        "back": "Назад",
+        "inviteCode": "Код приглашения",
+        "copy": "Скопировать",
+        "copied": "Скопировано!",
+        "continue": "Продолжить",
+        "createSuccess": {
+            "title": "Команда создана!",
+            "message": "Поделитесь кодом приглашения с другими менеджерами"
+        },
+        "errors": {
+            "teamNameRequired": "Введите название команды",
+            "inviteCodeRequired": "Введите код приглашения",
+            "createFailed": "Не удалось создать команду",
+            "joinFailed": "Не удалось присоединиться к команде",
+            "invalidCode": "Команда с таким кодом не найдена"
+        }
+    },
+    "auth": {
+        "branding": "Мониторинг",
+        "login": {
+            "title": "Вход",
+            "subtitle": "Введите свои учетные данные",
+            "emailLabel": "Электронная почта",
+            "emailPlaceholder": "your@email.com",
+            "passwordLabel": "Пароль",
+            "passwordPlaceholder": "Введите пароль",
+            "rememberMe": "Запомнить меня",
+            "forgotPassword": "Забыли пароль?",
+            "submit": "Войти",
+            "noAccount": "Нет аккаунта?",
+            "hasAccount": "Войти",
+            "errors": {
+                "emptyFields": "Заполните все поля",
+                "wrongPassword": "Неверный пароль",
+                "unauthorized": "Неверные учетные данные",
+                "unknown": "Ошибка при входе. Попробуйте еще раз"
+            }
+        },
+        "register": {
+            "title": "Регистрация",
+            "subtitle": "Создайте новый аккаунт",
+            "nameLabel": "Имя",
+            "namePlaceholder": "Ваше имя",
+            "emailLabel": "Электронная почта",
+            "emailPlaceholder": "your@email.com",
+            "passwordLabel": "Пароль",
+            "passwordPlaceholder": "Придумайте пароль",
+            "confirmPasswordLabel": "Подтвердите пароль",
+            "confirmPasswordPlaceholder": "Повторите пароль",
+            "agree": "Я согласен с",
+            "terms": "условиями использования",
+            "submit": "Зарегистрироваться",
+            "hasAccount": "Уже есть аккаунт?",
+            "noAccount": "Зарегистрироваться",
+            "success": "Регистрация успешна! Теперь войдите в систему.",
+            "goToLogin": "OK",
+            "errors": {
+                "emptyFields": "Заполните все поля",
+                "passwordsDontMatch": "Пароли не совпадают",
+                "termsRequired": "Необходимо согласие с условиями использования"
+            }
+        }
+    },
+    "overview": {
+        "totalTime": "Общее время",
+        "timeChange": "+12% по сравнению со вчерашним днем",
+        "avgProductivity": "Средняя продуктивность",
+        "activeEmployees": "Активных сотрудников",
+        "currentlyActive": "Сейчас в сети",
+        "productiveTime": "Продуктивное время",
+        "productivePercentage": "Ниже среднего",
+        "topAppsTitle": "Топ приложений за выбранный период",
+        "topSitesTitle": "Топ сайтов за выбранный период",
+        "noAppsData": "Пока нет данных о приложениях",
+        "noSitesData": "Пока нет данных о сайтах",
+        "noDataDescription": "Данные появятся после начала активности сотрудников",
+        "productivityTitle": "Продуктивность",
+        "productiveActivity": "Продуктивная активность",
+        "productive": "Продуктивно",
+        "neutral": "Нейтрально",
+        "distracting": "Отвлекающе",
+        "usersUsed": "{count} польз.",
+        "siteVisits": "{count} посещ.",
+        "expand": "Расширить",
+        "collapse": "Свернуть"
+    },
+    "sections": {
+        "sectionSystemUsers": "Пользователи Системы",
+        "sectionUsedApps": "Используемые Приложения",
+        "sectionVisitedSites": "Посещённые сайты",
+        "sectionUsersActivity": "Активность Пользователей",
+        "sectionUserWebsites": "Посещённые сайты",
+        "sectionUserApps": "Использованные приложения",
+        "inviteCodeLabel": "Код приглашения:",
+        "copyInviteCode": "Скопировать код",
+        "copy": "Копировать",
+        "copied": "Скопировано",
+        "loading": "Загрузка...",
+        "inviteCodeNotGenerated": "Код будет сгенерирован на бэкенде"
+    },
+    "tableControls": {
+        "tableSearchUsers": "Поиск пользователей...",
+        "filters": "Фильтры",
+        "export": "Экспорт",
+        "apply": "Применить",
+        "reset": "Сбросить"
+    },
+    "UsersTable": {
+        "name": "Имя",
+        "status": "Статус",
+        "activeTime": "Активное время",
+        "productiveTime": "Продуктивное время",
+        "productivity": "Продуктивность",
+        "lastActivity": "Последняя активность",
+        "online": "Онлайн",
+        "idle": "Неактивен",
+        "offline": "Оффлайн",
+        "activeTimeFrom": "Активность от:",
+        "activeTimeTo": "Активность до:",
+        "tableSearchUsers": "Поиск пользователей...",
+        "deleteSelected": "Удалить выбранных пользователей",
+        "clearSelected":"Очистить выбранных пользователей", 
+        "storage": "Используемое место"
+    },
+    "ApplicationsTable": {
+        "columns": {
+            "name": "Приложение",
+            "category": "Категория",
+            "usageTime": "Время использования",
+            "usagePercent": "Процент использования",
+            "sessions": "Сессии"
+        },
+        "categories": {
+            "productive": "Продуктивно",
+            "neutral": "Нейтрально",
+            "distracting": "Отвлекает"
+        },
+        "searchPlaceholder": "Поиск приложений...",
+        "filter": {
+            "category": "Категория",
+            "minTime": "Время от (В минутах)"
+        }
+    },
+    "websitesTable": {
+        "columns": {
+            "website": "Веб-сайт",
+            "category": "Категория",
+            "timeSpent": "Время",
+            "visits": "Посещения",
+            "lastVisit": "Последнее посещение",
+            "productivity": "Продуктивность",
+            "usagePercent": "Использование"
+        },
+        "categories": {
+            "productive": "Продуктивно",
+            "neutral": "Нейтрально",
+            "distracting": "Отвлекает"
+        },
+        "productivity": {
+            "high": "Высокая",
+            "medium": "Средняя",
+            "low": "Низкая"
+        },
+        "searchPlaceholder": "Поиск сайтов...",
+        "filter": {
+            "category": "Категория",
+            "minTime": "Время от (В минутах)"
+        }
+    },
+    "officeUserTimeline": {
+        "totalTime": "Общее время",
+        "categories": {
+            "productive": "Продуктивно",
+            "neutral": "Нейтрально",
+            "distracting": "Отвлекает"
+        }
+    },
+    "settings": {
+        "general": {
+            "title": "Основные настройки",
+            "options": {
+                "idleTimeout": {
+                    "title": "Тайм-аут бездействия (минуты)",
+                    "description": "Время неактивности пользователя до завершения сессии (в минутах)."
+                },
+                "screenshotTimeout": {
+                    "title": "Таймер скриншота (секунды)",
+                    "description": "Задержка перед снятием скриншота после начала действия (в секундах)."
+                },
+                "storagePeriod": {
+                    "title": "Хранение данных (дни)",
+                    "description": "Срок хранения данных перед автоматическим удалением (в днях)."
+                }
+            }
+        },
+        "categorization": {
+            "title": "Правила категоризации",
+            "sites": "Сайты",
+            "apps": "Приложения",
+            "addRule": "Добавить правило"
+        },
+        "categories": {
+            "productive": "Продуктивно",
+            "distracting": "Отвлекает",
+            "neutral": "Нейтрально"
+        },
+        "privacy": {
+            "title": "Конфиденциальность",
+            "options": {
+                "windowTitles": {
+                    "title": "Заголовки окон",
+                    "description": "Отслеживать активные заголовки окон"
+                },
+                "websiteURLs": {
+                    "title": "URL сайтов",
+                    "description": "Сохранять адреса посещённых сайтов"
+                },
+                "incognito": {
+                    "title": "Инкогнито режим",
+                    "description": "Временно приостанавливать отслеживание"
+                }
+            }
+        }
+    },
+    "tabs": {
+        "overview": "Обзор",
+        "users": "Пользователи",
+        "applications": "Приложения",
+        "websites": "Сайты",
+        "timelines": "Шкала",
+        "settings": "Настройки"
+    },
+    "OfficeHeader": {
+        "title": "Мониторинг",
+        "today": "Сегодня",
+        "user": "Пользователь",
+        "team": "Команда"
+    },
+    "UserDropdown": {
+        "profile": "Профиль",
+        "settings": "Настройки",
+        "logout": "Выйти"
+    },
+    "profile": {
+        "back": "Назад"
+    },
+    "profileTabs": {
+        "profile": "Профиль",
+        "subscription": "Подписка",
+        "settings": "Настройки"
+    },
+    "profileOverview": {
+        "title": "Информация профиля",
+        "edit": "Изменить",
+        "save": "Сохранить",
+        "saveSuccess": "Данные успешно сохранены",
+        "close": "Закрыть",
+        "fullName": "Полное имя",
+        "phone": "Телефон",
+        "phoneInvalid": "Телефон должен содержать минимум 10 символов",
+        "selectCity": "Введите название города...",
+        "noCitiesFound": "Города не найдены",
+        "cityNotFound": "Выбранный город не найден в справочнике",
+        "position": "Должность",
+        "department": "Отдел",
+        "location": "Местоположение",
+        "registeredAt": "Дата регистрации: {date}",
+        "notAvailable": "Не указано"
+    },
+    "profileSubscription": {
+        "currentSubscription": "Текущая подписка",
+        "noSubscription": "Подписка отсутствует",
+        "noSubscriptionAdminText": "У вашей команды нет активной подписки. Создайте подписку, чтобы получить доступ ко всем функциям системы.",
+        "noSubscriptionManagerText": "У вашей команды нет активной подписки. Обратитесь к администратору команды для создания подписки.",
+        "createSubscription": "Создать подписку",
+        "adminRole": "Администратор",
+        "onlyAdminCanManage": "Только администратор команды может управлять подпиской",
+        "plan": {
+            "corporate": "Корпоративный план",
+            "professional": "Профессиональный план"
+        },
+        "status": {
+            "active": "Активна",
+            "paid": "Оплачено",
+            "ended": "Закончена"
+        },
+        "perYear": "в год",
+        "validUntil": "Действует до",
+        "daysLeft": "{days} дней осталось",
+        "includedFeatures": "Включенные возможности:",
+        "features": [
+            "Неограниченное количество пользователей",
+            "Расширенная аналитика",
+            "Экспорт отчетов",
+            "Приоритетная поддержка",
+            "API доступ",
+            "Кастомизация интерфейса"
+        ],
+        "renew": "Продлить подписку",
+        "changePlan": "Изменить план",
+        "usage": {
+            "title": "Использование",
+            "users": "Пользователи",
+            "storage": "Хранилище",
+            "api": "API запросы",
+            "details": "Подробная статистика"
+        },
+        "paymentHistory": {
+            "title": "История платежей"
+        },
+        "changeplanmodal": {
+            "title": "Изменить тариф",
+            "selectPlan": "Выберите тариф",
+            "paymentMethods": "Способы оплаты",
+            "sbp": "СБП — QR",
+            "addCard": "Добавить карту",
+            "pay": "Оплатить"
+        },
+        "renewsubscriptionmodal": {
+            "title": "Продлить подписку",
+            "price": "50 000 ₽ / год",
+            "paymentMethods": "Способы оплаты",
+            "sbp": "СБП — QR",
+            "addCard": "Добавить карту",
+            "pay": "Оплатить"
+        },
+        "addcardmodal": {
+            "title": "Добавить карту",
+            "cardNumber": "Номер карты",
+            "expiry": "Срок действия",
+            "cvc": "CVC",
+            "setAsPrimary": "Сделать основным способом оплаты",
+            "cancel": "Отмена",
+            "save": "Сохранить",
+            "errors": {
+                "cardNumber": "Введите корректный номер карты (16 цифр)",
+                "expiry": "Введите срок в формате ММ/ГГ",
+                "cvc": "Введите CVC (3 цифры)"
+            }
+        }
+    },
+    "profileSettings": {
+        "save": "Сохранить настройки",
+    "saving": "Сохранение...",
+        "localization": {
+            "title": "Локализация",
+            "language": "Язык интерфейса",
+            "timezone": "Часовой пояс",
+            "dateFormat": "Формат даты",
+            "timeFormat": "Формат времени",
+            "ru": "🇷🇺 Русский",
+            "en": "🇺🇸 English",
+            "datePreview": "31.12.2024",
+            "time24": "24-часовой (15:30)",
+            "time12": "12-часовой (03:30 PM)"
+        },
+        "notifications": {
+            "title": "Уведомления",
+            "email": {
+                "label": "Email уведомления",
+                "desc": "Получать уведомления на почту"
+            },
+            "push": {
+                "label": "Push уведомления",
+                "desc": "Уведомления в браузере"
+            },
+            "reports": {
+                "label": "Отчеты",
+                "desc": "Еженедельные отчеты"
+            },
+            "alerts": {
+                "label": "Алерты",
+                "desc": "Критические уведомления"
+            }
+        },
+        "security": {
+            "title": "Безопасность",
+            "changePassword": "Изменить пароль",
+            "setup2FA": "Настроить 2FA",
+            "sessions": "Активные сессии",
+            "currentSession": "Текущая сессия",
+            "sessionDesc": "Chrome на Windows • Москва",
+            "active": "Активна"
+        }
+    },
+    "categories": {
+        "title": "Правила",
+        "subtitle": "Управление правилами для сайтов и программ — нажмите правило для редактирования.",
+        "searchPlaceholder": "Поиск правил или паттерна...",
+        "addRule": "Добавить правило",
+        "sites": "Сайты",
+        "programs": "Программы",
+        "noSiteRules": "Правил для сайтов нет",
+        "noProgramRules": "Правил для программ нет",
+        "deleteRuleConfirm": "Удалить правило?",
+        "deleteCategoryConfirm": "Удалить категорию?",
+        "editRule": "Редактировать правило",
+        "addRuleModalTitle": "Добавить правило",
+        "editCategories": "Редактировать категории",
+        "name": "Имя",
+        "pattern": "Паттерн (substring или regex)",
+        "patternPlaceholder": "например youtube.com или ^.*youtube\\.com.*$",
+        "type": "Тип",
+        "site": "Сайт",
+        "program": "Программа",
+        "category": "Категория",
+        "none": "— Нет —",
+        "fillNameAndPattern": "Заполните имя и паттерн",
+        "cancel": "Отмена",
+        "delete": "Удалить",
+        "close": "Закрыть",
+        "save": "Сохранить",
+        "categoriesTitle": "Категории",
+        "color": "Цвет",
+        "addChild": "Добавить вложенную",
+        "productivityTitle": "Полезность",
+        "productivity": {
+            "productive": "Продуктивно",
+            "neutral": "Нейтрально",
+            "distracting": "Отвлекает"
+        },
+        "expand": "Развернуть",
+        "collapse": "Свернуть",
+        "pickSite": "Выбрать сайт",
+        "pickProgram": "Выбрать программу",
+        "saving": "Сохранение...",
+        "savedSuccessfully": "Настройки сохранены",
+        "saveFailed": "Не удалось сохранить настройки",
+        "clearAll": "Очистить все",
+        "clearCategoriesConfirm": "Очистить все категории?",
+        "clearedSuccessfully": "Все категории успешно очищены",
+        "clearFailed": "Ошибка при очистке",
+        "deletedSuccessfully": "Категория успешно удалена",
+        "deleteFailed": "Ошибка при удалении"
+    },
+    "userProfile": {
+        "back": "Назад",
+        "status": {
+            "active": "Онлайн",
+            "inactive": "Оффлайн"
+        }
+    },
+    "userStats": {
+        "activeTimeToday": {
+            "label": "Сегодня",
+            "sub": "Активное время"
+        },
+        "productivityToday": {
+            "label": "Продуктивность",
+            "sub": "Сегодня"
+        },
+        "weeklyTotal": {
+            "label": "Неделя",
+            "sub": "Норма — {goal}"
+        },
+        "sessions": {
+            "label": "Сессии",
+            "sub": "Всего"
+        },
+        "idleTime": {
+            "label": "Простой",
+            "sub": "Сегодня"
+        }
+    },
+    "userOverview": {
+        "currentActivity": "Текущая активность",
+        "activeNow": "Последнее приложение",
+        "lastWebsite": "Последний сайт",
+        "lastActivity": "Последняя активность",
+        "timeBreakdown": "Разбивка времени сегодня",
+        "labels": {
+            "productive": "Продуктивно",
+            "neutral": "Нейтрально",
+            "distracting": "Отвлекает",
+            "idle": "Простой"
+        },
+        "recentActivity": {
+            "title": "Активность за последние дни",
+            "export": "Экспорт"
+        }
+    },
+    "userTabs": {
+        "overview": "Обзор",
+        "apps": "Приложения",
+        "websites": "Сайты",
+        "timeline": "Временная шкала",
+        "analytics": "Аналитика"
+    },
+    "userWebsites": {
+        "site": "Сайт",
+        "category": "Категория",
+        "totalTime": "Общее время",
+        "visits": "Посещения",
+        "avgVisit": "Среднее посещение",
+        "lastVisit": "Последнее посещение",
+        "productive": "продуктивно",
+        "distracting": "отвлекает",
+        "neutral": "нейтрально"
+    },
+    "userApps": {
+        "app": "Приложение",
+        "category": "Категория",
+        "totalTime": "Общее время",
+        "sessions": "Сессии",
+        "avgSession": "Средняя сессия",
+        "lastUsed": "Последнее использование",
+        "productive": "продуктивно",
+        "neutral": "нейтрально",
+        "distracting": "отвлекает"
+    },
+    "userAnalytics": {
+        "title": "Детальная аналитика",
+        "timeProductivity": "Продуктивность по времени дня",
+        "activityDistribution": "Распределение активности",
+        "compareWithTeam": "Сравнение с командой",
+        "productivity": "Продуктивность",
+        "productiveApps": "Продуктивные приложения",
+        "neutralApps": "Нейтральные приложения",
+        "distractingApps": "Отвлекающие приложения",
+        "betterThanAvg": "Выше среднего по продуктивности",
+        "avgDailyTime": "Среднее время в день",
+        "teamRank": "Место в команде"
+    },
+    "userTimeline": {
+        "title": "Таймлайн активности",
+        "selectDuration": "Отображать за интервал:",
+        "timelinePlaceholder": "Таймлайн скоро будет здесь",
+        "filterApps": "Фильтр по приложениям",
+        "productive": "Продуктивные",
+        "neutral": "Нейтральные",
+        "distracting": "Отвлекающие"
+    }
+}

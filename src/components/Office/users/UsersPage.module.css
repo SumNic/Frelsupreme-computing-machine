@@ -1,0 +1,64 @@
+.inviteCodeContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--bg-secondary, #f5f5f5);
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e0e0e0);
+}
+
+.inviteCodeLabel {
+  font-weight: 500;
+  color: var(--text-primary, #333);
+  white-space: nowrap;
+}
+
+.inviteCodeWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.inviteCode {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  padding: 6px 12px;
+  background: var(--bg-primary, #fff);
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 4px;
+  color: var(--text-primary, #333);
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.copyButton {
+  padding: 6px 12px;
+  background: var(--primary-color, #007bff);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.copyButton:hover {
+  background: var(--primary-hover, #0056b3);
+}
+
+.copyButton:active {
+  transform: scale(0.98);
+}
+
+.noCodeMessage {
+  font-size: 14px;
+  color: var(--text-secondary, #666);
+  font-style: italic;
+  padding: 6px 12px;
+}

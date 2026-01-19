@@ -1,0 +1,275 @@
+import axios, { AxiosResponse } from "axios"
+import { TCreatePaymentRequest, TCreatePaymentResponse, TCreateSubscriptionRequest, TCreateSubscriptionResponse, TEditUserRequest, TEditUserResponse, TGetUserResponse, TGetUserSubscriptionResponse, TLoginRequest, TLoginResponse, TRegisterRequest, TRegisterResponse, TTokenResponse } from "../types/api.types"
+import { TUser } from "../types/user.types"
+
+
+const $api = axios.create({
+  baseURL: 'https://ibronevik.ru/taxi/api/v1',
+  withCredentials: false, // По умолчанию false, чтобы избежать CORS ошибок
+  headers: {
+    "Content-Type": 'application/x-www-form-urlencoded'
+  }
+})
+
+export type TError = {
+  message: string
+  errors: Record<string, string[]>
+  status: number
+}
+
+const checkError = <T>( res: AxiosResponse<T> ): AxiosResponse<T> => {
+  const data = res.data as any
+  
+  // Проверяем, является ли ответ ошибкой
+  const isError = data?.status === 'error' || 
+                  (data && typeof data === 'object' && Object.keys(data).length === 0 && res.status >= 400) ||
+                  res.status >= 400
+  
+  if (isError) {
+    console.error('[checkError] Обнаружена ошибка в ответе:', data)
+    console.error('[checkError] Полный ответ:', JSON.stringify(res.data, null, 2))
+    console.error('[checkError] Статус HTTP:', res.status)
+    console.error('[checkError] Заголовки:', res.headers)
+    
+    // Формируем полный объект ошибки с сохранением структуры
+    const errorMessage = data?.message || 
+                        (Array.isArray(data?.message) ? data.message.join(', ') : null) ||
+                        `HTTP Error ${res.status}` ||
+                        'Ошибка от сервера'
+    const errorCode = data?.code || res.status?.toString() || '500'
+    const errorData = data?.data || []
+    
+    const error: any = {
+      message: Array.isArray(errorMessage) ? errorMessage.join(', ') : errorMessage,
+      code: errorCode,
+      status: 'error',
+      data: errorData
+    }
+    
+    // Добавляем все остальные поля из data, если они есть
+    if (data && typeof data === 'object' && Object.keys(data).length > 0) {
+      Object.keys(data).forEach(key => {
+        if (!['message', 'code', 'status', 'data'].includes(key)) {
+          error[key] = data[key]
+        }
+      })
+    }
+    
+    throw error
+  }
+  return res
+}
+
+class ApiService {
+
+  async register( formData: TRegisterRequest ) {
+    return checkError<TRegisterResponse>(await $api.post('/register', formData))
+  }
+
+  async login( formData: TLoginRequest ) {
+    console.log('[ApiService.login] Отправка запроса на /auth')
+    console.log('[ApiService.login] formData:', formData)
+    
+    // Проверяем, что токены не используются (они не должны быть в запросе логина)
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
+    if (token || u_hash) {
+      console.warn('[ApiService.login] ВНИМАНИЕ: В localStorage есть токены при логине!', { token: !!token, u_hash: !!u_hash })
+    }
+    
+    try {
+      // /auth может работать без withCredentials, сессия создается на сервере
+      const response = await $api.post('/auth', formData)
+      console.log('[ApiService.login] Ответ от /auth:', response.data)
+      return checkError<TLoginResponse>(response)
+    } catch (error: any) {
+      console.error('[ApiService.login] Ошибка при логине:', error)
+      console.error('[ApiService.login] Данные ошибки:', error?.data || error?.response?.data || error)
+      throw error
+    }
+  }
+
+  /**
+   * Получение токена и проверочного хеша для авторизированного пользователя
+   * GET /token/authorized согласно документации Ibronevik
+   * auth_hash должен быть передан в течение 10 секунд после авторизации через /auth
+   * auth_hash передается как query параметр
+   */
+  async token( auth_hash: string ) {
+    console.log('[ApiService.token] Отправка запроса на GET /token/authorized')
+    console.log('[ApiService.token] auth_hash:', auth_hash)
+    console.log('[ApiService.token] Длина auth_hash:', auth_hash?.length)
+    
+    if (!auth_hash || auth_hash.trim() === '') {
+      throw new Error('auth_hash не может быть пустым')
+    }
+    
+    try {
+      // Пробуем GET /token/authorized с withCredentials: true
+      // Если это не работает из-за CORS, попробуем POST /token как fallback
+      let response
+      try {
+        response = await $api.get('/token/authorized', {
+          params: { 
+            auth_hash: auth_hash
+          },
+          withCredentials: true // Требуется для работы сессии между /auth и /token/authorized
+        })
+        console.log('[ApiService.token] GET /token/authorized успешен')
+      } catch (getError: any) {
+        // Если GET не работает из-за CORS, пробуем POST /token (без сессии)
+        console.warn('[ApiService.token] GET /token/authorized не работает, пробуем POST /token:', getError?.message)
+        const formData = new FormData()
+        formData.set('auth_hash', auth_hash)
+        response = await $api.post('/token', formData)
+        console.log('[ApiService.token] POST /token успешен')
+      }
+      
+      console.log('[ApiService.token] Полный URL запроса:', response.config.url)
+      console.log('[ApiService.token] Параметры запроса:', response.config.params)
+      console.log('[ApiService.token] Статус ответа:', response.status)
+      console.log('[ApiService.token] Заголовки ответа:', response.headers)
+      console.log('[ApiService.token] Полный ответ:', JSON.stringify(response.data, null, 2))
+      
+      // Проверяем ответ перед вызовом checkError
+      if (response.data?.status === 'error') {
+        console.error('[ApiService.token] Сервер вернул ошибку:', response.data)
+        throw response.data
+      }
+      
+      return checkError<TTokenResponse>(response)
+    } catch (error: any) {
+      console.error('[ApiService.token] Ошибка при GET /token/authorized')
+      console.error('[ApiService.token] Тип ошибки:', typeof error)
+      console.error('[ApiService.token] Ошибка (полная):', error)
+      console.error('[ApiService.token] error.data:', error?.data)
+      console.error('[ApiService.token] error.response:', error?.response)
+      console.error('[ApiService.token] error.response?.data:', error?.response?.data)
+      console.error('[ApiService.token] error.response?.status:', error?.response?.status)
+      console.error('[ApiService.token] error.config?.url:', error?.config?.url)
+      console.error('[ApiService.token] error.config?.params:', error?.config?.params)
+      
+      // Если ошибка из checkError (response.data.status === 'error')
+      if (error?.status === 'error' || error?.data?.status === 'error') {
+        const errorData = error?.data || error
+        const errorMessage = errorData?.message || 'Ошибка при получении токена'
+        console.error('[ApiService.token] Сообщение об ошибке:', errorMessage)
+        
+        // Если ошибка "unauthorized access", возможно проблема в формате auth_hash
+        if (typeof errorMessage === 'string' && (errorMessage.includes('unauthorized') || errorMessage.includes('Unauthorized'))) {
+          console.error('[ApiService.token] Возможные причины:')
+          console.error('  1. auth_hash истек (должен быть использован в течение 10 секунд)')
+          console.error('  2. auth_hash неправильно закодирован')
+          console.error('  3. auth_hash не соответствует последнему запросу /auth')
+          console.error('  4. Запрос отправлен слишком поздно после /auth')
+        }
+      }
+      
+      throw error
+    }
+  }
+
+  async getSiteStatic() {
+    return checkError(await $api.get('/data'))
+  }
+
+  async getUser( u_id?: string ) {
+    // По документации: GET /user/{u_id} или GET /user/authorized для получения данных
+    // Но API может требовать POST с параметрами token и u_hash в body
+    // Используем POST, так как API Ibronevik обычно требует POST для всех запросов
+    let query = '/user'
+    if ( u_id ) {
+      query += `/${u_id}`
+    } else {
+      // Если u_id не указан, используем /user/authorized
+      query = '/user/authorized'
+    }
+    try {
+      console.log('[ApiService.getUser] Запрос на:', query)
+      console.log('[ApiService.getUser] u_id:', u_id || 'не указан (используем /user/authorized)')
+      
+      // Используем POST, так как API Ibronevik требует POST для всех запросов
+      const response = await $api.post(query, {
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+      })
+      
+      console.log('[ApiService.getUser] Ответ получен, статус:', response.status)
+      console.log('[ApiService.getUser] Данные ответа:', JSON.stringify(response.data, null, 2))
+      
+      return checkError<TGetUserResponse>(response)
+    } catch (error: any) {
+      console.error('[ApiService.getUser] Ошибка при запросе:', error)
+      console.error('[ApiService.getUser] Тип ошибки:', typeof error)
+      console.error('[ApiService.getUser] Данные ошибки:', error?.data || error?.response?.data || error)
+      console.error('[ApiService.getUser] Статус ответа:', error?.response?.status)
+      console.error('[ApiService.getUser] Полный объект ошибки:', JSON.stringify(error, null, 2))
+      
+      // Если ошибка из checkError, она уже имеет правильную структуру
+      if (error?.status === 'error') {
+        throw error
+      }
+      
+      // Если это ошибка сети или другая ошибка axios
+      const errorData = error?.response?.data || error?.data || {}
+      throw {
+        message: errorData?.message || error?.message || 'Ошибка при получении данных пользователя',
+        code: errorData?.code || error?.code || error?.response?.status?.toString() || '500',
+        status: 'error',
+        data: errorData?.data || []
+      }
+    }
+  }
+
+  async editUser( sendData: Partial<TUser>, u_id?: string ) {
+    let req = '/user'
+    if ( u_id ) req += `/${u_id}`
+    const dataString = JSON.stringify(sendData)
+    console.log('[ApiService.editUser] Отправка на:', req)
+    console.log('[ApiService.editUser] JSON строка data:', dataString)
+    console.log('[ApiService.editUser] Парсим обратно для проверки:', JSON.parse(dataString))
+    return checkError<TEditUserResponse>(await $api.post(req, {
+      data: dataString,
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+    }))
+  }
+
+  async getUserSubscription( u_id?: string, subs_id?: string ) {
+    const data: any = {
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+    }
+    if ( u_id ) data.u_id = u_id
+    if ( subs_id ) data.subs_id = subs_id
+    return checkError(await $api.post<TGetUserSubscriptionResponse>('/subscription/get', data))
+  }
+
+  async createSubscription( sendData: TCreateSubscriptionRequest ) {
+    return checkError(await $api.post<TCreateSubscriptionResponse>('/subscription/create', {
+      data: JSON.stringify(sendData),
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+    }))
+  }
+
+  async createPayment( sendData: TCreatePaymentRequest ) {
+    return checkError(await $api.post<{ data: TCreatePaymentResponse }>('/payment/create', {
+      data: JSON.stringify(sendData),
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+    }))
+  }
+
+  async getPaymentsList() {
+    return checkError(await $api.post('/payment/get', {
+      token: localStorage.getItem('token'),
+      u_hash: localStorage.getItem('u_hash')
+    }))
+  }
+
+}
+
+const Servise = new ApiService()
+
+export default Servise
