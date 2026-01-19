@@ -86,7 +86,27 @@ export const useOfficeStore = create(
 
             const buckets = getBuckets(bucketsObj)
 
-            const details = useUserStore.getState().user?.u_details || []
+            // Извлекаем массив категорий из u_details
+            const u_details = useUserStore.getState().user?.u_details
+            let details: TUserDetails[] | null = null
+            
+            if (u_details) {
+              // Если это объект с полем categories
+              if (typeof u_details === 'object' && !Array.isArray(u_details) && 'categories' in u_details) {
+                const categories = (u_details as any).categories
+                if (Array.isArray(categories)) {
+                  details = categories
+                } else if (typeof categories === 'object' && categories !== null) {
+                  // Если categories - это объект с числовыми ключами, преобразуем в массив
+                  details = Object.values(categories)
+                }
+              }
+              // Если это массив категорий напрямую
+              else if (Array.isArray(u_details)) {
+                details = u_details
+              }
+            }
+            
             const categorisedApps = getCategorisedApps({ details, buckets, eventsDoc })
             const categorisedSites = getCategorisedSites({ details, buckets, eventsDoc })
 

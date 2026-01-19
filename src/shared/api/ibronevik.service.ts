@@ -221,7 +221,7 @@ class ApiService {
     }
   }
 
-  async editUser( sendData: Partial<TUser>, u_id?: string ) {
+  async editUser( sendData: Partial<TUser> & { u_details?: TUser['u_details'] | any[][] }, u_id?: string ) {
     let req = '/user'
     if ( u_id ) req += `/${u_id}`
     const dataString = JSON.stringify(sendData)

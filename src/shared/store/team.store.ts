@@ -315,37 +315,11 @@ export const useTeamStore = create(
         getTeamAdminId: (team: TTeam) => {
           console.log('[getTeamAdminId] team:', team)
           console.log('[getTeamAdminId] team.admin_id:', team.admin_id)
-          console.log('[getTeamAdminId] team.u_id:', team.u_id)
           
           // Используем admin_id если есть
           if (team.admin_id) {
-            // Если admin_id - это строка, возвращаем её
-            if (typeof team.admin_id === 'string') {
-              console.log('[getTeamAdminId] Возвращаем admin_id как строку:', team.admin_id)
+            console.log('[getTeamAdminId] Возвращаем admin_id:', team.admin_id)
             return team.admin_id
-          }
-            // Если admin_id - это массив, берем первый элемент
-            if (Array.isArray(team.admin_id) && team.admin_id.length > 0) {
-              const adminId = String(team.admin_id[0])
-              console.log('[getTeamAdminId] Возвращаем admin_id из массива:', adminId)
-              return adminId
-            }
-          }
-          
-          // Если admin_id нет, берем первый ID из u_id
-          if (team.u_id) {
-            // Если u_id - это массив, берем первый элемент
-            if (Array.isArray(team.u_id) && team.u_id.length > 0) {
-              const adminId = String(team.u_id[0])
-              console.log('[getTeamAdminId] Возвращаем первый u_id из массива:', adminId)
-              return adminId
-            }
-          // Если u_id это строка с запятыми, берем первый
-            if (typeof team.u_id === 'string') {
-              const adminId = team.u_id.split(',')[0]
-              console.log('[getTeamAdminId] Возвращаем первый u_id из строки:', adminId)
-              return adminId
-            }
           }
           
           console.warn('[getTeamAdminId] Не удалось определить admin_id, возвращаем пустую строку')
@@ -415,7 +389,7 @@ export const useTeamStore = create(
               
               // Проверяем разные варианты структуры ответа
               const data = response.data || response
-              const subscriptions = (data?.data?.subscription || data?.subscription || []) as TSubscription[]
+              const subscriptions = (data?.data?.subscription || (data as any)?.subscription || (response.data as any)?.subscription || []) as TSubscription[]
               console.log('[checkTeamSubscription] Массив подписок:', subscriptions)
               console.log('[checkTeamSubscription] Тип subscriptions:', Array.isArray(subscriptions) ? 'массив' : typeof subscriptions)
               console.log('[checkTeamSubscription] Количество подписок:', subscriptions?.length || 0)

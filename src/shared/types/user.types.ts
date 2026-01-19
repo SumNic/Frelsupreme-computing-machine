@@ -3,6 +3,7 @@ export type TUser = {
   u_id: string
   u_email: string
   u_name: string
+  u_middle: string | null
   u_family: string | null
   u_role: string
   u_phone: string | null

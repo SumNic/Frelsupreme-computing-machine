@@ -55,6 +55,11 @@ export type TGetUserResponse = {
   user?: {
     [u_id: string]: TUser
   }
+  data?: {
+    user?: {
+      [u_id: string]: TUser
+    }
+  }
 }
 
 export type TEditUserRequest = Partial<TUser> & {
@@ -62,7 +67,9 @@ export type TEditUserRequest = Partial<TUser> & {
   u_hash: string
 }
 export type TEditUserResponse = {
-  
+  status?: string
+  message?: string | string[]
+  data?: any
 }
 
 export type TGetUserSubscriptionResponse = {

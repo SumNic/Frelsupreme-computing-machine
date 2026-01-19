@@ -231,7 +231,7 @@ interface TState {
 interface TStore extends TState {
   saveUserData: ( user: TUser ) => void
   getUser: () => Promise<void>
-  editUser: ( sendData: Partial<TUser>, u_id?: string ) => Promise<void>
+  editUser: ( sendData: Partial<TUser> & { u_details?: TUser['u_details'] | any[][] }, u_id?: string ) => Promise<void>
   saveCategories: ( categories: TUserDetails[] ) => Promise<void>
   deleteCategory: ( index: number ) => Promise<void>
   clearCategories: () => Promise<void>
@@ -245,6 +245,7 @@ const initialState: TState = {
     u_id: '',
     u_email: '',
     u_name: '',
+    u_middle: null,
     u_family: '',
     u_role: '',
     u_phone: '',
@@ -280,7 +281,7 @@ export const useUserStore = create(
             const { data } = await ApiService.getUser(authUser.u_id)
             
             console.log('[getUser] Полный ответ от API /user/{u_id}:', data)
-            console.log('[getUser] data.data:', data.data)
+            console.log('[getUser] data.data:', (data as any).data)
             console.log('[getUser] data.user:', data.user)
             console.log('[getUser] data.auth_user:', data.auth_user)
             console.log('[getUser] JSON всего ответа:', JSON.stringify(data, null, 2))
@@ -290,10 +291,11 @@ export const useUserStore = create(
             // - data.user[u_id]
             // - data.auth_user
             let fullUser: any = null
+            const dataAny = data as any
             
-            if (data.data && data.data.user && data.data.user[authUser.u_id]) {
+            if (dataAny.data && dataAny.data.user && dataAny.data.user[authUser.u_id]) {
               // Если данные в data.data.user[u_id] - это полный профиль с u_city
-              fullUser = data.data.user[authUser.u_id]
+              fullUser = dataAny.data.user[authUser.u_id]
               console.log('[getUser] Используем данные из data.data.user[u_id]')
             } else if (data.user && data.user[authUser.u_id]) {
               // Если данные в data.user[u_id]
@@ -516,7 +518,7 @@ export const useUserStore = create(
             
             // Проверяем, успешно ли сохранение
             // Парсим ответ, если это строка с JSON
-            let responseData = editResponse?.data
+            let responseData: any = editResponse?.data || editResponse
             if (typeof responseData === 'string') {
               try {
                 // Пытаемся найти JSON в строке (может быть с предупреждениями PHP)
@@ -543,9 +545,14 @@ export const useUserStore = create(
             console.log('[editUser] Перезагружаем полный профиль с сервера через /user/{u_id}')
             
             // Перезагружаем полный профиль через /user/{u_id}, чтобы получить u_city
+            if (!u_id) {
+              throw new Error('User ID is required')
+            }
+            
             const { data } = await ApiService.getUser(u_id)
             console.log('[editUser] Ответ от API getUser после редактирования:', data)
-            console.log('[editUser] data.data:', data.data)
+            const dataAny = data as any
+            console.log('[editUser] data.data:', dataAny.data)
             console.log('[editUser] data.user:', data.user)
             console.log('[editUser] data.auth_user:', data.auth_user)
             console.log('[editUser] JSON всего ответа:', JSON.stringify(data, null, 2))
@@ -556,9 +563,9 @@ export const useUserStore = create(
             // - data.auth_user
             let fullUser: any = null
             
-            if (data.data && data.data.user && data.data.user[u_id]) {
+            if (dataAny.data && dataAny.data.user && dataAny.data.user[u_id]) {
               // Если данные в data.data.user[u_id] - это полный профиль с u_city
-              fullUser = data.data.user[u_id]
+              fullUser = dataAny.data.user[u_id]
               console.log('[editUser] Используем данные из data.data.user[u_id]')
             } else if (data.user && data.user[u_id]) {
               // Если данные в data.user[u_id] - это полный профиль с u_city
@@ -836,7 +843,7 @@ export const useUserStore = create(
               console.log('[saveCategories] Операции u_details:', JSON.stringify(u_detailsOperations, null, 2))
               console.log('[saveCategories] Данные для отправки:', JSON.stringify({ u_details: u_detailsOperations }, null, 2))
               
-              await ApiService.editUser({ u_details: u_detailsOperations }, user.u_id)
+              await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
               
               // ВАЖНО: Перезагружаем данные с сервера, а не обновляем локально
               // Ждем немного, чтобы сервер успел обработать изменения
@@ -968,7 +975,7 @@ export const useUserStore = create(
                   console.log(`[clearCategories] Удаляем категорию ${indexToDelete} через API (осталось ${updatedCategories.length})`)
                   
                   // ОТПРАВЛЯЕМ НА БЭКЕНД - категория удаляется на сервере
-                  await ApiService.editUser({ u_details: u_detailsOperations }, user.u_id)
+                  await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
                   
                   // Обновляем локальное состояние
                   set({ user: { ...currentUser, u_details: { categories: updatedCategories } } })
