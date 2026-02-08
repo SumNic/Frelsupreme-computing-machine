@@ -11,7 +11,10 @@ export default function TeamSetupPage() {
   const router = useRouter()
 
   const handleComplete = () => {
-    router.push('/office')
+    // Даём стору отрисоваться (currentTeam/teams уже установлены в joinByCarCode), затем уходим в офис
+    requestAnimationFrame(() => {
+      router.replace('/office')
+    })
   }
 
   return (

@@ -35,10 +35,10 @@ export function SubscriptionBanner() {
   let buttonText = ''
 
   if (!isActive || daysLeft === 0) {
-    // Подписка истекла
+    // Подписка истекла — только админ может продлить
     variant = 'error'
     message = t('expired')
-    buttonText = isAdmin ? t('renewNow') : t('paySubscription')
+    buttonText = isAdmin ? t('renewNow') : t('contactAdmin')
   } else if (daysLeft <= 3) {
     // За 3 дня или меньше - оранжевый
     variant = 'error'
@@ -52,12 +52,7 @@ export function SubscriptionBanner() {
   }
 
   const handleClick = () => {
-    if (isAdmin) {
-      router.push('/profile?tab=subscription')
-    } else {
-      // Для менеджера можно показать информацию или ничего не делать
-      router.push('/profile?tab=subscription')
-    }
+    router.push('/profile?tab=subscription')
   }
 
   return (

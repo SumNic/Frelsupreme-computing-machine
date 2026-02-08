@@ -263,3 +263,8 @@
   margin-bottom: 0.5rem;
 }
 
+.hint {
+  font-size: 0.8rem;
+  color: #718096;
+  margin: 0.25rem 0 0;
+}

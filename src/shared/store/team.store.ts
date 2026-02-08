@@ -2,7 +2,15 @@ import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
 import teamService from '../api/team.service'
 import { tryCatch } from '../utils/tryCatch'
-import { TCreateTeamRequest, TJoinTeamRequest, TTeam, TTeamDetails } from '../types/team.types'
+import {
+  TCreateTeamRequest,
+  TJoinTeamRequest,
+  TTeam,
+  TTeamDetails,
+  TTeamMember,
+  TGenerateCarInviteCodeRequest,
+  TJoinByCarCodeRequest
+} from '../types/team.types'
 import { TSubscription } from '../types/user.types'
 import ApiService from '../api/ibronevik.service'
 import { useUserStore } from './user.store'
@@ -11,9 +19,12 @@ interface TState {
   currentTeam: TTeam | null
   teams: TTeam[]
   inviteCode: string | null
+  carInviteCode: string | null  // Новый код из car.json.codes
   isLoading: boolean
   teamSubscription: TSubscription | null
   subscriptionLoading: boolean
+  teamMembers: TTeamMember[]
+  teamMembersLoading: boolean
 }
 
 interface TStore extends TState {
@@ -27,15 +38,23 @@ interface TStore extends TState {
   clearTeamState: () => void
   checkTeamSubscription: (c_id: string) => Promise<void>
   getTeamAdminId: (team: TTeam) => string
+  // Новые методы для работы с car.json.codes
+  generateCarInviteCode: (data: TGenerateCarInviteCodeRequest) => Promise<string | undefined>
+  joinByCarCode: (data: TJoinByCarCodeRequest) => Promise<boolean>
+  getCarInviteCodes: (c_id: string) => Promise<Record<string, any>>
+  fetchTeamMembers: (c_id: string) => Promise<void>
 }
 
 const initialState: TState = {
   currentTeam: null,
   teams: [],
   inviteCode: null,
+  carInviteCode: null,
   isLoading: false,
   teamSubscription: null,
-  subscriptionLoading: false
+  subscriptionLoading: false,
+  teamMembers: [],
+  teamMembersLoading: false
 }
 
 export const useTeamStore = create(
@@ -52,7 +71,10 @@ export const useTeamStore = create(
           callback: async () => {
             set({ isLoading: true })
 
-            const { data: responseData } = await teamService.createTeam(data)
+            const { data: responseData } = await teamService.createTeam({
+              name: data.name,
+              description: data.description
+            })
             
             // Получаем c_id из ответа - может быть в created_car или напрямую в data
             const c_id = String(
@@ -94,23 +116,10 @@ export const useTeamStore = create(
               newTeam.c_details = teamAny.details as TTeamDetails
             }
 
-            // Используем только данные с сервера, не устанавливаем admin_id локально
-            const currentUser = useUserStore.getState().user
-            console.log('[createTeam] Созданная команда с сервера:', newTeam)
-            console.log('[createTeam] admin_id команды (с сервера):', newTeam.admin_id)
-            console.log('[createTeam] u_id текущего пользователя:', currentUser?.u_id)
-            
-            if (!newTeam.admin_id) {
-              console.warn('[createTeam] ВНИМАНИЕ: admin_id не пришел с сервера! Команда может быть создана некорректно.')
-            } else {
-              console.log('[createTeam] Совпадают?', newTeam.admin_id === String(currentUser?.u_id))
-            }
-
             // Извлекаем group_invite_code из команды (приоритет: details, потом c_details)
             const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
                                        newTeam?.c_details?.group_invite_code ||
                                        null
-            console.log('[createTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
 
             set({
               currentTeam: newTeam,
@@ -118,6 +127,16 @@ export const useTeamStore = create(
               inviteCode: inviteCodeFromTeam,
               isLoading: false
             })
+
+            // Создаём первый код приглашения только если разрешено (коды хранятся в car.details.codes)
+            if (data.allowInviteCodes !== false) {
+              try {
+                await get().generateCarInviteCode({ c_id })
+                await get().getTeam(c_id)
+              } catch (e) {
+                console.warn('[createTeam] Не удалось создать первый код приглашения:', e)
+              }
+            }
 
             return c_id
           },
@@ -222,9 +241,6 @@ export const useTeamStore = create(
                                        selectedTeam?.c_details?.group_invite_code ||
                                        null
             
-            console.log('[getUserTeams] selectedTeam:', selectedTeam)
-            console.log('[getUserTeams] Извлеченный код приглашения:', inviteCodeFromTeam)
-            
             set({
               teams,
               // Если текущая команда не установлена, выбираем первую
@@ -275,19 +291,12 @@ export const useTeamStore = create(
               team.c_details = teamAny.details as TTeamDetails
             }
 
-            // Логируем структуру команды для отладки
-            console.log('[getTeam] Структура команды:', team)
-            console.log('[getTeam] team.c_details:', team.c_details)
-            console.log('[getTeam] team.details (raw):', teamAny.details)
-            
             // Извлекаем group_invite_code из команды (car)
             // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
             // НЕ используем ref_code пользователя - это реферальный код, не код команды
             const inviteCodeFromTeam = teamAny.details?.group_invite_code || 
                                        team.c_details?.group_invite_code ||
                                        null
-
-            console.log('[getTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
 
             // Обновляем команду в списке
             const teams = get().teams.map(t =>
@@ -320,9 +329,6 @@ export const useTeamStore = create(
           const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
                                      team?.c_details?.group_invite_code ||
                                      null
-          
-          console.log('[setCurrentTeam] team:', team)
-          console.log('[setCurrentTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
           
           set({
             currentTeam: team,
@@ -370,26 +376,8 @@ export const useTeamStore = create(
          * Получение ID администратора команды
          */
         getTeamAdminId: (team: TTeam) => {
-          console.log('[getTeamAdminId] team:', team)
-          console.log('[getTeamAdminId] team.admin_id:', team.admin_id)
-          console.log('[getTeamAdminId] team.u_id:', team.u_id)
-          
-          // Используем admin_id если есть
-          if (team.admin_id) {
-            const adminId = String(team.admin_id)
-            console.log('[getTeamAdminId] Возвращаем admin_id (как строку):', adminId)
-            return adminId
-          }
-          
-          // Если admin_id нет, берем первый элемент из массива u_id (администратор команды)
-          if (team.u_id && Array.isArray(team.u_id) && team.u_id.length > 0) {
-            const adminId = String(team.u_id[0])
-            console.log('[getTeamAdminId] Возвращаем первый u_id из массива (как строку):', adminId)
-            return adminId
-          }
-          
-          console.warn('[getTeamAdminId] Не удалось определить admin_id, возвращаем пустую строку')
-          console.warn('[getTeamAdminId] team объект:', JSON.stringify(team, null, 2))
+          if (team.admin_id) return String(team.admin_id)
+          if (team.u_id && Array.isArray(team.u_id) && team.u_id.length > 0) return String(team.u_id[0])
           return ''
         },
 
@@ -499,6 +487,180 @@ export const useTeamStore = create(
             console.log('[checkTeamSubscription] onFinally вызван')
             set({ subscriptionLoading: false })
           }
+        }),
+
+        /**
+         * Генерация кода приглашения в car.json.codes
+         * Создает новый код в структуре codes машины
+         */
+        generateCarInviteCode: (data) => tryCatch({
+          callback: async () => {
+            set({ isLoading: true })
+
+            const response = await teamService.generateCarInviteCode(data)
+
+            if (response.data?.code) {
+              set({ carInviteCode: response.data.code })
+
+              // Обновляем данные команды
+              await get().getTeam(data.c_id)
+
+              return response.data.code
+            }
+
+            return undefined
+          },
+          onFinally: () => set({ isLoading: false })
+        }),
+
+        /**
+         * Присоединение к машине по коду через шаблон
+         */
+        joinByCarCode: (data) => tryCatch({
+          callback: async () => {
+            set({ isLoading: true })
+            console.log('[joinByCarCode store] Вход: c_id=', data.c_id, 'code=', data.code)
+
+            const response = await teamService.joinByCarCode(data)
+
+            const responseData = response.data as any
+            const affected = responseData?.data?.affected_rows ?? responseData?.affected_rows
+            const httpOk = response.status === 200
+            const explicitSuccess = responseData?.status === 'success' ||
+              (typeof affected === 'number' && affected > 0) ||
+              responseData?.data?.success === true
+            // Основной API может вернуть 200 с телом [] — считаем успехом
+            const success = explicitSuccess || (httpOk && responseData?.status !== 'error')
+
+            console.log('[joinByCarCode store] Ответ API: HTTP', response.status, 'data=', responseData, 'affected_rows=', affected, 'explicitSuccess=', explicitSuccess, 'success=', success)
+
+            if (success) {
+              console.log('[joinByCarCode store] Успех — загружаем getTeam(', data.c_id, ')')
+              const { data: teamData } = await teamService.getTeam(data.c_id)
+              const rawCar = teamData?.data?.car
+              let joinedTeam: TTeam
+              if (Array.isArray(rawCar)) {
+                joinedTeam = rawCar[0] as TTeam
+              } else if (rawCar && typeof rawCar === 'object' && data.c_id in rawCar) {
+                joinedTeam = (rawCar as unknown as Record<string, TTeam>)[data.c_id];
+              } else {
+                joinedTeam = rawCar as TTeam
+              }
+              const teamAny = joinedTeam as any
+              if (joinedTeam && !joinedTeam.c_details && teamAny?.details) {
+                joinedTeam = { ...joinedTeam, c_details: teamAny.details as TTeamDetails }
+              }
+
+              console.log('[joinByCarCode store] Команда добавлена в стор, currentTeam=', joinedTeam?.c_id ?? joinedTeam)
+              set({
+                currentTeam: joinedTeam,
+                teams: [...get().teams, joinedTeam],
+                isLoading: false
+              })
+              return true
+            }
+
+            console.warn('[joinByCarCode store] Ответ не считается успешным — success=false')
+            return false
+          },
+          onFinally: () => set({ isLoading: false })
+        }),
+
+        /**
+         * Получение всех кодов приглашения машины
+         */
+        getCarInviteCodes: (c_id) => tryCatch({
+          callback: async () => {
+            const codes = await teamService.getCarInviteCodes(c_id)
+            return codes
+          }
+        }),
+
+        /**
+         * Загрузка списка участников команды.
+         * 1) Пробуем POST /car/{c_id}/members.
+         * 2) Если пусто или ошибка — берём свежий car через getTeam(c_id) и используем car.u_id (массив id участников).
+         */
+        fetchTeamMembers: (c_id) => tryCatch({
+          callback: async () => {
+            set({ teamMembersLoading: true })
+            let list: TTeamMember[] = []
+            try {
+              const res = await teamService.getTeamMembers(c_id)
+              const raw = (res as any)?.data ?? res
+              const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null
+              const dataArray = Array.isArray(raw) ? raw : (data?.data ?? data?.members)
+              if (Array.isArray(dataArray) && dataArray.length > 0) {
+                const first = dataArray[0]
+                if (first && (typeof first === 'object') && ('u_id' in first || 'id' in first)) {
+                  list = dataArray.map((u: any) => ({
+                    u_id: String(u?.u_id ?? u?.id ?? ''),
+                    u_name: u?.u_name ?? u?.name ?? '',
+                    u_email: u?.u_email ?? u?.email ?? '',
+                    u_role: u?.u_role ?? u?.role ?? '',
+                    joined_at: u?.joined_at
+                  }))
+                }
+              }
+              if (list.length === 0 && data) {
+                if (Array.isArray(data?.data?.members)) {
+                  list = data.data.members
+                } else if (Array.isArray(data?.members)) {
+                  list = data.members
+                }
+              }
+              if (list.length === 0 && data?.data?.user && typeof data.data.user === 'object') {
+                list = Object.entries(data.data.user).map(([id, u]: [string, any]) => ({
+                  u_id: String(id),
+                  u_name: u?.u_name ?? u?.name ?? '',
+                  u_email: u?.u_email ?? u?.email ?? '',
+                  u_role: u?.u_role ?? u?.role ?? '',
+                  joined_at: u?.joined_at
+                }))
+              } else if (data?.user && typeof data.user === 'object') {
+                list = Object.entries(data.user).map(([id, u]: [string, any]) => ({
+                  u_id: String(id),
+                  u_name: u?.u_name ?? u?.name ?? '',
+                  u_email: u?.u_email ?? u?.email ?? '',
+                  u_role: u?.u_role ?? u?.role ?? '',
+                  joined_at: u?.joined_at
+                }))
+              }
+              if (list.length > 0) {
+                console.log('[fetchTeamMembers] getTeamMembers вернул участников:', list.length, list.map(m => m.u_id))
+              } else {
+                console.log('[fetchTeamMembers] getTeamMembers пустой или неожиданный формат, raw=', raw)
+              }
+            } catch (e) {
+              console.warn('[fetchTeamMembers] getTeamMembers ошибка:', e)
+              list = []
+            }
+            if (list.length === 0) {
+              try {
+                const teamRes = await teamService.getTeam(c_id)
+                const rawCar = (teamRes as any)?.data?.data?.car ?? (teamRes as any)?.data?.car
+                const car = rawCar && typeof rawCar === 'object' && c_id in rawCar ? rawCar[c_id] : rawCar
+                const uIdRaw = car?.u_id
+                const uIds: string[] = Array.isArray(uIdRaw)
+                  ? uIdRaw.map(String)
+                  : uIdRaw && typeof uIdRaw === 'object'
+                    ? Object.values(uIdRaw).map(String)
+                    : []
+                list = uIds.map((id) => ({
+                  u_id: id,
+                  u_name: '',
+                  u_email: '',
+                  u_role: '',
+                  joined_at: undefined
+                }))
+                console.log('[fetchTeamMembers] fallback из getTeam car.u_id:', uIds.length, uIds)
+              } catch {
+                list = []
+              }
+            }
+            set({ teamMembers: list })
+          },
+          onFinally: () => set({ teamMembersLoading: false })
         })
 
       }),
@@ -509,6 +671,7 @@ export const useTeamStore = create(
           currentTeam: state.currentTeam,
           teams: state.teams,
           inviteCode: state.inviteCode,
+          carInviteCode: state.carInviteCode,
           isLoading: false,
           teamSubscription: null, // Не сохраняем подписку в localStorage, проверяем при загрузке
           subscriptionLoading: false

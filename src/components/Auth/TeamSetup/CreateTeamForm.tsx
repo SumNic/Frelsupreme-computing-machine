@@ -6,13 +6,16 @@ import { useTeamStore } from '@/shared/store/team.store'
 import styles from './TeamSetup.module.css'
 
 interface CreateTeamFormProps {
-  onBack: () => void
+  onBack?: () => void
   onSuccess: () => void
+  mode?: 'page' | 'modal'
 }
 
-export default function CreateTeamForm({ onBack, onSuccess }: CreateTeamFormProps) {
+export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: CreateTeamFormProps) {
   const t = useTranslations('teamSetup')
   const [teamName, setTeamName] = useState('')
+  const [description, setDescription] = useState('')
+  const [allowInviteCodes, setAllowInviteCodes] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
@@ -33,7 +36,15 @@ export default function CreateTeamForm({ onBack, onSuccess }: CreateTeamFormProp
     setError(null)
 
     try {
-      await createTeam({ name: teamName.trim() })
+      await createTeam({
+        name: teamName.trim(),
+        description: description.trim() || undefined,
+        allowInviteCodes
+      })
+      if (mode === 'modal') {
+        onSuccess()
+        return
+      }
       setShowSuccess(true)
     } catch (err) {
       const errorMsg = err as { message?: string }
@@ -51,7 +62,7 @@ export default function CreateTeamForm({ onBack, onSuccess }: CreateTeamFormProp
     }
   }
 
-  if (showSuccess) {
+  if (showSuccess && mode === 'page') {
     return (
       <div className={styles.successContainer}>
         <div className={styles.successIcon}>

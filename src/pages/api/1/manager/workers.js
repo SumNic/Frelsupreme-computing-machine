@@ -4,30 +4,20 @@ const API_URL = DOMAIN + Endpoints.workers
 
 const requestHandler = async (req, res) => {
   try {
-      // Преобразуем body в URLSearchParams, если это объект
-      let bodyData = req.body;
-      if (typeof bodyData === 'object' && bodyData !== null && !(bodyData instanceof URLSearchParams)) {
-          const formData = new URLSearchParams();
-          Object.keys(bodyData).forEach(key => {
-              if (bodyData[key] !== undefined && bodyData[key] !== null) {
-                  formData.append(key, String(bodyData[key]));
-              }
-          });
-          bodyData = formData.toString();
-      } else if (bodyData instanceof URLSearchParams) {
-          bodyData = bodyData.toString();
-      } else if (typeof bodyData === 'string') {
-          // Уже строка, оставляем как есть
-      } else {
-          bodyData = '';
-      }
+      const bodyData = req.body || {}
+      // Бэкенд GFPS ожидает JSON (token/u_hash в теле), иначе возвращает "unauthorized access"
+      const bodyStr = typeof bodyData === 'object' && bodyData !== null
+          ? JSON.stringify(bodyData)
+          : typeof bodyData === 'string'
+              ? bodyData
+              : '{}'
 
       const response = await fetch(API_URL, {
           method: req.method || 'POST',
           headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
           },
-          body: bodyData,
+          body: bodyStr,
       });
 
       if (!response.ok) {

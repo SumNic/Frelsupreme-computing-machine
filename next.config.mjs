@@ -18,6 +18,16 @@ const nextConfig = {
 
   experimental: {
     externalDir: true
+  },
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "ibronevik.ru",
+        pathname: "/taxi/files/**"
+      }
+    ]
   }
 };
 

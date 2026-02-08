@@ -151,6 +151,7 @@
         "expired": "Подписка истекла. Доступ ограничен",
         "expiredMessage": "Для продолжения работы необходимо продлить подписку.",
         "paySubscription": "Оплатить подписку",
+        "contactAdmin": "Обратитесь к администратору команды",
         "learnMore": "Узнать больше",
         "blockedMessage": "Для доступа к системе необходимо активировать подписку.",
         "blockedMessageManager": "Подписка команды истекла. Свяжитесь с администратором команды для продления подписки."
@@ -257,6 +258,7 @@
         "collapse": "Свернуть"
     },
     "sections": {
+        "sectionTeamMembers": "Участники команды",
         "sectionSystemUsers": "Пользователи Системы",
         "sectionUsedApps": "Используемые Приложения",
         "sectionVisitedSites": "Посещённые сайты",
@@ -268,7 +270,11 @@
         "copy": "Копировать",
         "copied": "Скопировано",
         "loading": "Загрузка...",
-        "inviteCodeNotGenerated": "Код будет сгенерирован на бэкенде"
+        "inviteCodeNotGenerated": "Код будет сгенерирован на бэкенде",
+        "inviteCodeCreateInSettings": "Создайте код в Настройках → Коды приглашения",
+        "goToSettings": "Настройки",
+        "noMembers": "Пока нет участников",
+        "membersFromServerHint": "Если приглашённые по коду не отображаются — на бэкенде при присоединении (POST /car/:id/join) должен обновляться car.u_id или ответ /car/:id/members."
     },
     "tableControls": {
         "tableSearchUsers": "Поиск пользователей...",
@@ -648,7 +654,8 @@
         },
         "recentActivity": {
             "title": "Активность за последние дни",
-            "export": "Экспорт"
+            "export": "Экспорт",
+            "noData": "Нет данных"
         }
     },
     "userTabs": {

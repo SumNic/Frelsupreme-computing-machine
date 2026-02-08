@@ -10,9 +10,16 @@ import { useOfficeStore } from '@/shared/store/office.store'
 import { TFilters } from './UsersPage'
 import { TWorkerStats } from '@/shared/types/office.types'
 
-export default function UsersTable({ searchQuery = '', filters }: { searchQuery: string, filters: TFilters }) {
+type UsersTableProps = {
+  searchQuery?: string
+  filters: TFilters
+  /** Если передан — используем этот список (например участники из ibronevik при пустом GFPS), иначе office.store.users */
+  users?: TWorkerStats[]
+}
 
-  const users = useOfficeStore(state => state.users)
+export default function UsersTable({ searchQuery = '', filters, users: usersProp }: UsersTableProps) {
+  const usersFromStore = useOfficeStore(state => state.users)
+  const users = usersProp !== undefined ? usersProp : usersFromStore
 
   const [selectedUsers, setSelectedUsers] = useState<number[]>([])
 
@@ -22,33 +29,34 @@ export default function UsersTable({ searchQuery = '', filters }: { searchQuery:
   const formatDuration = useFormatDuration();
 
   const filteredData = users.filter((row) => {
-    const matchesSearch = row.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const searchStr = [row.name, (row as TWorkerStats & { email?: string }).email].filter(Boolean).join(' ').toLowerCase()
+    const matchesSearch = !searchQuery.trim() || searchStr.includes(searchQuery.toLowerCase())
 
     const matchesStatus =
-      !filters.status || row.status === filters.status;
+      !filters.status || row.status === filters.status
 
     const matchesTimeFrom =
-      filters.timeFrom === null || row.lastActivityTime.toLocaleDateString() >= filters.timeFrom;
+      filters.timeFrom === null || (row.lastActivityTime && row.lastActivityTime.toLocaleDateString?.() >= filters.timeFrom)
 
     const matchesTimeTo =
-      filters.timeTo === null || row.lastActivityTime.toLocaleDateString() <= filters.timeTo;
+      filters.timeTo === null || (row.lastActivityTime && row.lastActivityTime.toLocaleDateString?.() <= filters.timeTo)
 
-    return matchesSearch && matchesStatus && matchesTimeFrom && matchesTimeTo;
-  });
+    return matchesSearch && matchesStatus && matchesTimeFrom && matchesTimeTo
+  })
 
-  const toggleSelect = ( id: number ) => {
+  const toggleSelect = (id: number) => {
     setSelectedUsers(prev =>
       prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id]
     )
-  };
+  }
 
   const selectAll = () => {
     if (selectedUsers.length === filteredData.length) {
-      setSelectedUsers([]);
+      setSelectedUsers([])
     } else {
-      setSelectedUsers(filteredData.map((row) => row.id));
+      setSelectedUsers(filteredData.map((row) => row.id))
     }
-  };
+  }
 
   const columns = [
     {
@@ -82,14 +90,14 @@ export default function UsersTable({ searchQuery = '', filters }: { searchQuery:
       );
     }
     if (key === 'name') {
+      const email = (row as TWorkerStats & { email?: string }).email
       return (
         <div className={styles.userInfo}>
-          {/* <div className={styles.userAvatar}>{row.name}</div> */}
           <div className={styles.userText}>
-            <span>{row.name}</span>
+            <span>{row.name}{email ? ` (${email})` : ''}</span>
           </div>
         </div>
-      );
+      )
     }
     if (key === 'status') {
       const statusClass = {
@@ -105,9 +113,11 @@ export default function UsersTable({ searchQuery = '', filters }: { searchQuery:
       return <span className={`${styles.status} ${statusClass}`}>{localizedStatus}</span>;
     }
     if (key === 'activeTime') {
-      return formatDuration(row.activeTime);
+      if (row.activeTime === 0) return '—'
+      return formatDuration(row.activeTime)
     }
     if (key === 'productivity') {
+      if (row.productivity === 0 && row.activeTime === 0) return <span>—</span>
       return (
         <div className={styles.productivitySlot}>
           <svg
@@ -125,9 +135,12 @@ export default function UsersTable({ searchQuery = '', filters }: { searchQuery:
           </svg>
           <span>{value}%</span>
         </div>
-      );
+      )
     }
     if (key === 'lastActivity') {
+      if (!row.lastActivityTime || (row.lastActivityTime instanceof Date && row.lastActivityTime.getTime() === 0)) {
+        return '—'
+      }
       return `${row.lastActivityTime.toLocaleTimeString()}, ${row.lastActivityTime.toLocaleDateString()}`
     }
     return value;

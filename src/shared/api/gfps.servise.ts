@@ -7,7 +7,7 @@ const $api = axios.create({
   baseURL: API_URL,
   withCredentials: false,
   headers: {
-    "Content-Type": 'application/x-www-form-urlencoded'
+    "Content-Type": 'application/json'
   }
 })
 
@@ -32,13 +32,25 @@ const checkError = <T>( res: AxiosResponse<T> ): AxiosResponse<T> => {
   return res
 }
 
+/** Токены и u_id для GFPS (бэкенд может проверять членство по u_id) */
+function getAuthPayload() {
+  if (typeof localStorage === 'undefined') return { token: null, u_hash: null, u_id: null }
+  return {
+    token: localStorage.getItem('token'),
+    u_hash: localStorage.getItem('u_hash'),
+    u_id: localStorage.getItem('u_id')
+  }
+}
+
 class ApiService {
 
   async getManagerWorkers({ team_id }: TGetManagerWorkersRequest) {
     try {
+    const auth = getAuthPayload()
     return checkError(await $api.post<TGetManagerWorkersResponse>('/manager/workers', {
-      token: localStorage.getItem('token'),
-      u_hash: localStorage.getItem('u_hash'),
+      token: auth.token,
+      u_hash: auth.u_hash,
+      ...(auth.u_id ? { u_id: auth.u_id } : {}),
       data: JSON.stringify({
         team_id
       })
@@ -62,9 +74,11 @@ class ApiService {
 
   async getManagerBuckets({ users, team_id }: TgetManagerBucketsRequest) {
     try {
+    const auth = getAuthPayload()
     return checkError(await $api.post<TGetManagerBucketsResponse>('/manager/buckets', {
-      token: localStorage.getItem('token'),
-      u_hash: localStorage.getItem('u_hash'),
+      token: auth.token,
+      u_hash: auth.u_hash,
+      ...(auth.u_id ? { u_id: auth.u_id } : {}),
       data: JSON.stringify({
         users,
         team_id
@@ -87,9 +101,11 @@ class ApiService {
 
   async getManagerBucketsEvents({ buckets, start, end, limit }: TGetManagerBucketsEventsRequest) {
     try {
+    const auth = getAuthPayload()
     return checkError(await $api.post<TGetManagerBucketsEventsResponse>('/manager/events', {
-      token: localStorage.getItem('token'),
-      u_hash: localStorage.getItem('u_hash'),
+      token: auth.token,
+      u_hash: auth.u_hash,
+      ...(auth.u_id ? { u_id: auth.u_id } : {}),
       data: JSON.stringify({
         buckets,
         start, end, limit

@@ -24,6 +24,7 @@ interface TState {
   averageNeutral: number
   workersOnline: number
   users: TWorkerStats[]
+  overviewLoadFailed: boolean
 }
 
 interface TStore extends TState {
@@ -40,7 +41,8 @@ const initialState: TState = {
   averageDistracting: 0,
   averageNeutral: 0,
   workersOnline: 0,
-  users: []
+  users: [],
+  overviewLoadFailed: false
 }
 
 export const useOfficeStore = create(
@@ -49,8 +51,8 @@ export const useOfficeStore = create(
 
     getOverviewData: () => tryCatch({
       callback: async () => {
+        set({ overviewLoadFailed: false })
 
-        // Получаем team_id из текущей выбранной команды
         const currentTeam = useTeamStore.getState().currentTeam
         const team_id = currentTeam?.c_id ? parseInt(currentTeam.c_id, 10) : 0
 
@@ -59,7 +61,31 @@ export const useOfficeStore = create(
           return
         }
 
-        const workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null
+        const u_hash = typeof localStorage !== 'undefined' ? localStorage.getItem('u_hash') : null
+        if (!token || !u_hash) {
+          console.warn('No auth (token/u_hash), skipping overview fetch')
+          return
+        }
+
+        let workersRes
+        try {
+          workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+        } catch (err: any) {
+          const msg = err?.message ?? String(err)
+          const isUnauthorized = msg.toLowerCase().includes('unauthorized') || err?.status === 'error'
+          if (isUnauthorized) {
+            try {
+              await new Promise(r => setTimeout(r, 1500))
+              workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+            } catch (retryErr: any) {
+              set({ ...initialState, overviewLoadFailed: true })
+              return
+            }
+          } else {
+            throw err
+          }
+        }
 
         const workersDoc = workersRes.data.data.workers
 

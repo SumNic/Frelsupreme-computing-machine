@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import styles from './OfficeSettings.module.css';
 import Categorization from './Categorization';
+import CarInviteCode from '../CarInviteCode';
 
 export default function OfficeSettings() {
 
@@ -12,6 +13,9 @@ export default function OfficeSettings() {
 
   return (
     <div className={styles.settingsOverview}>
+      {/* INVITE CODES */}
+      <CarInviteCode />
+
       {/* GENERAL SETTINGS */}
       <div className={`${styles.settingsCard} ${styles.general}`}>
         <div className={styles.settingIcon}>

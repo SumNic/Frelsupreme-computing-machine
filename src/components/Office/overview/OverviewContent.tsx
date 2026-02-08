@@ -4,6 +4,7 @@ import { ReactElement, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useFormatDuration } from '@/shared/utils/useFormatDuration';
 import { useOfficeStore } from '@/shared/store/office.store'
+import { useTeamStore } from '@/shared/store/team.store'
 import { TTopApp, TTopSite } from '@/shared/types/office.types'
 
 import styles from './OverviewContent.module.css';
@@ -24,6 +25,8 @@ export default function OverviewContent() {
   const topApps = useOfficeStore(state => state.topApps)
   const topSites = useOfficeStore(state => state.topSites)
   const workersOnline = useOfficeStore(state => state.workersOnline)
+  const overviewLoadFailed = useOfficeStore(state => state.overviewLoadFailed)
+  const currentTeam = useTeamStore(state => state.currentTeam)
 
   const t = useTranslations('overview');
   const formatDuration = useFormatDuration();
@@ -34,10 +37,14 @@ export default function OverviewContent() {
   const [sitesCollapsing, setSitesCollapsing] = useState(false);
 
   useEffect(() => {
+    if (!currentTeam?.c_id) return
     useOfficeStore.getState().getOverviewData().catch((error) => {
-      console.error('[OverviewContent] Ошибка при загрузке данных обзора:', error)
+      const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
+      if (msg && msg !== '{}' && msg !== '[object Object]' && !String(msg).toLowerCase().includes('unauthorized')) {
+        console.error('[OverviewContent] Ошибка при загрузке данных обзора:', msg)
+      }
     })
-  }, [])
+  }, [currentTeam?.c_id])
 
   const cards = [
     {

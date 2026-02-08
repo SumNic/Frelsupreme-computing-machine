@@ -10,18 +10,33 @@ interface JoinTeamFormProps {
   onSuccess: () => void
 }
 
+/** Парсит "c_id:код" или "c_id-код" → { c_id, code } или null */
+function parseCarCodeInput(input: string): { c_id: string; code: string } | null {
+  const s = input.trim()
+  const sep = s.includes(':') ? ':' : s.match(/^\d+-/) ? '-' : null
+  if (!sep) return null
+  const i = s.indexOf(sep)
+  const cId = s.slice(0, i).trim()
+  const code = s.slice(i + 1).trim()
+  if (/^\d+$/.test(cId) && code) return { c_id: cId, code }
+  return null
+}
+
 export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
   const t = useTranslations('teamSetup')
-  const [inviteCode, setInviteCode] = useState('')
+  const [code, setCode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const joinTeam = useTeamStore(state => state.joinTeam)
+  const joinByCarCode = useTeamStore(state => state.joinByCarCode)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!inviteCode.trim()) {
+    const value = code.trim()
+    console.log('[JoinTeamForm] Submit, введённый код (value):', value)
+
+    if (!value) {
       setError(t('errors.inviteCodeRequired'))
       return
     }
@@ -29,15 +44,25 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
     setIsLoading(true)
     setError(null)
 
+    const parsed = parseCarCodeInput(value)
+    const useCarCode = !!parsed
+    console.log('[JoinTeamForm] Распознано: useCarCode=', useCarCode, 'parsed=', parsed ? { c_id: parsed.c_id, code: parsed.code } : 'null', '→ вызов:', useCarCode ? 'joinByCarCode' : 'joinTeam(invite_code)')
+
     try {
-      const success = await joinTeam({ invite_code: inviteCode.trim() })
+      const success = useCarCode
+        ? await joinByCarCode({ c_id: parsed!.c_id, code: parsed!.code })
+        : await joinTeam({ invite_code: value })
+
+      console.log('[JoinTeamForm] Результат: success=', success)
+
       if (success) {
         onSuccess()
       } else {
-        setError(t('errors.joinFailed'))
+        setError(parsed ? 'Не удалось присоединиться. Проверьте код.' : t('errors.joinFailed'))
       }
     } catch (err) {
-      const errorMsg = err as { message?: string }
+      const errorMsg = err as { message?: string; code?: string; auth_error?: string }
+      console.warn('[JoinTeamForm] Ошибка:', errorMsg?.message, 'code=', errorMsg?.code, 'auth_error=', errorMsg?.auth_error, 'полный err=', err)
       setError(errorMsg?.message || t('errors.invalidCode'))
     } finally {
       setIsLoading(false)
@@ -56,7 +81,7 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
 
       <form className={styles.form} onSubmit={handleSubmit}>
         {error && <div className={styles.errorMessage}>{error}</div>}
-        
+
         <div className={styles.formGroup}>
           <label htmlFor="inviteCode">{t('inviteCodeLabel')}</label>
           <div className={styles.inputWrapper}>
@@ -69,13 +94,15 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
             <input
               type="text"
               id="inviteCode"
-              value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-              placeholder={t('inviteCodePlaceholder')}
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="Введите код приглашения"
               disabled={isLoading}
               style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }}
+              autoFocus
             />
           </div>
+          <p className={styles.hint}>Вставьте код, который вам прислали (или формат ID:код, например 149:INVABC)</p>
         </div>
 
         <button type="submit" className={styles.submitButton} disabled={isLoading}>

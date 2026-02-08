@@ -151,6 +151,7 @@
     "expired": "Subscription Expired. Access Restricted",
     "expiredMessage": "Please renew your subscription to continue.",
     "paySubscription": "Pay for Subscription",
+    "contactAdmin": "Contact team administrator",
     "learnMore": "Learn More",
     "blockedMessage": "An active subscription is required to access the system.",
     "blockedMessageManager": "Team subscription has expired. Contact your team administrator to renew the subscription."
@@ -257,6 +258,7 @@
     "collapse": "Collapse"
   },
   "sections": {
+    "sectionTeamMembers": "Team members",
     "sectionSystemUsers": "System users",
     "sectionUsedApps": "Used Applications",
     "sectionVisitedSites": "Visited Sites",
@@ -268,7 +270,11 @@
     "copy": "Copy",
     "copied": "Copied",
     "loading": "Loading...",
-    "inviteCodeNotGenerated": "Code will be generated on backend"
+    "inviteCodeNotGenerated": "Code will be generated on backend",
+    "inviteCodeCreateInSettings": "Create a code in Settings → Invite codes",
+    "goToSettings": "Settings",
+    "noMembers": "No members yet",
+    "membersFromServerHint": "If users who joined by invite code do not appear, the backend must update car.u_id or /car/:id/members when they join (POST /car/:id/join)."
   },
   "tableControls": {
     "tableSearchUsers": "Search users...",
@@ -655,7 +661,8 @@
     },
     "recentActivity": {
       "title": "Recent Activity",
-      "export": "Export"
+      "export": "Export",
+      "noData": "No data"
     }
   },
   "userWebsites": {

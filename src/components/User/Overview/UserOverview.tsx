@@ -15,6 +15,17 @@ export default function UserOverview({ user }: Props) {
   const t = useTranslations('userOverview');
   const formatDuration = useFormatDuration();
 
+  const lastApp = user.lastActiveApp ?? '—';
+  const lastSite = user.lastActiveSite ?? '—';
+  const lastTime = user.lastActivityTime;
+  const lastTimeStr = lastTime && lastTime.getTime?.() ? `${lastTime.toLocaleTimeString()}, ${lastTime.toLocaleDateString()}` : '—';
+  const pd = user.productivityDurationToday ?? {
+    productive: { duration: 0, percent: 0 },
+    neutral: { duration: 0, percent: 0 },
+    distracting: { duration: 0, percent: 0 },
+    afk: { duration: 0, percent: 0 },
+  };
+
   return (
     <div className={styles.container}>
       {/* Карточка: текущая активность */}
@@ -23,18 +34,18 @@ export default function UserOverview({ user }: Props) {
         <div className={styles.cardBody}>
           <div className={styles.activityRow}>
             <div>
-              <p className={styles.label}>{user.lastActiveApp}</p>
+              <p className={styles.label}>{lastApp}</p>
               <p className={styles.subtext}>{t('activeNow')}</p>
             </div>
           </div>
           <div className={styles.activityRow}>
             <div>
-              <p className={styles.label}>{user.lastActiveSite}</p>
+              <p className={styles.label}>{lastSite}</p>
               <p className={styles.subtext}>{t('lastWebsite')}</p>
             </div>
           </div>
           <div className={styles.footer}>
-            {t('lastActivity')}: {`${user.lastActivityTime.toLocaleTimeString()}, ${user.lastActivityTime.toLocaleDateString()}`}
+            {t('lastActivity')}: {lastTimeStr}
           </div>
         </div>
       </div>
@@ -44,10 +55,10 @@ export default function UserOverview({ user }: Props) {
         <div className={styles.cardHeader}>{t('timeBreakdown')}</div>
         <div className={styles.cardBody}>
           {[
-            { key: 'productive', color: '#22c55e', minutes: user.productivityDurationToday?.productive.duration, width: user.productivityDurationToday?.productive.percent+'%' },
-            { key: 'neutral', color: '#3b82f6', minutes: user.productivityDurationToday?.neutral.duration, width: user.productivityDurationToday?.neutral.percent+'%' },
-            { key: 'distracting', color: '#ef4444', minutes: user.productivityDurationToday?.distracting.duration, width: user.productivityDurationToday?.distracting.percent+'%' },
-            { key: 'idle', color: '#9ca3af', minutes: user.productivityDurationToday?.afk.duration, width: user.productivityDurationToday?.afk.percent+'%' },
+            { key: 'productive', color: '#22c55e', minutes: pd.productive.duration, width: (pd.productive.percent ?? 0) + '%' },
+            { key: 'neutral', color: '#3b82f6', minutes: pd.neutral.duration, width: (pd.neutral.percent ?? 0) + '%' },
+            { key: 'distracting', color: '#ef4444', minutes: pd.distracting.duration, width: (pd.distracting.percent ?? 0) + '%' },
+            { key: 'idle', color: '#9ca3af', minutes: pd.afk.duration, width: (pd.afk.percent ?? 0) + '%' },
           ].map((item, i) => (
             <div key={i}>
               <div className={styles.barLabel}>

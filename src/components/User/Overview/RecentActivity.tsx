@@ -14,7 +14,7 @@ export default function RecentActivity({ user }: Props) {
   const formatDuration = useFormatDuration();
   const locale = useLocale();
 
-  const activity = user.weeklyActivityOverview;
+  const activity = user.weeklyActivityOverview ?? [];
 
   return (
     <div className={styles.card}>
@@ -24,7 +24,9 @@ export default function RecentActivity({ user }: Props) {
       </div>
 
       <div className={styles.body}>
-        {activity?.map((item, i) => {
+        {activity.length === 0 ? (
+          <p className={styles.emptyState}>{t('noData')}</p>
+        ) : activity.map((item, i) => {
           const day = item.timestamp.toLocaleDateString(locale, {
             weekday: 'short',
           });

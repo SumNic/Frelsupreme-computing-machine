@@ -81,30 +81,30 @@ export default function UserStats({ user }: Props) {
 
         switch (stat.type) {
           case 'activeTimeToday':
-            value = formatDuration(user.activityToday);
+            value = formatDuration(user.activityToday ?? 0);
             sub = t('activeTimeToday.sub');
             break;
 
           case 'productivityToday':
-            value = `${user.productivePercent}%`;
+            value = `${user.productivePercent ?? 0}%`;
             sub = t('productivityToday.sub');
             valueClass = styles.yellow;
             break;
 
           case 'weeklyTotal':
-            value = formatDuration(user.activityByWeek);
+            value = formatDuration(user.activityByWeek ?? 0);
             sub = t('weeklyTotal.sub', {
               goal: formatDuration(stat.goalMinutes),
             });
             break;
 
           case 'sessions':
-            value = `${0}`;
+            value = `${user.sessions ?? 0}`;
             sub = t('sessions.sub');
             break;
 
           case 'idleTime':
-            value = formatDuration(user.afk);
+            value = formatDuration(user.afk ?? 0);
             sub = t('idleTime.sub');
             break;
 

@@ -1,0 +1,2988 @@
+diff --git a/api-responses/create-team.json b/api-responses/create-team.json
+new file mode 100644
+index 0000000..27e4b6d
+--- /dev/null
++++ b/api-responses/create-team.json
+@@ -0,0 +1,15 @@
++{
++  "code": "200",
++  "status": "success",
++  "data": {
++    "affected_fields": [
++      "registration_plate",
++      "details"
++    ],
++    "forbidden_fields": [],
++    "created_car": {
++      "c_id": 141,
++      "u_id": "920"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/api-responses/get-team-36.json b/api-responses/get-team-36.json
+new file mode 100644
+index 0000000..2f6717a
+--- /dev/null
++++ b/api-responses/get-team-36.json
+@@ -0,0 +1,45 @@
++{
++  "code": "200",
++  "status": "success",
++  "data": {
++    "car": {
++      "36": {
++        "c_id": "36",
++        "cm_id": "75",
++        "u_id": [
++          "424"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "123",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      }
++    }
++  },
++  "auth_user": {
++    "u_id": "920",
++    "u_name": "вфы",
++    "u_family": "",
++    "u_middle": "",
++    "u_email": "dkask@gmail.com",
++    "u_phone": null,
++    "u_role": "2",
++    "u_a_role": "2",
++    "u_check_state": null,
++    "u_ban": {
++      "auth": null,
++      "order": null,
++      "blog_topic": null,
++      "blog_post": null
++    },
++    "u_active": 1,
++    "u_photo": "",
++    "u_birthday": null,
++    "u_lang": null,
++    "u_currency": null,
++    "u_gps_software": null
++  }
++}
+\ No newline at end of file
+diff --git a/api-responses/get-user-teams.json b/api-responses/get-user-teams.json
+new file mode 100644
+index 0000000..840de93
+--- /dev/null
++++ b/api-responses/get-user-teams.json
+@@ -0,0 +1,1546 @@
++{
++  "code": "200",
++  "status": "success",
++  "data": {
++    "car": {
++      "36": {
++        "c_id": "36",
++        "cm_id": "75",
++        "u_id": [
++          "424"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "123",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "37": {
++        "c_id": "37",
++        "cm_id": "75",
++        "u_id": [
++          "430"
++        ],
++        "u_d_id": null,
++        "seats": "4",
++        "registration_plate": "a123bccc",
++        "color": "49151",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "38": {
++        "c_id": "38",
++        "cm_id": "19890",
++        "u_id": [
++          "431"
++        ],
++        "u_d_id": null,
++        "seats": "6",
++        "registration_plate": "123123",
++        "color": "49151",
++        "photo": "",
++        "cc_id": "2",
++        "licenses": null
++      },
++      "39": {
++        "c_id": "39",
++        "cm_id": "75",
++        "u_id": [
++          "432"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "1234443",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "40": {
++        "c_id": "40",
++        "cm_id": "75",
++        "u_id": [
++          "433"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "12342242",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "41": {
++        "c_id": "41",
++        "cm_id": "75",
++        "u_id": [
++          "437"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "123dfr",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "42": {
++        "c_id": "42",
++        "cm_id": "75",
++        "u_id": [
++          "438"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "124tre",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "43": {
++        "c_id": "43",
++        "cm_id": "75",
++        "u_id": [
++          "440"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "54325424",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "44": {
++        "c_id": "44",
++        "cm_id": "75",
++        "u_id": [
++          "441"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "1234",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "45": {
++        "c_id": "45",
++        "cm_id": "75",
++        "u_id": [
++          "442"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "ab123c",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "46": {
++        "c_id": "46",
++        "cm_id": "75",
++        "u_id": [
++          "444"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "1235555",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "47": {
++        "c_id": "47",
++        "cm_id": "75",
++        "u_id": [
++          "447"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "12332221d",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "48": {
++        "c_id": "48",
++        "cm_id": "75",
++        "u_id": [
++          "448"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "sda2123",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "49": {
++        "c_id": "49",
++        "cm_id": "75",
++        "u_id": [
++          "450"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "fd342",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "50": {
++        "c_id": "50",
++        "cm_id": "75",
++        "u_id": [
++          "453"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "123efg",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "51": {
++        "c_id": "51",
++        "cm_id": "75",
++        "u_id": [
++          "454"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "a123aa",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "52": {
++        "c_id": "52",
++        "cm_id": "75",
++        "u_id": [
++          "455"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "654y",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "53": {
++        "c_id": "53",
++        "cm_id": "75",
++        "u_id": [
++          "457"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "77",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "54": {
++        "c_id": "54",
++        "cm_id": "75",
++        "u_id": [
++          "459"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "re546g",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "55": {
++        "c_id": "55",
++        "cm_id": "75",
++        "u_id": [
++          "601"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "А777АА77",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "56": {
++        "c_id": "56",
++        "cm_id": "75",
++        "u_id": [
++          "608"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "ergg1234",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "57": {
++        "c_id": "57",
++        "cm_id": "75",
++        "u_id": [
++          "609"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "hjfgerge54erg",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "58": {
++        "c_id": "58",
++        "cm_id": "75",
++        "u_id": [
++          "610"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "efgwrehyt76554",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "59": {
++        "c_id": "59",
++        "cm_id": "75",
++        "u_id": [
++          "611"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "sdf213asd",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "60": {
++        "c_id": "60",
++        "cm_id": "75",
++        "u_id": [
++          "612"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "122aaa",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "61": {
++        "c_id": "61",
++        "cm_id": "75",
++        "u_id": [
++          "613"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "122aab",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "62": {
++        "c_id": "62",
++        "cm_id": "120",
++        "u_id": [
++          "641"
++        ],
++        "u_d_id": null,
++        "seats": "4",
++        "registration_plate": "p123pg78",
++        "color": "0",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "63": {
++        "c_id": "63",
++        "cm_id": null,
++        "u_id": [
++          "651"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "111111111111111",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "64": {
++        "c_id": "64",
++        "cm_id": null,
++        "u_id": [
++          "651"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "111111111111122",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "65": {
++        "c_id": "65",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "315469876516487",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "66": {
++        "c_id": "66",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "844694654165447",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "67": {
++        "c_id": "67",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "894986469486146",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "68": {
++        "c_id": "68",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "946984964136984",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "69": {
++        "c_id": "69",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "651654565165411",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "70": {
++        "c_id": "70",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061190555",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "71": {
++        "c_id": "71",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061189672",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "72": {
++        "c_id": "72",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061188765",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "73": {
++        "c_id": "73",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "555555555555555",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "74": {
++        "c_id": "74",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "8612230611887654c24c86eff98c26b45ff1c24bc2c1004e4e8deec2a769907528fdf6c45c1e500",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "75": {
++        "c_id": "75",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061188765b7498c5835b438c981a6764d2f1752aa588a5fdb4c573837f3e93d5e2877046f",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "76": {
++        "c_id": "76",
++        "cm_id": null,
++        "u_id": [
++          "716"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "86122306118876533987f97f3aca54fa6137069f1df004e01025906416fa4b490dea8020c85a70b",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "77": {
++        "c_id": "77",
++        "cm_id": null,
++        "u_id": [
++          "716"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "8612230611896729d4b2b427dc4cf4a367f2bd077a4d71fd418cf87d71c1292c93dc236fba22e3d",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "78": {
++        "c_id": "78",
++        "cm_id": null,
++        "u_id": [
++          "522"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061190555fa403129fa0bac7e06daa84a72de9c19cbe72467accfecd037b4acbe1b63a3e5",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "79": {
++        "c_id": "79",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "8612230611905559acfddcac082147b2aa1b8ad88af4a06743e953e4524b3bb67b8493ad2e0916d",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "80": {
++        "c_id": "80",
++        "cm_id": null,
++        "u_id": [
++          "667"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "35223593668a85d9bddb739c7463ff1f89521d1e61446213478e4b00fdac49356dcf5e6ed49",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "81": {
++        "c_id": "81",
++        "cm_id": null,
++        "u_id": [
++          "770"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061190555f229f1673c225543f0b9640d37ee0f22e4aeae0646aface1634e7980254f69d2",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "82": {
++        "c_id": "82",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "795076839876b2e8b65ab422ea5a143a0f8ef1f3815dfe693a6705e822d97150cee0e4fa38b",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "83": {
++        "c_id": "83",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "60251032714ce79f37b3a66ad6275c980db3e68d70a3f897f1e60cc164f2ebc60165f397e74",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "84": {
++        "c_id": "84",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "335075508327f91ab31cf4447ba44ae2754d4edc7978daa6aecbfd7f9065cd72a11697beb95",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "85": {
++        "c_id": "85",
++        "cm_id": null,
++        "u_id": [
++          "735"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "8612230611905558fb6c6ade6e610ef8ce6e03b7eb893802fd9e7192f55fca1ca2db7a21511ff1c",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "86": {
++        "c_id": "86",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "69350354333f898b1457ea5cc32beb007a2748b66c333dcc6e36dc9c825cabab2eaef74c861",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "87": {
++        "c_id": "87",
++        "cm_id": null,
++        "u_id": [
++          "779"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "10",
++        "color": null,
++        "photo": "",
++        "cc_id": "3",
++        "licenses": null
++      },
++      "88": {
++        "c_id": "88",
++        "cm_id": null,
++        "u_id": [
++          "780"
++        ],
++        "u_d_id": "780",
++        "seats": "1",
++        "registration_plate": "999",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "89": {
++        "c_id": "89",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "602510327068335b59a5badf5182e4f49bb9771f9956eaefb505e419b3e06f2a0d2f7812e4d",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "90": {
++        "c_id": "90",
++        "cm_id": null,
++        "u_id": [
++          "712"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "6935035294988c7be9355239294d7932ccafcf38c657f3d8ec57cca36c868e58ee0f048b63d",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "91": {
++        "c_id": "91",
++        "cm_id": null,
++        "u_id": [
++          "787"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "69350352949d9530071776ddf30693c636b0695baf03fcfdf5ebd31e3ac4e1252ec86b4fe8b",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "92": {
++        "c_id": "92",
++        "cm_id": null,
++        "u_id": [
++          "787"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "693503529499352fe5d8ab7a21a15e327ebe7fb523b2962a8892dd5f6b4c59676968ea9e2f7",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "93": {
++        "c_id": "93",
++        "cm_id": null,
++        "u_id": [
++          "788"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "asyu5e5e",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "94": {
++        "c_id": "94",
++        "cm_id": "19890",
++        "u_id": [
++          "790"
++        ],
++        "u_d_id": null,
++        "seats": "9",
++        "registration_plate": "321",
++        "color": "65280",
++        "photo": "",
++        "cc_id": "1",
++        "licenses": null
++      },
++      "95": {
++        "c_id": "95",
++        "cm_id": "19890",
++        "u_id": [
++          "795"
++        ],
++        "u_d_id": null,
++        "seats": "4",
++        "registration_plate": "8j",
++        "color": "49151",
++        "photo": "",
++        "cc_id": "3",
++        "licenses": null
++      },
++      "96": {
++        "c_id": "96",
++        "cm_id": "19890",
++        "u_id": [
++          "800"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "09gh20pbv2rpg1",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "97": {
++        "c_id": "97",
++        "cm_id": "19890",
++        "u_id": [
++          "801"
++        ],
++        "u_d_id": "801",
++        "seats": "1",
++        "registration_plate": "35697ioj5hwrt",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "98": {
++        "c_id": "98",
++        "cm_id": "19890",
++        "u_id": [
++          "803"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "b1254try",
++        "color": "49151",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "99": {
++        "c_id": "99",
++        "cm_id": "19890",
++        "u_id": [
++          "804"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "t214w",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "100": {
++        "c_id": "100",
++        "cm_id": null,
++        "u_id": [
++          "793"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061190555e271dd10d825d53d39a5136a306782f0a9785358813e37d7e5a61260c4e5e229",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "101": {
++        "c_id": "101",
++        "cm_id": "19890",
++        "u_id": [
++          "806"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "12903",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "102": {
++        "c_id": "102",
++        "cm_id": "19890",
++        "u_id": [
++          "807"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "tg312rje55ju6sh3",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "103": {
++        "c_id": "103",
++        "cm_id": "19890",
++        "u_id": [
++          "808"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "g32es",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "104": {
++        "c_id": "104",
++        "cm_id": "19890",
++        "u_id": [
++          "809"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "t43y5u676tr",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "105": {
++        "c_id": "105",
++        "cm_id": "19890",
++        "u_id": [
++          "810"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "g23ey53u7r5uk74",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "106": {
++        "c_id": "106",
++        "cm_id": "19890",
++        "u_id": [
++          "811"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "MMMMMMMMMMMMFFFFFFFHHHHH!!!!!!!!",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "107": {
++        "c_id": "107",
++        "cm_id": "19890",
++        "u_id": [
++          "812"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "eghweh34jj",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "108": {
++        "c_id": "108",
++        "cm_id": "19890",
++        "u_id": [
++          "813"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "tgr23ujj3jr",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": null
++      },
++      "109": {
++        "c_id": "109",
++        "cm_id": "19890",
++        "u_id": [
++          "814"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "3y2u6whe",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": [
++          {
++            "id": "1",
++            "ru": null,
++            "en": "license",
++            "ar": null,
++            "fr": null,
++            "es": null,
++            "about_ru": "",
++            "about_en": "",
++            "about_ar": "",
++            "about_fr": "",
++            "about_es": "",
++            "active": "1",
++            "b_l_c": null
++          }
++        ]
++      },
++      "110": {
++        "c_id": "110",
++        "cm_id": "19890",
++        "u_id": [
++          "815"
++        ],
++        "u_d_id": null,
++        "seats": "1",
++        "registration_plate": "refsd3",
++        "color": "0",
++        "photo": "",
++        "cc_id": "0",
++        "licenses": [
++          {
++            "id": "2",
++            "ru": null,
++            "en": "license",
++            "ar": null,
++            "fr": null,
++            "es": null,
++            "about_ru": "",
++            "about_en": "",
++            "about_ar": "",
++            "about_fr": "",
++            "about_es": "",
++            "active": "1",
++            "b_l_c": [
++              {
++                "currency": null,
++                "tariff": null,
++                "value": "0",
++                "location": "2"
++              }
++            ]
++          }
++        ]
++      },
++      "111": {
++        "c_id": "111",
++        "cm_id": null,
++        "u_id": [
++          "888"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "861223061190555cce94312874f1d86e51ce26774c852b2543a914fd7e97dd8c35dce37d3a7856d",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "112": {
++        "c_id": "112",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQSO1U",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "113": {
++        "c_id": "113",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQWMFI",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "114": {
++        "c_id": "114",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQXE7W",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "115": {
++        "c_id": "115",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQY1FW",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "116": {
++        "c_id": "116",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQZJ1U",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "117": {
++        "c_id": "117",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFQZU5A",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "118": {
++        "c_id": "118",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFR6SGE",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "119": {
++        "c_id": "119",
++        "cm_id": null,
++        "u_id": [
++          "893"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFRGXJH",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "120": {
++        "c_id": "120",
++        "cm_id": null,
++        "u_id": [
++          "895"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFV09ID",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "121": {
++        "c_id": "121",
++        "cm_id": null,
++        "u_id": [
++          "896"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFV7S7H",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "122": {
++        "c_id": "122",
++        "cm_id": null,
++        "u_id": [
++          "897"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKFVPTBZ",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "123": {
++        "c_id": "123",
++        "cm_id": null,
++        "u_id": [
++          "904"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKJYP9TK",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "124": {
++        "c_id": "124",
++        "cm_id": null,
++        "u_id": [
++          "906"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKK0CKSJ",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "125": {
++        "c_id": "125",
++        "cm_id": null,
++        "u_id": [
++          "908"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKA8S2Y",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "126": {
++        "c_id": "126",
++        "cm_id": null,
++        "u_id": [
++          "909"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKAT9QI",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "127": {
++        "c_id": "127",
++        "cm_id": null,
++        "u_id": [
++          "910"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKAV8HI",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "128": {
++        "c_id": "128",
++        "cm_id": null,
++        "u_id": [
++          "911"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKAXZ2P",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "129": {
++        "c_id": "129",
++        "cm_id": null,
++        "u_id": [
++          "913"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKB6X6W",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "130": {
++        "c_id": "130",
++        "cm_id": null,
++        "u_id": [
++          "914"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKBA7ZG",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "131": {
++        "c_id": "131",
++        "cm_id": null,
++        "u_id": [
++          "915"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKBAW9N",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "132": {
++        "c_id": "132",
++        "cm_id": null,
++        "u_id": [
++          "905"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKKBUTSG",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "133": {
++        "c_id": "133",
++        "cm_id": null,
++        "u_id": [
++          "916"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLI6KNY",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "134": {
++        "c_id": "134",
++        "cm_id": null,
++        "u_id": [
++          "917"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLI9XS5",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "135": {
++        "c_id": "135",
++        "cm_id": null,
++        "u_id": [
++          "918"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLIKGM1",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "136": {
++        "c_id": "136",
++        "cm_id": null,
++        "u_id": [
++          "919"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLIP7KP",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "137": {
++        "c_id": "137",
++        "cm_id": null,
++        "u_id": [
++          "921"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLIYI7C",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "138": {
++        "c_id": "138",
++        "cm_id": null,
++        "u_id": [
++          "922"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLJ6UMN",
++        "color": null,
++        "photo": "",
++        "cc_id": null,
++        "licenses": null
++      },
++      "139": {
++        "c_id": "139",
++        "cm_id": null,
++        "u_id": [
++          "920"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLJMZZJ",
++        "color": null,
++        "photo": "",
++        "details": {
++          "team_name": "ыфвф"
++        },
++        "cc_id": null,
++        "licenses": null
++      },
++      "140": {
++        "c_id": "140",
++        "cm_id": null,
++        "u_id": [
++          "920"
++        ],
++        "u_d_id": null,
++        "seats": "0",
++        "registration_plate": "TEAM-MKLJO7E2",
++        "color": null,
++        "photo": "",
++        "details": {
++          "team_name": "TEST-TEAM-1768850088554"
++        },
++        "cc_id": null,
++        "licenses": null
++      }
++    }
++  },
++  "auth_user": {
++    "u_id": "920",
++    "u_name": "вфы",
++    "u_family": "",
++    "u_middle": "",
++    "u_email": "dkask@gmail.com",
++    "u_phone": null,
++    "u_role": "2",
++    "u_a_role": "2",
++    "u_check_state": null,
++    "u_ban": {
++      "auth": null,
++      "order": null,
++      "blog_topic": null,
++      "blog_post": null
++    },
++    "u_active": 1,
++    "u_photo": "",
++    "u_birthday": null,
++    "u_lang": null,
++    "u_currency": null,
++    "u_gps_software": null
++  }
++}
+\ No newline at end of file
+diff --git a/scripts/README.md b/scripts/README.md
+new file mode 100644
+index 0000000..d1d68c5
+--- /dev/null
++++ b/scripts/README.md
+@@ -0,0 +1,73 @@
++# Скрипты для тестирования API
++
++## Тестирование API команд
++
++Два скрипта для проверки структуры ответов API для работы с командами.
++
++### Вариант 1: Браузерный скрипт (рекомендуется) 🌐
++
++Самый простой способ - запустить скрипт прямо в консоли браузера:
++
++1. Откройте приложение и авторизуйтесь
++2. Откройте DevTools (F12)
++3. Перейдите на вкладку **Console**
++4. Откройте файл `scripts/test-team-api-browser.js`
++5. Скопируйте весь код и вставьте в консоль
++6. Нажмите Enter
++
++Скрипт автоматически возьмет токены из `localStorage` и выполнит все тесты.
++
++### Вариант 2: Node.js скрипт 💻
++
++Для запуска из терминала:
++
++1. Получите токены из браузера:
++   - Откройте DevTools (F12)
++   - Перейдите в Application/Storage → Local Storage
++   - Скопируйте значения:
++     - `token`
++     - `u_hash`
++     - `u_id`
++
++2. Запустите скрипт:
++
++```bash
++node scripts/test-team-api.cjs <token> <u_hash> <u_id>
++```
++
++Или через переменные окружения:
++
++```bash
++TOKEN=your_token U_HASH=your_hash U_ID=your_id node scripts/test-team-api.cjs
++```
++
++### Что делает скрипт
++
++1. **Получает список команд** (POST /car)
++   - Показывает структуру ответа
++   - Анализирует наличие `group_invite_code` в разных местах
++
++2. **Получает данные команды** (POST /car/{c_id})
++   - Если найдена команда, запрашивает её полные данные
++   - Анализирует структуру `details` и `c_details`
++   - Ищет `group_invite_code`
++
++3. **Создает тестовую команду** (POST /user/{u_id}/car)
++   - Создает новую команду для тестирования
++   - Получает её данные после создания
++
++### Результаты
++
++Все ответы сохраняются в директории `api-responses/`:
++- `get-user-teams.json` - список команд
++- `get-team-{id}.json` - данные конкретной команды
++- `create-team.json` - результат создания команды
++- `get-created-team-{id}.json` - данные созданной команды
++
++### Пример вывода
++
++Скрипт выводит:
++- Полную структуру ответов
++- Анализ наличия `group_invite_code` в разных местах
++- Тип данных команды (объект, массив, объект с ID-ключами)
++- Все ключи и значения
+diff --git a/scripts/check-team-140.cjs b/scripts/check-team-140.cjs
+new file mode 100644
+index 0000000..229f70b
+--- /dev/null
++++ b/scripts/check-team-140.cjs
+@@ -0,0 +1,40 @@
++const axios = require('axios');
++
++const token = 'f71fa54254deeb8323d713f662d77ea8';
++const u_hash = 'nEdMipV09aQ7u8A+qj1oQAHFR3FnaiImURLSEMYYfU6tJfWbQDuT7bUT9sILyz43frjnYkCh3SE04hdtptHHvqkAUMHV5YBHY2xF7k0wja+4Pwl+B80vuUb2B4Wx4aT0';
++const u_id = '920';
++
++const BASE_URL = 'https://ibronevik.ru/taxi/api/v1';
++
++async function checkTeam140() {
++  try {
++    const response = await axios.post(`${BASE_URL}/car/140`, new URLSearchParams({
++      token,
++      u_hash
++    }), {
++      headers: {
++        'Content-Type': 'application/x-www-form-urlencoded'
++      }
++    });
++
++    console.log('📦 Полный ответ для команды 140:');
++    console.log(JSON.stringify(response.data, null, 2));
++    
++    const car = response.data?.data?.car;
++    if (car) {
++      const team = typeof car === 'object' && !Array.isArray(car) && '140' in car ? car['140'] : car;
++      
++      console.log('\n🔍 Анализ команды 140:');
++      console.log('- details:', team?.details);
++      console.log('- c_details:', team?.c_details);
++      console.log('- details.group_invite_code:', team?.details?.group_invite_code);
++      console.log('- c_details.group_invite_code:', team?.c_details?.group_invite_code);
++      console.log('\n📋 Полная структура команды:');
++      console.log(JSON.stringify(team, null, 2));
++    }
++  } catch (error) {
++    console.error('❌ Ошибка:', error.response?.data || error.message);
++  }
++}
++
++checkTeam140();
+diff --git a/scripts/test-team-api-browser.js b/scripts/test-team-api-browser.js
+new file mode 100644
+index 0000000..ea05b0a
+--- /dev/null
++++ b/scripts/test-team-api-browser.js
+@@ -0,0 +1,216 @@
++/**
++ * Скрипт для тестирования API команд в браузере
++ * 
++ * Использование:
++ * 1. Откройте DevTools (F12)
++ * 2. Перейдите на вкладку Console
++ * 3. Скопируйте и вставьте весь этот скрипт
++ * 4. Нажмите Enter
++ * 
++ * Или сохраните как закладку (bookmarklet) и запускайте на странице приложения
++ */
++
++(async function testTeamAPI() {
++  console.log('🚀 Начинаем тестирование API команд...\n');
++
++  // Получаем токены из localStorage
++  const token = localStorage.getItem('token');
++  const u_hash = localStorage.getItem('u_hash');
++  const u_id = localStorage.getItem('u_id');
++
++  if (!token || !u_hash || !u_id) {
++    console.error('❌ Ошибка: токены не найдены в localStorage');
++    console.error('Убедитесь, что вы авторизованы в приложении');
++    return;
++  }
++
++  console.log('Токены найдены:');
++  console.log('- token:', token.substring(0, 20) + '...');
++  console.log('- u_hash:', u_hash.substring(0, 20) + '...');
++  console.log('- u_id:', u_id);
++
++  const BASE_URL = 'https://ibronevik.ru/taxi/api/v1';
++
++  // Функция для создания form-data
++  function createFormData(params) {
++    const formData = new URLSearchParams();
++    Object.keys(params).forEach(key => {
++      if (params[key] !== undefined && params[key] !== null) {
++        formData.append(key, params[key]);
++      }
++    });
++    return formData;
++  }
++
++  // Функция для логирования ответа
++  function logResponse(title, response) {
++    console.log(`\n${'='.repeat(80)}`);
++    console.log(`📋 ${title}`);
++    console.log('='.repeat(80));
++    console.log('Статус:', response.status);
++    console.log('\n📦 Тело ответа:');
++    console.log(JSON.stringify(response, null, 2));
++    
++    // Анализ структуры команды
++    if (response?.data?.car) {
++      const car = response.data.car;
++      console.log('\n🔍 Анализ структуры команды (car):');
++      console.log('- Тип:', typeof car);
++      console.log('- Является массивом:', Array.isArray(car));
++      console.log('- Ключи:', typeof car === 'object' && !Array.isArray(car) ? Object.keys(car) : 'N/A');
++      
++      // Если это объект с ID-ключами
++      if (typeof car === 'object' && !Array.isArray(car) && Object.keys(car).length > 0) {
++        const firstKey = Object.keys(car)[0];
++        const firstTeam = car[firstKey];
++        console.log(`\n📌 Первая команда (ключ: ${firstKey}):`);
++        console.log(JSON.stringify(firstTeam, null, 2));
++        
++        // Проверяем наличие group_invite_code
++        console.log('\n🔑 Поиск group_invite_code:');
++        console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++        console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++        console.log('- firstTeam.details:', firstTeam?.details);
++        console.log('- firstTeam.c_details:', firstTeam?.c_details);
++      }
++      
++      // Если это массив
++      if (Array.isArray(car) && car.length > 0) {
++        const firstTeam = car[0];
++        console.log(`\n📌 Первая команда из массива:`);
++        console.log(JSON.stringify(firstTeam, null, 2));
++        
++        console.log('\n🔑 Поиск group_invite_code:');
++        console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++        console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++      }
++      
++      // Если это напрямую объект команды
++      if (typeof car === 'object' && !Array.isArray(car) && 'c_id' in car) {
++        console.log(`\n📌 Команда (напрямую объект):`);
++        console.log(JSON.stringify(car, null, 2));
++        
++        console.log('\n🔑 Поиск group_invite_code:');
++        console.log('- car.details?.group_invite_code:', car?.details?.group_invite_code);
++        console.log('- car.c_details?.group_invite_code:', car?.c_details?.group_invite_code);
++      }
++    }
++  }
++
++  try {
++    const authParams = {
++      token,
++      u_hash
++    };
++
++    // 1. Получаем список команд пользователя
++    console.log('\n\n1️⃣ Получение списка команд (POST /car)...');
++    try {
++      const teamsResponse = await fetch(`${BASE_URL}/car`, {
++        method: 'POST',
++        headers: {
++          'Content-Type': 'application/x-www-form-urlencoded'
++        },
++        body: createFormData(authParams)
++      });
++
++      const teamsData = await teamsResponse.json();
++      logResponse('Список команд (POST /car)', { status: teamsResponse.status, data: teamsData });
++      
++      // Извлекаем c_id первой команды для дальнейших тестов
++      let firstTeamId = null;
++      const carData = teamsData?.data?.car;
++      
++      if (Array.isArray(carData) && carData.length > 0) {
++        firstTeamId = carData[0].c_id;
++      } else if (typeof carData === 'object' && !Array.isArray(carData)) {
++        const keys = Object.keys(carData);
++        if (keys.length > 0) {
++          firstTeamId = carData[keys[0]]?.c_id;
++        }
++      }
++      
++      if (firstTeamId) {
++        console.log(`\n✅ Найдена команда с ID: ${firstTeamId}`);
++        
++        // 2. Получаем данные конкретной команды
++        console.log(`\n\n2️⃣ Получение данных команды (POST /car/${firstTeamId})...`);
++        try {
++          const teamResponse = await fetch(`${BASE_URL}/car/${firstTeamId}`, {
++            method: 'POST',
++            headers: {
++              'Content-Type': 'application/x-www-form-urlencoded'
++            },
++            body: createFormData(authParams)
++          });
++
++          const teamData = await teamResponse.json();
++          logResponse(`Данные команды (POST /car/${firstTeamId})`, { status: teamResponse.status, data: teamData });
++        } catch (error) {
++          console.error('❌ Ошибка при получении команды:', error);
++        }
++      } else {
++        console.log('\n⚠️ Команды не найдены, пропускаем тест получения команды');
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при получении списка команд:', error);
++    }
++
++    // 3. Создаем тестовую команду (опционально)
++    console.log('\n\n3️⃣ Создание тестовой команды (POST /user/{u_id}/car)...');
++    const testTeamName = `TEST-TEAM-${Date.now()}`;
++    const teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`;
++    
++    try {
++      const createResponse = await fetch(`${BASE_URL}/user/${u_id}/car`, {
++        method: 'POST',
++        headers: {
++          'Content-Type': 'application/x-www-form-urlencoded'
++        },
++        body: createFormData({
++          ...authParams,
++          data: JSON.stringify({
++            registration_plate: teamCode,
++            details: {
++              team_name: testTeamName
++            }
++          })
++        })
++      });
++
++      const createData = await createResponse.json();
++      logResponse('Создание команды', { status: createResponse.status, data: createData });
++      
++      // Если команда создана, получаем её данные
++      const createdTeamId = createData?.data?.c_id || createData?.c_id;
++      if (createdTeamId) {
++        console.log(`\n✅ Команда создана с ID: ${createdTeamId}`);
++        
++        // Получаем данные созданной команды
++        console.log(`\n\n4️⃣ Получение данных созданной команды (POST /car/${createdTeamId})...`);
++        try {
++          const newTeamResponse = await fetch(`${BASE_URL}/car/${createdTeamId}`, {
++            method: 'POST',
++            headers: {
++              'Content-Type': 'application/x-www-form-urlencoded'
++            },
++            body: createFormData(authParams)
++          });
++
++          const newTeamData = await newTeamResponse.json();
++          logResponse(`Данные созданной команды (POST /car/${createdTeamId})`, { status: newTeamResponse.status, data: newTeamData });
++        } catch (error) {
++          console.error('❌ Ошибка при получении созданной команды:', error);
++        }
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при создании команды:', error);
++    }
++
++    console.log('\n\n✅ Тестирование завершено!');
++    console.log('💡 Совет: Используйте console.log() для детального анализа данных');
++    
++  } catch (error) {
++    console.error('❌ Критическая ошибка:', error);
++  }
++})();
+diff --git a/scripts/test-team-api.cjs b/scripts/test-team-api.cjs
+new file mode 100644
+index 0000000..044ec48
+--- /dev/null
++++ b/scripts/test-team-api.cjs
+@@ -0,0 +1,209 @@
++const axios = require('axios');
++const fs = require('fs');
++const path = require('path');
++
++// Конфигурация
++const BASE_URL = 'https://ibronevik.ru/taxi/api/v1';
++const OUTPUT_DIR = path.join(__dirname, '../api-responses');
++
++// Создаем директорию для сохранения ответов
++if (!fs.existsSync(OUTPUT_DIR)) {
++  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
++}
++
++// Получаем токены из аргументов командной строки или переменных окружения
++const token = process.argv[2] || process.env.TOKEN;
++const u_hash = process.argv[3] || process.env.U_HASH;
++const u_id = process.argv[4] || process.env.U_ID;
++
++if (!token || !u_hash || !u_id) {
++  console.error('❌ Ошибка: нужны токены для авторизации');
++  console.error('Использование: node scripts/test-team-api.js <token> <u_hash> <u_id>');
++  console.error('Или установите переменные окружения: TOKEN, U_HASH, U_ID');
++  process.exit(1);
++}
++
++const api = axios.create({
++  baseURL: BASE_URL,
++  headers: {
++    'Content-Type': 'application/x-www-form-urlencoded'
++  }
++});
++
++// Функция для сохранения ответа в файл
++function saveResponse(filename, data) {
++  const filePath = path.join(OUTPUT_DIR, filename);
++  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
++  console.log(`💾 Сохранено в: ${filePath}`);
++}
++
++// Функция для логирования ответа
++function logResponse(title, response) {
++  console.log(`\n${'='.repeat(80)}`);
++  console.log(`📋 ${title}`);
++  console.log('='.repeat(80));
++  console.log('Статус:', response.status);
++  console.log('Заголовки:', JSON.stringify(response.headers, null, 2));
++  console.log('\n📦 Тело ответа:');
++  console.log(JSON.stringify(response.data, null, 2));
++  
++  // Анализ структуры команды
++  if (response.data?.data?.car) {
++    const car = response.data.data.car;
++    console.log('\n🔍 Анализ структуры команды (car):');
++    console.log('- Тип:', typeof car);
++    console.log('- Является массивом:', Array.isArray(car));
++    console.log('- Ключи:', typeof car === 'object' && !Array.isArray(car) ? Object.keys(car) : 'N/A');
++    
++    // Если это объект с ID-ключами
++    if (typeof car === 'object' && !Array.isArray(car) && Object.keys(car).length > 0) {
++      const firstKey = Object.keys(car)[0];
++      const firstTeam = car[firstKey];
++      console.log(`\n📌 Первая команда (ключ: ${firstKey}):`);
++      console.log(JSON.stringify(firstTeam, null, 2));
++      
++      // Проверяем наличие group_invite_code
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++      console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++      console.log('- firstTeam.details:', firstTeam?.details);
++      console.log('- firstTeam.c_details:', firstTeam?.c_details);
++    }
++    
++    // Если это массив
++    if (Array.isArray(car) && car.length > 0) {
++      const firstTeam = car[0];
++      console.log(`\n📌 Первая команда из массива:`);
++      console.log(JSON.stringify(firstTeam, null, 2));
++      
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++      console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++    }
++    
++    // Если это напрямую объект команды
++    if (typeof car === 'object' && !Array.isArray(car) && 'c_id' in car) {
++      console.log(`\n📌 Команда (напрямую объект):`);
++      console.log(JSON.stringify(car, null, 2));
++      
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- car.details?.group_invite_code:', car?.details?.group_invite_code);
++      console.log('- car.c_details?.group_invite_code:', car?.c_details?.group_invite_code);
++    }
++  }
++}
++
++// Основная функция
++async function testTeamAPI() {
++  try {
++    console.log('🚀 Начинаем тестирование API команд...\n');
++    console.log('Токены:');
++    console.log('- token:', token.substring(0, 20) + '...');
++    console.log('- u_hash:', u_hash.substring(0, 20) + '...');
++    console.log('- u_id:', u_id);
++    
++    const authParams = {
++      token,
++      u_hash
++    };
++
++    // 1. Получаем список команд пользователя
++    console.log('\n\n1️⃣ Получение списка команд (POST /car)...');
++    try {
++      const teamsResponse = await api.post('/car', authParams);
++      logResponse('Список команд (POST /car)', teamsResponse);
++      saveResponse('get-user-teams.json', teamsResponse.data);
++      
++      // Извлекаем c_id первой команды для дальнейших тестов
++      let firstTeamId = null;
++      const carData = teamsResponse.data?.data?.car;
++      
++      if (Array.isArray(carData) && carData.length > 0) {
++        firstTeamId = carData[0].c_id;
++      } else if (typeof carData === 'object' && !Array.isArray(carData)) {
++        const keys = Object.keys(carData);
++        if (keys.length > 0) {
++          firstTeamId = carData[keys[0]]?.c_id;
++        }
++      }
++      
++      if (firstTeamId) {
++        console.log(`\n✅ Найдена команда с ID: ${firstTeamId}`);
++        
++        // 2. Получаем данные конкретной команды
++        console.log(`\n\n2️⃣ Получение данных команды (POST /car/${firstTeamId})...`);
++        try {
++          const teamResponse = await api.post(`/car/${firstTeamId}`, authParams);
++          logResponse(`Данные команды (POST /car/${firstTeamId})`, teamResponse);
++          saveResponse(`get-team-${firstTeamId}.json`, teamResponse.data);
++        } catch (error) {
++          console.error('❌ Ошибка при получении команды:', error.response?.data || error.message);
++          if (error.response) {
++            saveResponse(`get-team-${firstTeamId}-error.json`, error.response.data);
++          }
++        }
++      } else {
++        console.log('\n⚠️ Команды не найдены, пропускаем тест получения команды');
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при получении списка команд:', error.response?.data || error.message);
++      if (error.response) {
++        saveResponse('get-user-teams-error.json', error.response.data);
++      }
++    }
++
++    // 3. Создаем тестовую команду (опционально)
++    console.log('\n\n3️⃣ Создание тестовой команды (POST /user/{u_id}/car)...');
++    const testTeamName = `TEST-TEAM-${Date.now()}`;
++    const teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`;
++    
++    try {
++      const createResponse = await api.post(`/user/${u_id}/car`, {
++        ...authParams,
++        data: JSON.stringify({
++          registration_plate: teamCode,
++          details: {
++            team_name: testTeamName
++          }
++        })
++      });
++      logResponse('Создание команды', createResponse);
++      saveResponse('create-team.json', createResponse.data);
++      
++      // Если команда создана, получаем её данные
++      const createdTeamId = createResponse.data?.data?.c_id || createResponse.data?.c_id;
++      if (createdTeamId) {
++        console.log(`\n✅ Команда создана с ID: ${createdTeamId}`);
++        
++        // Получаем данные созданной команды
++        console.log(`\n\n4️⃣ Получение данных созданной команды (POST /car/${createdTeamId})...`);
++        try {
++          const newTeamResponse = await api.post(`/car/${createdTeamId}`, authParams);
++          logResponse(`Данные созданной команды (POST /car/${createdTeamId})`, newTeamResponse);
++          saveResponse(`get-created-team-${createdTeamId}.json`, newTeamResponse.data);
++        } catch (error) {
++          console.error('❌ Ошибка при получении созданной команды:', error.response?.data || error.message);
++          if (error.response) {
++            saveResponse(`get-created-team-${createdTeamId}-error.json`, error.response.data);
++          }
++        }
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при создании команды:', error.response?.data || error.message);
++      if (error.response) {
++        saveResponse('create-team-error.json', error.response.data);
++      }
++    }
++
++    console.log('\n\n✅ Тестирование завершено!');
++    console.log(`📁 Все ответы сохранены в: ${OUTPUT_DIR}`);
++    
++  } catch (error) {
++    console.error('❌ Критическая ошибка:', error.message);
++    console.error(error.stack);
++    process.exit(1);
++  }
++}
++
++// Запускаем тесты
++testTeamAPI();
+diff --git a/scripts/test-team-api.js b/scripts/test-team-api.js
+new file mode 100644
+index 0000000..044ec48
+--- /dev/null
++++ b/scripts/test-team-api.js
+@@ -0,0 +1,209 @@
++const axios = require('axios');
++const fs = require('fs');
++const path = require('path');
++
++// Конфигурация
++const BASE_URL = 'https://ibronevik.ru/taxi/api/v1';
++const OUTPUT_DIR = path.join(__dirname, '../api-responses');
++
++// Создаем директорию для сохранения ответов
++if (!fs.existsSync(OUTPUT_DIR)) {
++  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
++}
++
++// Получаем токены из аргументов командной строки или переменных окружения
++const token = process.argv[2] || process.env.TOKEN;
++const u_hash = process.argv[3] || process.env.U_HASH;
++const u_id = process.argv[4] || process.env.U_ID;
++
++if (!token || !u_hash || !u_id) {
++  console.error('❌ Ошибка: нужны токены для авторизации');
++  console.error('Использование: node scripts/test-team-api.js <token> <u_hash> <u_id>');
++  console.error('Или установите переменные окружения: TOKEN, U_HASH, U_ID');
++  process.exit(1);
++}
++
++const api = axios.create({
++  baseURL: BASE_URL,
++  headers: {
++    'Content-Type': 'application/x-www-form-urlencoded'
++  }
++});
++
++// Функция для сохранения ответа в файл
++function saveResponse(filename, data) {
++  const filePath = path.join(OUTPUT_DIR, filename);
++  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
++  console.log(`💾 Сохранено в: ${filePath}`);
++}
++
++// Функция для логирования ответа
++function logResponse(title, response) {
++  console.log(`\n${'='.repeat(80)}`);
++  console.log(`📋 ${title}`);
++  console.log('='.repeat(80));
++  console.log('Статус:', response.status);
++  console.log('Заголовки:', JSON.stringify(response.headers, null, 2));
++  console.log('\n📦 Тело ответа:');
++  console.log(JSON.stringify(response.data, null, 2));
++  
++  // Анализ структуры команды
++  if (response.data?.data?.car) {
++    const car = response.data.data.car;
++    console.log('\n🔍 Анализ структуры команды (car):');
++    console.log('- Тип:', typeof car);
++    console.log('- Является массивом:', Array.isArray(car));
++    console.log('- Ключи:', typeof car === 'object' && !Array.isArray(car) ? Object.keys(car) : 'N/A');
++    
++    // Если это объект с ID-ключами
++    if (typeof car === 'object' && !Array.isArray(car) && Object.keys(car).length > 0) {
++      const firstKey = Object.keys(car)[0];
++      const firstTeam = car[firstKey];
++      console.log(`\n📌 Первая команда (ключ: ${firstKey}):`);
++      console.log(JSON.stringify(firstTeam, null, 2));
++      
++      // Проверяем наличие group_invite_code
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++      console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++      console.log('- firstTeam.details:', firstTeam?.details);
++      console.log('- firstTeam.c_details:', firstTeam?.c_details);
++    }
++    
++    // Если это массив
++    if (Array.isArray(car) && car.length > 0) {
++      const firstTeam = car[0];
++      console.log(`\n📌 Первая команда из массива:`);
++      console.log(JSON.stringify(firstTeam, null, 2));
++      
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- firstTeam.details?.group_invite_code:', firstTeam?.details?.group_invite_code);
++      console.log('- firstTeam.c_details?.group_invite_code:', firstTeam?.c_details?.group_invite_code);
++    }
++    
++    // Если это напрямую объект команды
++    if (typeof car === 'object' && !Array.isArray(car) && 'c_id' in car) {
++      console.log(`\n📌 Команда (напрямую объект):`);
++      console.log(JSON.stringify(car, null, 2));
++      
++      console.log('\n🔑 Поиск group_invite_code:');
++      console.log('- car.details?.group_invite_code:', car?.details?.group_invite_code);
++      console.log('- car.c_details?.group_invite_code:', car?.c_details?.group_invite_code);
++    }
++  }
++}
++
++// Основная функция
++async function testTeamAPI() {
++  try {
++    console.log('🚀 Начинаем тестирование API команд...\n');
++    console.log('Токены:');
++    console.log('- token:', token.substring(0, 20) + '...');
++    console.log('- u_hash:', u_hash.substring(0, 20) + '...');
++    console.log('- u_id:', u_id);
++    
++    const authParams = {
++      token,
++      u_hash
++    };
++
++    // 1. Получаем список команд пользователя
++    console.log('\n\n1️⃣ Получение списка команд (POST /car)...');
++    try {
++      const teamsResponse = await api.post('/car', authParams);
++      logResponse('Список команд (POST /car)', teamsResponse);
++      saveResponse('get-user-teams.json', teamsResponse.data);
++      
++      // Извлекаем c_id первой команды для дальнейших тестов
++      let firstTeamId = null;
++      const carData = teamsResponse.data?.data?.car;
++      
++      if (Array.isArray(carData) && carData.length > 0) {
++        firstTeamId = carData[0].c_id;
++      } else if (typeof carData === 'object' && !Array.isArray(carData)) {
++        const keys = Object.keys(carData);
++        if (keys.length > 0) {
++          firstTeamId = carData[keys[0]]?.c_id;
++        }
++      }
++      
++      if (firstTeamId) {
++        console.log(`\n✅ Найдена команда с ID: ${firstTeamId}`);
++        
++        // 2. Получаем данные конкретной команды
++        console.log(`\n\n2️⃣ Получение данных команды (POST /car/${firstTeamId})...`);
++        try {
++          const teamResponse = await api.post(`/car/${firstTeamId}`, authParams);
++          logResponse(`Данные команды (POST /car/${firstTeamId})`, teamResponse);
++          saveResponse(`get-team-${firstTeamId}.json`, teamResponse.data);
++        } catch (error) {
++          console.error('❌ Ошибка при получении команды:', error.response?.data || error.message);
++          if (error.response) {
++            saveResponse(`get-team-${firstTeamId}-error.json`, error.response.data);
++          }
++        }
++      } else {
++        console.log('\n⚠️ Команды не найдены, пропускаем тест получения команды');
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при получении списка команд:', error.response?.data || error.message);
++      if (error.response) {
++        saveResponse('get-user-teams-error.json', error.response.data);
++      }
++    }
++
++    // 3. Создаем тестовую команду (опционально)
++    console.log('\n\n3️⃣ Создание тестовой команды (POST /user/{u_id}/car)...');
++    const testTeamName = `TEST-TEAM-${Date.now()}`;
++    const teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`;
++    
++    try {
++      const createResponse = await api.post(`/user/${u_id}/car`, {
++        ...authParams,
++        data: JSON.stringify({
++          registration_plate: teamCode,
++          details: {
++            team_name: testTeamName
++          }
++        })
++      });
++      logResponse('Создание команды', createResponse);
++      saveResponse('create-team.json', createResponse.data);
++      
++      // Если команда создана, получаем её данные
++      const createdTeamId = createResponse.data?.data?.c_id || createResponse.data?.c_id;
++      if (createdTeamId) {
++        console.log(`\n✅ Команда создана с ID: ${createdTeamId}`);
++        
++        // Получаем данные созданной команды
++        console.log(`\n\n4️⃣ Получение данных созданной команды (POST /car/${createdTeamId})...`);
++        try {
++          const newTeamResponse = await api.post(`/car/${createdTeamId}`, authParams);
++          logResponse(`Данные созданной команды (POST /car/${createdTeamId})`, newTeamResponse);
++          saveResponse(`get-created-team-${createdTeamId}.json`, newTeamResponse.data);
++        } catch (error) {
++          console.error('❌ Ошибка при получении созданной команды:', error.response?.data || error.message);
++          if (error.response) {
++            saveResponse(`get-created-team-${createdTeamId}-error.json`, error.response.data);
++          }
++        }
++      }
++    } catch (error) {
++      console.error('❌ Ошибка при создании команды:', error.response?.data || error.message);
++      if (error.response) {
++        saveResponse('create-team-error.json', error.response.data);
++      }
++    }
++
++    console.log('\n\n✅ Тестирование завершено!');
++    console.log(`📁 Все ответы сохранены в: ${OUTPUT_DIR}`);
++    
++  } catch (error) {
++    console.error('❌ Критическая ошибка:', error.message);
++    console.error(error.stack);
++    process.exit(1);
++  }
++}
++
++// Запускаем тесты
++testTeamAPI();
+diff --git a/src/components/Auth/AuthWrapper.tsx b/src/components/Auth/AuthWrapper.tsx
+index eae4a16..56fb245 100644
+--- a/src/components/Auth/AuthWrapper.tsx
++++ b/src/components/Auth/AuthWrapper.tsx
+@@ -56,6 +56,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
+              u_id: '',
+              u_email: '',
+              u_name: '',
++             u_middle: null,
+              u_family: '',
+              u_role: '',
+              u_phone: '',
+@@ -78,6 +79,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
+           u_id: '',
+           u_email: '',
+           u_name: '',
++          u_middle: null,
+           u_family: '',
+           u_role: '',
+           u_phone: '',
+diff --git a/src/components/Office/users/UsersPage.tsx b/src/components/Office/users/UsersPage.tsx
+index 42eadc4..e7f60c9 100644
+--- a/src/components/Office/users/UsersPage.tsx
++++ b/src/components/Office/users/UsersPage.tsx
+@@ -24,11 +24,13 @@ export default function UsersPage() {
+   const [copied, setCopied] = useState(false);
+ 
+   // Код приглашения команды (group_invite_code) берется из car.details.group_invite_code или car.c_details.group_invite_code
++  // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
+   // НЕ используем ref_code пользователя (uid906) - это реферальный код, не код команды
+   // Если кода нет, значит он еще не сгенерирован на бэкенде при создании команды
++  const currentTeamAny = currentTeam as any
+   const displayInviteCode = inviteCode || 
+-                            currentTeam?.c_details?.group_invite_code || 
+-                            (currentTeam as any)?.details?.group_invite_code ||
++                            currentTeamAny?.details?.group_invite_code || 
++                            currentTeam?.c_details?.group_invite_code ||
+                             null;
+   
+   // Логируем для отладки
+diff --git a/src/components/Profile/subscription/ProfileSubscription.tsx b/src/components/Profile/subscription/ProfileSubscription.tsx
+index 248db0e..5fbab99 100644
+--- a/src/components/Profile/subscription/ProfileSubscription.tsx
++++ b/src/components/Profile/subscription/ProfileSubscription.tsx
+@@ -37,8 +37,23 @@ export default function ProfileSubscription() {
+   const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
+   
+   const adminId = currentTeam ? getTeamAdminId(currentTeam) : null
+-  const isTeamAdmin = adminId === String(user?.u_id)
++  
++  // Проверяем права: глобальный админ (u_role=4) или администратор команды
++  const isTeamAdmin = (() => {
++    if (!user) return false
++    // Глобальный администратор (u_role = "4") может управлять подписками всех команд
++    if (user.u_role === '4') {
++      return true
++    }
++    // Администратор команды может управлять подпиской своей команды
++    if (adminId && adminId === String(user.u_id)) {
++      return true
++    }
++    return false
++  })()
++  
+   console.log('[ProfileSubscription] adminId команды:', adminId)
++  console.log('[ProfileSubscription] user.u_role:', user?.u_role)
+   console.log('[ProfileSubscription] isTeamAdmin:', isTeamAdmin)
+   
+   // Загружаем подписку команды, если она еще не загружена
+diff --git a/src/shared/api/ibronevik.service.ts b/src/shared/api/ibronevik.service.ts
+index ee93fc1..903b778 100644
+--- a/src/shared/api/ibronevik.service.ts
++++ b/src/shared/api/ibronevik.service.ts
+@@ -221,7 +221,7 @@ class ApiService {
+     }
+   }
+ 
+-  async editUser( sendData: Partial<TUser>, u_id?: string ) {
++  async editUser( sendData: Partial<TUser> & { u_details?: TUser['u_details'] | any[][] }, u_id?: string ) {
+     let req = '/user'
+     if ( u_id ) req += `/${u_id}`
+     const dataString = JSON.stringify(sendData)
+diff --git a/src/shared/hooks/useTeamSubscription.ts b/src/shared/hooks/useTeamSubscription.ts
+index 701120f..5950c35 100644
+--- a/src/shared/hooks/useTeamSubscription.ts
++++ b/src/shared/hooks/useTeamSubscription.ts
+@@ -38,6 +38,30 @@ function isSubscriptionActive(subscription: TSubscription | null): boolean {
+   return endDate > now
+ }
+ 
++/**
++ * Проверка прав администратора
++ * Глобальный админ: u_role === "4"
++ * Администратор команды: admin_id === u_id
++ */
++function canManageSubscription(
++  user: { u_id: string; u_role: string } | null,
++  teamAdminId: string | null
++): boolean {
++  if (!user) return false
++  
++  // Глобальный администратор (u_role = "4") может управлять подписками всех команд
++  if (user.u_role === '4') {
++    return true
++  }
++  
++  // Администратор команды может управлять подпиской своей команды
++  if (teamAdminId && teamAdminId === String(user.u_id)) {
++    return true
++  }
++  
++  return false
++}
++
+ /**
+  * Хук для проверки подписки команды
+  * Автоматически проверяет подписку при изменении текущей команды
+@@ -47,6 +71,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
+   const teamSubscription = useTeamStore(state => state.teamSubscription)
+   const subscriptionLoading = useTeamStore(state => state.subscriptionLoading)
+   const checkTeamSubscription = useTeamStore(state => state.checkTeamSubscription)
++  const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
+   const user = useUserStore(state => state.user)
+   const pathname = usePathname()
+   const lastCheckedTeamId = useRef<string | null>(null)
+@@ -83,7 +108,11 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
+     const daysLeft = teamSubscription?.cancellation_date 
+       ? calculateDaysLeft(teamSubscription.cancellation_date)
+       : 0
+-    const isAdmin = currentTeam?.admin_id === user?.u_id
++    
++    // Используем getTeamAdminId для правильного определения администратора
++    const adminId = currentTeam ? getTeamAdminId(currentTeam) : null
++    // Проверяем права: глобальный админ (u_role=4) или администратор команды
++    const isAdmin = canManageSubscription(user, adminId)
+ 
+     return {
+       subscription: teamSubscription,
+@@ -92,7 +121,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
+       isAdmin,
+       isLoading: subscriptionLoading
+     }
+-  }, [teamSubscription, currentTeam, user, subscriptionLoading])
++  }, [teamSubscription, currentTeam, user, subscriptionLoading, getTeamAdminId])
+ 
+   return status
+ }
+diff --git a/src/shared/store/auth.store.ts b/src/shared/store/auth.store.ts
+index fd30004..1a1f83b 100644
+--- a/src/shared/store/auth.store.ts
++++ b/src/shared/store/auth.store.ts
+@@ -71,6 +71,7 @@ export const useAuthStore = create(
+           u_id: '',
+           u_email: '',
+           u_name: '',
++          u_middle: null,
+           u_family: '',
+           u_role: '',
+           u_phone: '',
+@@ -146,6 +147,7 @@ export const useAuthStore = create(
+         u_id: '',
+         u_email: '',
+         u_name: '',
++        u_middle: null,
+         u_family: '',
+         u_role: '',
+         u_phone: '',
+diff --git a/src/shared/store/office.store.ts b/src/shared/store/office.store.ts
+index ecebe2c..e46c781 100644
+--- a/src/shared/store/office.store.ts
++++ b/src/shared/store/office.store.ts
+@@ -86,7 +86,27 @@ export const useOfficeStore = create(
+ 
+             const buckets = getBuckets(bucketsObj)
+ 
+-            const details = useUserStore.getState().user?.u_details || []
++            // Извлекаем массив категорий из u_details
++            const u_details = useUserStore.getState().user?.u_details
++            let details: TUserDetails[] | null = null
++            
++            if (u_details) {
++              // Если это объект с полем categories
++              if (typeof u_details === 'object' && !Array.isArray(u_details) && 'categories' in u_details) {
++                const categories = (u_details as any).categories
++                if (Array.isArray(categories)) {
++                  details = categories
++                } else if (typeof categories === 'object' && categories !== null) {
++                  // Если categories - это объект с числовыми ключами, преобразуем в массив
++                  details = Object.values(categories)
++                }
++              }
++              // Если это массив категорий напрямую
++              else if (Array.isArray(u_details)) {
++                details = u_details
++              }
++            }
++            
+             const categorisedApps = getCategorisedApps({ details, buckets, eventsDoc })
+             const categorisedSites = getCategorisedSites({ details, buckets, eventsDoc })
+ 
+diff --git a/src/shared/store/team.store.ts b/src/shared/store/team.store.ts
+index 23e3141..e904ead 100644
+--- a/src/shared/store/team.store.ts
++++ b/src/shared/store/team.store.ts
+@@ -2,9 +2,10 @@ import { create } from 'zustand'
+ import { devtools, persist } from 'zustand/middleware'
+ import teamService from '../api/team.service'
+ import { tryCatch } from '../utils/tryCatch'
+-import { TCreateTeamRequest, TJoinTeamRequest, TTeam } from '../types/team.types'
++import { TCreateTeamRequest, TJoinTeamRequest, TTeam, TTeamDetails } from '../types/team.types'
+ import { TSubscription } from '../types/user.types'
+ import ApiService from '../api/ibronevik.service'
++import { useUserStore } from './user.store'
+ 
+ interface TState {
+   currentTeam: TTeam | null
+@@ -87,20 +88,37 @@ export const useTeamStore = create(
+               throw { status: 'error', message: 'Failed to get team data' }
+             }
+ 
++            // Нормализуем команду: маппим details в c_details, если c_details отсутствует
++            const teamAny = newTeam as any
++            if (!newTeam.c_details && teamAny.details) {
++              newTeam.c_details = teamAny.details as TTeamDetails
++            }
++
++            // Используем только данные с сервера, не устанавливаем admin_id локально
++            const currentUser = useUserStore.getState().user
++            console.log('[createTeam] Созданная команда с сервера:', newTeam)
++            console.log('[createTeam] admin_id команды (с сервера):', newTeam.admin_id)
++            console.log('[createTeam] u_id текущего пользователя:', currentUser?.u_id)
++            
++            if (!newTeam.admin_id) {
++              console.warn('[createTeam] ВНИМАНИЕ: admin_id не пришел с сервера! Команда может быть создана некорректно.')
++            } else {
++              console.log('[createTeam] Совпадают?', newTeam.admin_id === String(currentUser?.u_id))
++            }
++
++            // Извлекаем group_invite_code из команды (приоритет: details, потом c_details)
++            const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
++                                       newTeam?.c_details?.group_invite_code ||
++                                       null
++            console.log('[createTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
++
+             set({
+               currentTeam: newTeam,
+               teams: [...get().teams, newTeam],
++              inviteCode: inviteCodeFromTeam,
+               isLoading: false
+             })
+ 
+-            // Генерируем код приглашения для новой команды
+-            try {
+-              const inviteResult = await teamService.generateInviteCode(c_id)
+-              set({ inviteCode: inviteResult.data.invite_code })
+-            } catch (e) {
+-              console.warn('Failed to generate invite code:', e)
+-            }
+-
+             return c_id
+           },
+           onFinally: () => set({ isLoading: false })
+@@ -120,11 +138,23 @@ export const useTeamStore = create(
+               // Получаем данные команды после присоединения
+               const { data: teamData } = await teamService.getTeam(responseData.data.c_id)
+ 
+-              const joinedTeam = teamData.data.car
++              let joinedTeam = teamData.data.car as TTeam
++              
++              // Нормализуем команду: маппим details в c_details, если c_details отсутствует
++              const teamAny = joinedTeam as any
++              if (!joinedTeam.c_details && teamAny.details) {
++                joinedTeam = { ...joinedTeam, c_details: teamAny.details as TTeamDetails }
++              }
++              
++              // Извлекаем group_invite_code из команды
++              const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
++                                         joinedTeam?.c_details?.group_invite_code ||
++                                         null
+ 
+               set({
+                 currentTeam: joinedTeam,
+                 teams: [...get().teams, joinedTeam],
++                inviteCode: inviteCodeFromTeam,
+                 isLoading: false
+               })
+ 
+@@ -173,12 +203,23 @@ export const useTeamStore = create(
+                 })
+               : allCars
+ 
+-            const selectedTeam = get().currentTeam || teams[0] || null
++            // Нормализуем команды: маппим details в c_details
++            const normalizedTeams = teams.map(team => {
++              const teamAny = team as any
++              if (!team.c_details && teamAny.details) {
++                return { ...team, c_details: teamAny.details as TTeamDetails }
++              }
++              return team
++            })
++            
++            const selectedTeam = get().currentTeam || normalizedTeams[0] || null
+             
+             // Извлекаем group_invite_code из команды (car)
++            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
+             // НЕ используем ref_code пользователя - это реферальный код, не код команды
+-            const inviteCodeFromTeam = selectedTeam?.c_details?.group_invite_code || 
+-                                       (selectedTeam as any)?.details?.group_invite_code ||
++            const selectedTeamAny = selectedTeam as any
++            const inviteCodeFromTeam = selectedTeamAny?.details?.group_invite_code || 
++                                       selectedTeam?.c_details?.group_invite_code ||
+                                        null
+             
+             console.log('[getUserTeams] selectedTeam:', selectedTeam)
+@@ -227,16 +268,23 @@ export const useTeamStore = create(
+               throw { status: 'error', message: `Team with ID ${c_id} not found` }
+             }
+ 
++            // Нормализуем команду: маппим details в c_details, если c_details отсутствует
++            // API возвращает details, но тип TTeam использует c_details
++            const teamAny = team as any
++            if (!team.c_details && teamAny.details) {
++              team.c_details = teamAny.details as TTeamDetails
++            }
++
+             // Логируем структуру команды для отладки
+             console.log('[getTeam] Структура команды:', team)
+             console.log('[getTeam] team.c_details:', team.c_details)
+-            console.log('[getTeam] team.details:', (team as any).details)
++            console.log('[getTeam] team.details (raw):', teamAny.details)
+             
+             // Извлекаем group_invite_code из команды (car)
++            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
+             // НЕ используем ref_code пользователя - это реферальный код, не код команды
+-            // API может вернуть details или c_details
+-            const inviteCodeFromTeam = team.c_details?.group_invite_code || 
+-                                       (team as any).details?.group_invite_code ||
++            const inviteCodeFromTeam = teamAny.details?.group_invite_code || 
++                                       team.c_details?.group_invite_code ||
+                                        null
+ 
+             console.log('[getTeam] Извлеченный код приглашения:', inviteCodeFromTeam)
+@@ -260,10 +308,17 @@ export const useTeamStore = create(
+          * Установка текущей команды
+          */
+         setCurrentTeam: (team) => {
++          // Нормализуем команду: маппим details в c_details, если c_details отсутствует
++          const teamAny = team as any
++          if (team && !team.c_details && teamAny.details) {
++            team.c_details = teamAny.details as TTeamDetails
++          }
++          
+           // Извлекаем group_invite_code из команды (car)
++          // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
+           // НЕ используем ref_code пользователя - это реферальный код, не код команды
+-          const inviteCodeFromTeam = team?.c_details?.group_invite_code || 
+-                                     (team as any)?.details?.group_invite_code ||
++          const inviteCodeFromTeam = teamAny?.details?.group_invite_code || 
++                                     team?.c_details?.group_invite_code ||
+                                      null
+           
+           console.log('[setCurrentTeam] team:', team)
+@@ -287,10 +342,12 @@ export const useTeamStore = create(
+             await get().getTeam(c_id)
+ 
+             // Возвращаем group_invite_code из обновленной команды
++            // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
+             // НЕ используем ref_code пользователя - это реферальный код, не код команды
+             const updatedTeam = get().currentTeam
+-            const codeFromTeam = updatedTeam?.c_details?.group_invite_code || 
+-                                  (updatedTeam as any)?.details?.group_invite_code ||
++            const updatedTeamAny = updatedTeam as any
++            const codeFromTeam = updatedTeamAny?.details?.group_invite_code || 
++                                  updatedTeam?.c_details?.group_invite_code ||
+                                   (typeof data.invite_code === 'string' ? data.invite_code : undefined)
+ 
+             if (codeFromTeam && typeof codeFromTeam === 'string') {
+@@ -319,36 +376,20 @@ export const useTeamStore = create(
+           
+           // Используем admin_id если есть
+           if (team.admin_id) {
+-            // Если admin_id - это строка, возвращаем её
+-            if (typeof team.admin_id === 'string') {
+-              console.log('[getTeamAdminId] Возвращаем admin_id как строку:', team.admin_id)
+-            return team.admin_id
+-          }
+-            // Если admin_id - это массив, берем первый элемент
+-            if (Array.isArray(team.admin_id) && team.admin_id.length > 0) {
+-              const adminId = String(team.admin_id[0])
+-              console.log('[getTeamAdminId] Возвращаем admin_id из массива:', adminId)
+-              return adminId
+-            }
++            const adminId = String(team.admin_id)
++            console.log('[getTeamAdminId] Возвращаем admin_id (как строку):', adminId)
++            return adminId
+           }
+           
+-          // Если admin_id нет, берем первый ID из u_id
+-          if (team.u_id) {
+-            // Если u_id - это массив, берем первый элемент
+-            if (Array.isArray(team.u_id) && team.u_id.length > 0) {
+-              const adminId = String(team.u_id[0])
+-              console.log('[getTeamAdminId] Возвращаем первый u_id из массива:', adminId)
+-              return adminId
+-            }
+-          // Если u_id это строка с запятыми, берем первый
+-            if (typeof team.u_id === 'string') {
+-              const adminId = team.u_id.split(',')[0]
+-              console.log('[getTeamAdminId] Возвращаем первый u_id из строки:', adminId)
+-              return adminId
+-            }
++          // Если admin_id нет, берем первый элемент из массива u_id (администратор команды)
++          if (team.u_id && Array.isArray(team.u_id) && team.u_id.length > 0) {
++            const adminId = String(team.u_id[0])
++            console.log('[getTeamAdminId] Возвращаем первый u_id из массива (как строку):', adminId)
++            return adminId
+           }
+           
+           console.warn('[getTeamAdminId] Не удалось определить admin_id, возвращаем пустую строку')
++          console.warn('[getTeamAdminId] team объект:', JSON.stringify(team, null, 2))
+           return ''
+         },
+ 
+@@ -415,7 +456,7 @@ export const useTeamStore = create(
+               
+               // Проверяем разные варианты структуры ответа
+               const data = response.data || response
+-              const subscriptions = (data?.data?.subscription || data?.subscription || []) as TSubscription[]
++              const subscriptions = (data?.data?.subscription || (data as any)?.subscription || (response.data as any)?.subscription || []) as TSubscription[]
+               console.log('[checkTeamSubscription] Массив подписок:', subscriptions)
+               console.log('[checkTeamSubscription] Тип subscriptions:', Array.isArray(subscriptions) ? 'массив' : typeof subscriptions)
+               console.log('[checkTeamSubscription] Количество подписок:', subscriptions?.length || 0)
+diff --git a/src/shared/store/user.store.ts b/src/shared/store/user.store.ts
+index 3c10fbd..e29fe2c 100644
+--- a/src/shared/store/user.store.ts
++++ b/src/shared/store/user.store.ts
+@@ -231,7 +231,7 @@ interface TState {
+ interface TStore extends TState {
+   saveUserData: ( user: TUser ) => void
+   getUser: () => Promise<void>
+-  editUser: ( sendData: Partial<TUser>, u_id?: string ) => Promise<void>
++  editUser: ( sendData: Partial<TUser> & { u_details?: TUser['u_details'] | any[][] }, u_id?: string ) => Promise<void>
+   saveCategories: ( categories: TUserDetails[] ) => Promise<void>
+   deleteCategory: ( index: number ) => Promise<void>
+   clearCategories: () => Promise<void>
+@@ -245,6 +245,7 @@ const initialState: TState = {
+     u_id: '',
+     u_email: '',
+     u_name: '',
++    u_middle: null,
+     u_family: '',
+     u_role: '',
+     u_phone: '',
+@@ -280,7 +281,7 @@ export const useUserStore = create(
+             const { data } = await ApiService.getUser(authUser.u_id)
+             
+             console.log('[getUser] Полный ответ от API /user/{u_id}:', data)
+-            console.log('[getUser] data.data:', data.data)
++            console.log('[getUser] data.data:', (data as any).data)
+             console.log('[getUser] data.user:', data.user)
+             console.log('[getUser] data.auth_user:', data.auth_user)
+             console.log('[getUser] JSON всего ответа:', JSON.stringify(data, null, 2))
+@@ -290,10 +291,11 @@ export const useUserStore = create(
+             // - data.user[u_id]
+             // - data.auth_user
+             let fullUser: any = null
++            const dataAny = data as any
+             
+-            if (data.data && data.data.user && data.data.user[authUser.u_id]) {
++            if (dataAny.data && dataAny.data.user && dataAny.data.user[authUser.u_id]) {
+               // Если данные в data.data.user[u_id] - это полный профиль с u_city
+-              fullUser = data.data.user[authUser.u_id]
++              fullUser = dataAny.data.user[authUser.u_id]
+               console.log('[getUser] Используем данные из data.data.user[u_id]')
+             } else if (data.user && data.user[authUser.u_id]) {
+               // Если данные в data.user[u_id]
+@@ -516,7 +518,7 @@ export const useUserStore = create(
+             
+             // Проверяем, успешно ли сохранение
+             // Парсим ответ, если это строка с JSON
+-            let responseData = editResponse?.data
++            let responseData: any = editResponse?.data || editResponse
+             if (typeof responseData === 'string') {
+               try {
+                 // Пытаемся найти JSON в строке (может быть с предупреждениями PHP)
+@@ -543,9 +545,14 @@ export const useUserStore = create(
+             console.log('[editUser] Перезагружаем полный профиль с сервера через /user/{u_id}')
+             
+             // Перезагружаем полный профиль через /user/{u_id}, чтобы получить u_city
++            if (!u_id) {
++              throw new Error('User ID is required')
++            }
++            
+             const { data } = await ApiService.getUser(u_id)
+             console.log('[editUser] Ответ от API getUser после редактирования:', data)
+-            console.log('[editUser] data.data:', data.data)
++            const dataAny = data as any
++            console.log('[editUser] data.data:', dataAny.data)
+             console.log('[editUser] data.user:', data.user)
+             console.log('[editUser] data.auth_user:', data.auth_user)
+             console.log('[editUser] JSON всего ответа:', JSON.stringify(data, null, 2))
+@@ -556,9 +563,9 @@ export const useUserStore = create(
+             // - data.auth_user
+             let fullUser: any = null
+             
+-            if (data.data && data.data.user && data.data.user[u_id]) {
++            if (dataAny.data && dataAny.data.user && dataAny.data.user[u_id]) {
+               // Если данные в data.data.user[u_id] - это полный профиль с u_city
+-              fullUser = data.data.user[u_id]
++              fullUser = dataAny.data.user[u_id]
+               console.log('[editUser] Используем данные из data.data.user[u_id]')
+             } else if (data.user && data.user[u_id]) {
+               // Если данные в data.user[u_id] - это полный профиль с u_city
+@@ -836,7 +843,7 @@ export const useUserStore = create(
+               console.log('[saveCategories] Операции u_details:', JSON.stringify(u_detailsOperations, null, 2))
+               console.log('[saveCategories] Данные для отправки:', JSON.stringify({ u_details: u_detailsOperations }, null, 2))
+               
+-              await ApiService.editUser({ u_details: u_detailsOperations }, user.u_id)
++              await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
+               
+               // ВАЖНО: Перезагружаем данные с сервера, а не обновляем локально
+               // Ждем немного, чтобы сервер успел обработать изменения
+@@ -968,7 +975,7 @@ export const useUserStore = create(
+                   console.log(`[clearCategories] Удаляем категорию ${indexToDelete} через API (осталось ${updatedCategories.length})`)
+                   
+                   // ОТПРАВЛЯЕМ НА БЭКЕНД - категория удаляется на сервере
+-                  await ApiService.editUser({ u_details: u_detailsOperations }, user.u_id)
++                  await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
+                   
+                   // Обновляем локальное состояние
+                   set({ user: { ...currentUser, u_details: { categories: updatedCategories } } })
+diff --git a/src/shared/types/api.types.ts b/src/shared/types/api.types.ts
+index dc56402..260eaac 100644
+--- a/src/shared/types/api.types.ts
++++ b/src/shared/types/api.types.ts
+@@ -55,6 +55,11 @@ export type TGetUserResponse = {
+   user?: {
+     [u_id: string]: TUser
+   }
++  data?: {
++    user?: {
++      [u_id: string]: TUser
++    }
++  }
+ }
+ 
+ export type TEditUserRequest = Partial<TUser> & {
+@@ -62,7 +67,9 @@ export type TEditUserRequest = Partial<TUser> & {
+   u_hash: string
+ }
+ export type TEditUserResponse = {
+-  
++  status?: string
++  message?: string | string[]
++  data?: any
+ }
+ 
+ export type TGetUserSubscriptionResponse = {
+diff --git a/src/shared/types/team.types.ts b/src/shared/types/team.types.ts
+index 5c50775..a080e34 100644
+--- a/src/shared/types/team.types.ts
++++ b/src/shared/types/team.types.ts
+@@ -20,7 +20,8 @@ export type TTeam = {
+   c_name: string
+   c_state: string
+   c_details: TTeamDetails
+-  admin_id: string
++  admin_id?: string  // опционально, может отсутствовать
++  u_id?: string[]    // массив ID пользователей команды (первый элемент - администратор)
+   created_at?: string
+   members?: TTeamMember[]
+ }
+diff --git a/src/shared/types/user.types.ts b/src/shared/types/user.types.ts
+index b04890f..31b9ba0 100644
+--- a/src/shared/types/user.types.ts
++++ b/src/shared/types/user.types.ts
+@@ -3,6 +3,7 @@ export type TUser = {
+   u_id: string
+   u_email: string
+   u_name: string
++  u_middle: string | null
+   u_family: string | null
+   u_role: string
+   u_phone: string | null

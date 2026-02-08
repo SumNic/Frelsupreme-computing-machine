@@ -1,12 +1,16 @@
 import axios, { AxiosResponse } from "axios"
-import { 
-  TCreateTeamRequest, 
-  TCreateTeamResponse, 
-  TGenerateInviteCodeResponse, 
-  TGetTeamResponse, 
-  TGetUserTeamsResponse, 
-  TJoinTeamRequest, 
-  TJoinTeamResponse 
+import {
+  TCreateTeamRequest,
+  TCreateTeamResponse,
+  TGenerateInviteCodeResponse,
+  TGetTeamResponse,
+  TGetUserTeamsResponse,
+  TJoinTeamRequest,
+  TJoinTeamResponse,
+  TGenerateCarInviteCodeRequest,
+  TGenerateCarInviteCodeResponse,
+  TJoinByCarCodeRequest,
+  TJoinByCarCodeResponse
 } from "../types/team.types"
 import { useUserStore } from "../store/user.store"
 
@@ -37,6 +41,15 @@ const getAuthParams = () => ({
   u_hash: localStorage.getItem('u_hash')
 })
 
+/** Тело POST в формате application/x-www-form-urlencoded (бэкенд иначе возвращает "wrong token or u_hash") */
+function toFormBody(params: Record<string, string | undefined | null>) {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v != null && v !== '') p.append(k, String(v))
+  }
+  return p.toString()
+}
+
 class TeamService {
 
   /**
@@ -47,7 +60,7 @@ class TeamService {
    * registration_plate - обязательное поле, используем уникальный ID команды
    * Имя команды сохраняется в details.team_name
    */
-  async createTeam({ name }: TCreateTeamRequest) {
+  async createTeam({ name, description }: TCreateTeamRequest) {
     // Пробуем получить u_id из localStorage, затем из user store
     const u_id = localStorage.getItem('u_id') || useUserStore.getState().user?.u_id
     
@@ -58,33 +71,41 @@ class TeamService {
     // Генерируем уникальный "номер" для команды (registration_plate обязателен)
     const teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`
     
-    return checkError<TCreateTeamResponse>(await $api.post(`/user/${u_id}/car`, {
+    const details: Record<string, unknown> = { team_name: name }
+    if (description != null && description !== '') details.team_description = description
+
+    const body = toFormBody({
       ...getAuthParams(),
       data: JSON.stringify({
         registration_plate: teamCode,
-        details: {
-          team_name: name
-        }
+        details
       })
-    }))
+    })
+    return checkError<TCreateTeamResponse>(await $api.post(`/user/${u_id}/car`, body))
   }
 
   /**
-   * Получение данных команды по ID
+   * Получение данных команды по ID.
+   * Form-urlencoded — CORS бэкенда не разрешает Content-Type: application/json.
    */
   async getTeam(c_id: string) {
-    return checkError<TGetTeamResponse>(await $api.post(`/car/${c_id}`, {
-      ...getAuthParams()
-    }))
+    const auth = getAuthParams()
+    if (!auth.token || !auth.u_hash) {
+      throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
+    }
+    return checkError<TGetTeamResponse>(await $api.post(`/car/${c_id}`, toFormBody(auth)))
   }
 
   /**
-   * Получение списка команд пользователя
+   * Получение списка команд пользователя.
+   * Form-urlencoded — CORS бэкенда не разрешает Content-Type: application/json.
    */
   async getUserTeams() {
-    return checkError<TGetUserTeamsResponse>(await $api.post('/car', {
-      ...getAuthParams()
-    }))
+    const auth = getAuthParams()
+    if (!auth.token || !auth.u_hash) {
+      throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
+    }
+    return checkError<TGetUserTeamsResponse>(await $api.post('/car', toFormBody(auth)))
   }
 
   /**
@@ -93,12 +114,11 @@ class TeamService {
    */
   async joinTeam({ invite_code }: TJoinTeamRequest) {
     // Сначала ищем команду по коду приглашения
-    const searchResponse = await checkError(await $api.post('/query/template/find_team_by_invite', {
+    const searchBody = toFormBody({
       ...getAuthParams(),
-      data: JSON.stringify({
-        group_invite_code: invite_code
-      })
-    }))
+      data: JSON.stringify({ group_invite_code: invite_code })
+    })
+    const searchResponse = await checkError(await $api.post('/query/template/find_team_by_invite', searchBody))
 
     const searchData = searchResponse.data as { data?: { c_id?: string } }
     
@@ -109,10 +129,7 @@ class TeamService {
       }
     }
 
-    // Присоединяемся к найденной команде
-    return checkError<TJoinTeamResponse>(await $api.post(`/car/${searchData.data.c_id}/join`, {
-      ...getAuthParams()
-    }))
+    return checkError<TJoinTeamResponse>(await $api.post(`/car/${searchData.data.c_id}/join`, toFormBody(getAuthParams())))
   }
 
   /**
@@ -157,19 +174,180 @@ class TeamService {
    * Обновление данных команды
    */
   async updateTeam(c_id: string, updateData: Record<string, unknown>) {
-    return checkError(await $api.post(`/car/${c_id}`, {
+    const body = toFormBody({
       ...getAuthParams(),
       data: JSON.stringify(updateData)
-    }))
+    })
+    return checkError(await $api.post(`/car/${c_id}`, body))
   }
 
   /**
-   * Получение списка участников команды
+   * Получение списка участников команды.
+   * Form-urlencoded — CORS бэкенда не разрешает Content-Type: application/json.
    */
   async getTeamMembers(c_id: string) {
-    return checkError(await $api.post(`/car/${c_id}/members`, {
-      ...getAuthParams()
-    }))
+    const auth = getAuthParams()
+    if (!auth.token || !auth.u_hash) {
+      throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
+    }
+    return checkError(await $api.post(`/car/${c_id}/members`, toFormBody(auth)))
+  }
+
+  /**
+   * Генерация кода приглашения в car.json.codes
+   * Создает новый код в структуре codes машины
+   */
+  async generateCarInviteCode({
+    c_id,
+    code,
+    u_id,
+    e_time,
+    max_uses
+  }: TGenerateCarInviteCodeRequest): Promise<TGenerateCarInviteCodeResponse> {
+    // Генерируем код, если не указан
+    const inviteCode = code || `INV${Date.now().toString(36).toUpperCase()}`
+
+    // Получаем текущие данные машины (car может быть { [c_id]: {...} } или {...})
+    const teamResponse = await this.getTeam(c_id)
+    const rawCar = teamResponse.data.data?.car
+    const team = this.resolveCar(rawCar, c_id)
+
+    let currentCodes: Record<string, any> = {}
+    if (team) {
+      const details = (team.c_details || team.details) as Record<string, unknown> | undefined
+      const codes = details?.codes
+      if (typeof codes === 'object' && codes !== null) currentCodes = { ...(codes as Record<string, any>) }
+    }
+
+    // Добавляем новый код
+    const codeData: any = {}
+    if (u_id !== undefined) codeData.u_id = u_id
+    if (e_time !== undefined) codeData.e_time = e_time
+    if (max_uses !== undefined) {
+      codeData.count = {
+        max: max_uses,
+        cur: 0
+      }
+    }
+
+    currentCodes[inviteCode] = codeData
+
+    // Обновляем машину с новыми кодами
+    await this.updateTeam(c_id, {
+      details: {
+        codes: currentCodes
+      }
+    })
+
+    return {
+      code: '200',
+      status: 'success',
+      data: {
+        code: inviteCode,
+        c_id
+      }
+    }
+  }
+
+  /**
+   * Присоединение к машине по коду.
+   * 1) Сначала основной API: POST /car/{c_id}/join с JSON { token, u_hash, code } (как /user).
+   * 2) Если бэкенд вернул 401/404/unauthorized — прокси на aw template/1/ (JSON-тело в прокси тоже пробуем).
+   */
+  async joinByCarCode({ c_id, code }: TJoinByCarCodeRequest) {
+    const auth = getAuthParams()
+    const cId = String(c_id).trim()
+    const codeVal = String(code).trim()
+
+    console.log('[joinByCarCode] Начало: c_id=', cId, 'code=', codeVal, 'есть token=', !!auth.token, 'есть u_hash=', !!auth.u_hash)
+
+    if (!auth.token || !auth.u_hash) {
+      console.warn('[joinByCarCode] Нет auth — прерываем без запроса')
+      throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
+    }
+
+    console.log('[joinByCarCode] Шаг 1: запрос к основному API POST /car/' + cId + '/join (form-urlencoded)')
+    try {
+      const mainRes = await $api.post(`/car/${cId}/join`, toFormBody({ ...auth, code: codeVal }))
+      const mainData = mainRes.data as Record<string, unknown>
+      console.log('[joinByCarCode] Основной API ответ: status=', mainRes.status, 'data.status=', mainData?.status, 'data=', mainData)
+
+      if (mainData?.status === 'error') {
+        console.warn('[joinByCarCode] Основной API вернул data.status=error:', mainData)
+        throw mainData
+      }
+      console.log('[joinByCarCode] Успех через основной API')
+      return mainRes as AxiosResponse<TJoinByCarCodeResponse>
+    } catch (mainErr: any) {
+      const codeErr = mainErr?.code ?? mainErr?.response?.data?.code
+      const msg = String(mainErr?.message ?? mainErr?.response?.data?.message ?? '')
+      const isAuthError = codeErr === '401' || codeErr === '404' || msg.toLowerCase().includes('unauthorized')
+
+      console.log('[joinByCarCode] Основной API ошибка: code=', codeErr, 'message=', msg, 'response?.data=', mainErr?.response?.data, 'идём в прокси=', isAuthError)
+
+      if (isAuthError) {
+        console.log('[joinByCarCode] Шаг 2: вызов прокси /api/join-by-code')
+        const res = await this.joinByCarCodeViaProxy(cId, codeVal, auth)
+        console.log('[joinByCarCode] Прокси ответ: status=', res.status, 'data=', res.data)
+        return res as AxiosResponse<TJoinByCarCodeResponse>
+      }
+      throw mainErr
+    }
+  }
+
+  private async joinByCarCodeViaProxy(c_id: string, code: string, auth: { token: string | null; u_hash: string | null }) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    const url = `${origin}/api/join-by-code`
+    const u_id = typeof localStorage !== 'undefined' ? localStorage.getItem('u_id') : null
+
+    console.log('[joinByCarCodeViaProxy] POST', url, 'body: c_id=', c_id, 'code=', code, 'u_id=', u_id ?? 'нет')
+
+    const response = await axios.post<Record<string, unknown>>(url, {
+      c_id,
+      code,
+      token: auth.token,
+      u_hash: auth.u_hash,
+      ...(u_id && { u_id })
+    }, { headers: { 'Content-Type': 'application/json' } })
+
+    const data = response.data
+    console.log('[joinByCarCodeViaProxy] Ответ прокси: HTTP', response.status, 'data=', data)
+
+    if (data?.status === 'error') {
+      console.warn('[joinByCarCodeViaProxy] Прокси вернул data.status=error:', data)
+      throw data
+    }
+    return response
+  }
+
+  /**
+   * Извлекает объект машины из ответа (car может быть { [c_id]: {...} } или {...})
+   */
+  private resolveCar(car: unknown, c_id: string): Record<string, unknown> | null {
+    if (typeof car !== 'object' || car === null) return null
+    const obj = car as Record<string, unknown>
+    if (obj[c_id] && typeof obj[c_id] === 'object') return obj[c_id] as Record<string, unknown>
+    if ('c_id' in obj || 'details' in obj || 'c_details' in obj) return obj
+    const firstKey = Object.keys(obj)[0]
+    return firstKey && typeof obj[firstKey] === 'object' ? (obj[firstKey] as Record<string, unknown>) : obj
+  }
+
+  /**
+   * Получение кодов приглашения машины
+   * Возвращает все коды из car.details.codes / car.c_details.codes
+   */
+  async getCarInviteCodes(c_id: string): Promise<Record<string, any>> {
+    const teamResponse = await this.getTeam(c_id)
+    const rawCar = teamResponse.data.data?.car
+    const team = this.resolveCar(rawCar, c_id)
+
+    if (team) {
+      const details = (team.c_details || team.details) as Record<string, unknown> | undefined
+      const codes = details?.codes
+      return typeof codes === 'object' && codes !== null ? (codes as Record<string, any>) : {}
+    }
+
+    return {}
   }
 
 }

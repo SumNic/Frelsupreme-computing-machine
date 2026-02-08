@@ -7,9 +7,29 @@ export type TTeamMember = {
   joined_at?: string
 }
 
+/**
+ * Структура кода приглашения в car.json.codes
+ */
+export type TInviteCodeData = {
+  u_id?: number          // опционально - для конкретного юзера
+  e_time?: number        // опционально - время истечения (unix timestamp)
+  count?: {
+    max?: number         // опционально - макс использований
+    cur?: number         // текущее количество использований
+  }
+}
+
+/**
+ * Коды приглашения хранятся в car.json.codes
+ */
+export type TInviteCodes = {
+  [code: string]: TInviteCodeData
+}
+
 export type TTeamDetails = {
   team_name?: string
   group_invite_code?: string
+  codes?: TInviteCodes    // Новая система кодов
   nonce?: string
   [key: string]: unknown
 }
@@ -28,6 +48,8 @@ export type TTeam = {
 
 export type TCreateTeamRequest = {
   name: string
+  description?: string
+  allowInviteCodes?: boolean
 }
 
 export type TCreateTeamResponse = {
@@ -79,4 +101,59 @@ export type TTeamSubscriptionStatus = {
   daysLeft: number
   isAdmin: boolean
   subscription: import('./user.types').TSubscription | null
+}
+
+/**
+ * Запрос на генерацию кода приглашения
+ */
+export type TGenerateCarInviteCodeRequest = {
+  c_id: string
+  code?: string          // опционально - конкретный код, если не указан - генерируется
+  u_id?: number          // опционально - для конкретного юзера
+  e_time?: number        // опционально - время истечения
+  max_uses?: number      // опционально - макс использований
+}
+
+/**
+ * Ответ на генерацию кода приглашения
+ */
+export type TGenerateCarInviteCodeResponse = {
+  code: string
+  status: string
+  data: {
+    code: string         // сгенерированный код
+    c_id: string
+  }
+}
+
+/**
+ * Запрос на присоединение по коду через шаблон
+ */
+export type TJoinByCarCodeRequest = {
+  c_id: string
+  code: string
+}
+
+/**
+ * Ответ на присоединение по коду
+ */
+export type TJoinByCarCodeResponse = {
+  code: string
+  status: string
+  data?: {
+    affected_rows?: number
+    success?: boolean
+  }
+}
+
+/**
+ * Ответ API GET/POST участников машины (car/{c_id}/members)
+ */
+export type TGetTeamMembersResponse = {
+  data?: {
+    members?: TTeamMember[]
+    [key: string]: unknown
+  }
+  members?: TTeamMember[]
+  [key: string]: unknown
 }

@@ -5,15 +5,15 @@ const supportedLocales = ['en', 'ru'];
 const defaultLocale = 'ru';
 
 export function proxy(request) {
-  const response = NextResponse.next();
-
   const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
-
   const locale = supportedLocales.includes(cookieLocale) ? cookieLocale : defaultLocale;
 
-  response.headers.set('x-next-intl-locale', locale);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-next-intl-locale', locale);
 
-  return response;
+  return NextResponse.next({
+    request: { headers: requestHeaders },
+  });
 }
 
 export const config = {

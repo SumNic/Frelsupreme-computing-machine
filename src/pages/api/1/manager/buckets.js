@@ -4,14 +4,15 @@ const API_URL = DOMAIN + Endpoints.buckets
 
 const requestHandler = async (req, res) => {
   try {
-      const formData = new URLSearchParams(req.body);
+      const bodyData = req.body || {}
+      const bodyStr = typeof bodyData === 'object' && bodyData !== null
+          ? JSON.stringify(bodyData)
+          : typeof bodyData === 'string' ? bodyData : '{}'
 
       const response = await fetch(API_URL, {
-          method: req.method,
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: formData.toString(),
+          method: req.method || 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyStr,
       });
 
       if (!response.ok) {

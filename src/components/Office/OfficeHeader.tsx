@@ -21,11 +21,15 @@ export default function OfficeHeader() {
       to: undefined,
   });
 
+  const logError = (prefix: string, error: unknown) => {
+    const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
+    const safe = msg && msg !== '{}' && msg !== '[object Object]' && msg !== 'undefined'
+    if (safe) console.error(prefix, msg)
+  }
+
   // Загружаем команды пользователя при монтировании
   useEffect(() => {
-    getUserTeams().catch((error) => {
-      console.error('[OfficeHeader] Ошибка при загрузке команд:', error)
-    })
+    getUserTeams().catch((error) => logError('[OfficeHeader] Ошибка при загрузке команд:', error))
   }, [getUserTeams])
 
   const chooseEventsRange = ({ from, to }: { from: Date | undefined, to: Date | undefined }) => {
@@ -34,9 +38,7 @@ export default function OfficeHeader() {
       end: to
     } })
     if ( from && to ) {
-      useOfficeStore.getState().getOverviewData().catch((error) => {
-        console.error('[OfficeHeader] Ошибка при загрузке данных обзора:', error)
-      })
+      useOfficeStore.getState().getOverviewData().catch((error) => logError('[OfficeHeader] Ошибка при загрузке данных обзора:', error))
     }
     setRange({from,to})
   }
