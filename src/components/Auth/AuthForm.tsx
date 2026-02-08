@@ -22,7 +22,7 @@ export const enum ELoginFormFields {
 }
 
 interface AuthFormProps {
-  type: 'register'|'login',
+  type: 'register'|'login'|'forgot',
   onSubmit: ( e: React.FormEvent<HTMLFormElement> ) => void
 }
 export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
@@ -30,12 +30,13 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
   const t = useTranslations();
 
   const isLogin = type === 'login';
+  const isForgot = type === 'forgot';
   const prefix = `auth.${type}`;
 
   return (
     <form className={styles.form} onSubmit={onSubmit}>
 
-      {!isLogin && (
+      {!isLogin && !isForgot && (
         <InputField
           id={EFormFields.name}
           label={t(`${prefix}.nameLabel`)}
@@ -51,14 +52,16 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
         name={EFormFields.email}
       />
 
-      <InputField
-        id={EFormFields.password}
-        label={t(`${prefix}.passwordLabel`)}
-        placeholder={t(`${prefix}.passwordPlaceholder`)}
-        name={EFormFields.password}
-      />
+      {!isForgot && (
+        <InputField
+          id={EFormFields.password}
+          label={t(`${prefix}.passwordLabel`)}
+          placeholder={t(`${prefix}.passwordPlaceholder`)}
+          name={EFormFields.password}
+        />
+      )}
 
-      {!isLogin && (
+      {!isLogin && !isForgot && (
         <InputField
           id={EFormFields.confirmPassword}
           label={t(`${prefix}.confirmPasswordLabel`)}
@@ -77,7 +80,7 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
             {t('auth.login.forgotPassword')}
           </Link>
         </div>
-      ) : (
+      ) : !isForgot ? (
         <Checkbox
           label={
             <>
@@ -89,7 +92,7 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
           }
           name={EFormFields.terms}
         />
-      )}
+      ) : null}
 
       <SubmitButton>
         {t(`${prefix}.submit`)}
@@ -97,21 +100,23 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
 
       <div className={styles.footerText}>
         {isLogin ? (
-          <>
-            <p>{t('auth.login.noAccount')}{' '}
-              <Link className={styles.link} href={`/registration`}>
-                {t('auth.register.noAccount')}
-              </Link>
-            </p>
-          </>
+          <p>{t('auth.login.noAccount')}{' '}
+            <Link className={styles.link} href={`/registration`}>
+              {t('auth.register.noAccount')}
+            </Link>
+          </p>
+        ) : isForgot ? (
+          <p>{t('auth.forgot.backToLogin')}{' '}
+            <Link className={styles.link} href={`/login`}>
+              {t('auth.login.hasAccount')}
+            </Link>
+          </p>
         ) : (
-          <>
-            <p>{t('auth.register.hasAccount')}{' '}
-              <Link className={styles.link} href={`/login`}>
-                {t('auth.login.hasAccount')}
-              </Link>
-            </p>
-          </>
+          <p>{t('auth.register.hasAccount')}{' '}
+            <Link className={styles.link} href={`/login`}>
+              {t('auth.login.hasAccount')}
+            </Link>
+          </p>
         )}
       </div>
     </form>

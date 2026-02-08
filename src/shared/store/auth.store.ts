@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import ApiService from '../api/ibronevik.service'
 import { tryCatch } from '../utils/tryCatch'
-import { TLoginRequest, TRegisterRequest } from '../types/api.types'
+import { TLoginRequest, TRegisterRequest, TRemindRequest } from '../types/api.types'
 import { useUserStore } from './user.store'
 import { useTeamStore } from './team.store'
 
@@ -13,6 +13,7 @@ interface TState {
 interface TStore extends TState {
   register: ( formData: TRegisterRequest ) => Promise<void>
   login: ( formData: TLoginRequest ) => Promise<void>
+  remindPassword: ( formData: TRemindRequest ) => Promise<void>
   logout: () => void
 }
 
@@ -38,6 +39,12 @@ export const useAuthStore = create(
           localStorage.setItem('token', data.token)
           localStorage.setItem('u_hash', data.u_hash)
         }
+      }
+    }),
+
+    remindPassword: ( formData ) => tryCatch({
+      callback: async () => {
+        await ApiService.remind(formData)
       }
     }),
 

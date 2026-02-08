@@ -232,6 +232,19 @@
                 "passwordsDontMatch": "Пароли не совпадают",
                 "termsRequired": "Необходимо согласие с условиями использования"
             }
+        },
+        "forgot": {
+            "title": "Восстановление пароля",
+            "subtitle": "Укажите email для восстановления",
+            "emailLabel": "Электронная почта",
+            "emailPlaceholder": "your@email.com",
+            "submit": "Отправить",
+            "success": "Письмо для восстановления отправлено",
+            "backToLogin": "Вернуться к входу?",
+            "errors": {
+                "emptyFields": "Введите email",
+                "unknown": "Ошибка при восстановлении пароля"
+            }
         }
     },
     "overview": {

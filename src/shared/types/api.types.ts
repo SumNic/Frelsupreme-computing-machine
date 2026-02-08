@@ -15,6 +15,12 @@ export type TLoginResponse = {
   auth_user: TUser
 }
 
+export type TRemindRequest = FormData
+export type TRemindResponse = {
+  code: string
+  status: string
+}
+
 export type TTokenResponse = {
   code: string
   status: string

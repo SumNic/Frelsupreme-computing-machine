@@ -15,7 +15,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
     const u_id = localStorage.getItem('u_id')
-    const publicPaths = ['/', '/login', '/registration']
+    const publicPaths = ['/', '/login', '/registration', '/forgot-password']
 
     // Проверяем наличие токенов
     if ( token && u_hash ) {

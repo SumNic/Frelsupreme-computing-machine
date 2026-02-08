@@ -232,6 +232,19 @@
         "passwordsDontMatch": "Passwords don't match",
         "termsRequired": "You must agree to the terms of use"
       }
+    },
+    "forgot": {
+      "title": "Password recovery",
+      "subtitle": "Enter your email to recover access",
+      "emailLabel": "Email",
+      "emailPlaceholder": "your@email.com",
+      "submit": "Send",
+      "success": "Recovery email sent",
+      "backToLogin": "Back to login?",
+      "errors": {
+        "emptyFields": "Please enter your email",
+        "unknown": "Password recovery error"
+      }
     }
   },
   "overview": {

@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios"
-import { TCreatePaymentRequest, TCreatePaymentResponse, TCreateSubscriptionRequest, TCreateSubscriptionResponse, TEditUserRequest, TEditUserResponse, TGetUserResponse, TGetUserSubscriptionResponse, TLoginRequest, TLoginResponse, TRegisterRequest, TRegisterResponse, TTokenResponse } from "../types/api.types"
+import { TCreatePaymentRequest, TCreatePaymentResponse, TCreateSubscriptionRequest, TCreateSubscriptionResponse, TEditUserRequest, TEditUserResponse, TGetUserResponse, TGetUserSubscriptionResponse, TLoginRequest, TLoginResponse, TRegisterRequest, TRegisterResponse, TRemindRequest, TRemindResponse, TTokenResponse } from "../types/api.types"
 import { TUser } from "../types/user.types"
 
 
@@ -64,6 +64,10 @@ class ApiService {
 
   async register( formData: TRegisterRequest ) {
     return checkError<TRegisterResponse>(await $api.post('/register', formData))
+  }
+
+  async remind( formData: TRemindRequest ) {
+    return checkError<TRemindResponse>(await $api.post('/remind', formData))
   }
 
   async login( formData: TLoginRequest ) {
