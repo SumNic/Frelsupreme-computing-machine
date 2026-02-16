@@ -15,10 +15,20 @@ export default function OfficeHeader() {
 
   const userStore = useUserStore(state => state.user)
   const getUserTeams = useTeamStore(state => state.getUserTeams)
+  const currentTeam = useTeamStore(state => state.currentTeam)
 
-  const [range, setRange] = useState<{ from: Date | undefined, to: Date | undefined }>({
-      from: undefined,
-      to: undefined,
+  const [range, setRange] = useState<{ from: Date | undefined, to: Date | undefined }>(() => {
+      try {
+        const raw = sessionStorage.getItem('officeDateRange')
+        if (!raw) return { from: undefined, to: undefined }
+        const parsed = JSON.parse(raw)
+        return {
+          from: parsed?.from ? new Date(parsed.from) : undefined,
+          to: parsed?.to ? new Date(parsed.to) : undefined,
+        }
+      } catch {
+        return { from: undefined, to: undefined }
+      }
   });
 
   const logError = (prefix: string, error: unknown) => {
@@ -32,6 +42,19 @@ export default function OfficeHeader() {
     getUserTeams().catch((error) => logError('[OfficeHeader] Ошибка при загрузке команд:', error))
   }, [getUserTeams])
 
+  useEffect(() => {
+    if (!currentTeam?.c_id) return
+    if (range.from && range.to) {
+      useOfficeStore.setState({ queryEvents: { start: range.from, end: range.to } })
+    }
+    useOfficeStore.getState().getOverviewData().catch((error) => {
+      const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
+      if (msg && msg !== '{}' && msg !== '[object Object]' && !String(msg).toLowerCase().includes('unauthorized')) {
+        console.error('[OverviewContent] Ошибка при загрузке данных обзора:', msg)
+      }
+    })
+  }, [currentTeam?.c_id])
+
   const chooseEventsRange = ({ from, to }: { from: Date | undefined, to: Date | undefined }) => {
     useOfficeStore.setState({ queryEvents: {
       start: from,
@@ -41,6 +64,15 @@ export default function OfficeHeader() {
       useOfficeStore.getState().getOverviewData().catch((error) => logError('[OfficeHeader] Ошибка при загрузке данных обзора:', error))
     }
     setRange({from,to})
+    try {
+      const payload = {
+        from: from ? from.toISOString() : null,
+        to: to ? to.toISOString() : null
+      }
+      sessionStorage.setItem('officeDateRange', JSON.stringify(payload))
+    } catch {
+      // ignore storage errors
+    }
   }
 
   // Если пользователь залогинен, логотип ведет на /office, иначе на главную

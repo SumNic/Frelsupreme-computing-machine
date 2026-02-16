@@ -8,6 +8,7 @@ import { useFormatDuration } from '@/shared/utils/useFormatDuration';
 import ProgressBar from '../../common/ProgressBar';
 import CategoryLabel from '../../common/CategoryLabel';
 import { TActivitySummary, TWorkerStats } from '@/shared/types/office.types'
+import styles from './UserWebsitesTable.module.css';
 
 const rawData = [
   { website: 'github.com', category: "productive", usageMinutes: 135, visits: 23, lastVisit: '5 minutes ago', productivity: 'high', usagePercent: 70 },
@@ -20,19 +21,21 @@ const rawData = [
 interface Props {
   user: TWorkerStats
 }
+type CategoryValue = 'productive' | 'neutral' | 'distracting'
+
 export default function WebsitesTable({ user }: Props) {
   const t = useTranslations('websitesTable');
   const formatDuration = useFormatDuration();
 
   const [draftSearch, setDraftSearch] = useState('');
-  const [draftCategory, setDraftCategory] = useState('');
+  const [draftCategory, setDraftCategory] = useState<CategoryValue | ''>('');
   const [draftMinTime, setDraftMinTime] = useState('');
 
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryValue | ''>('');
   const [minTime, setMinTime] = useState('');
 
-  const categories = [
+  const categories: { value: CategoryValue; label: string }[] = [
     { value: 'productive', label: t('categories.productive') },
     { value: 'neutral', label: t('categories.neutral') },
     { value: 'distracting', label: t('categories.distracting') },
@@ -42,14 +45,14 @@ export default function WebsitesTable({ user }: Props) {
     return user.sitesActivity?.filter((item) => {
       const matchesSearch = item.name.toLowerCase().includes(draftSearch.toLowerCase());
       const matchesCategory = selectedCategory ? item.productivity === selectedCategory : true;
-      const matchesMinTime = minTime ? Math.round(item.duration / 60) >= Number(minTime) : true;
+      const matchesMinTime = minTime ? Math.round(item.duration) >= Number(minTime) : true;
       return matchesSearch && matchesCategory && matchesMinTime;
     });
   }, [user.sitesActivity, draftSearch, selectedCategory, minTime]);
 
 
   const columns = [
-    { key: 'website', label: t('columns.website') },
+    { key: 'website', label: t('columns.website'), wrap: true },
     { key: 'category', label: t('columns.category') },
     { key: 'timeSpent', label: t('columns.timeSpent') },
     { key: 'usagePercent', label: t('columns.usagePercent') },
@@ -57,9 +60,9 @@ export default function WebsitesTable({ user }: Props) {
   ];
 
   const renderCell = (key: string, value: any, row: TActivitySummary) => {
-    if (key === 'website') return row.name;
+    if (key === 'website') return <span>{row.name}</span>;
     if (key === 'category') return <CategoryLabel category={row.productivity || 'neutral'} />;
-    if (key === 'timeSpent') return formatDuration(Math.round(row.duration / 60));
+    if (key === 'timeSpent') return formatDuration(row.duration);
     if (key === 'usagePercent') return <ProgressBar percent={row.usagePercent} />;
     if (key === 'visits') return row.sessions;
     return value;
@@ -67,7 +70,7 @@ export default function WebsitesTable({ user }: Props) {
 
   return (
     <div>
-      <TableControls
+      <TableControls<CategoryValue>
         search={{
           value: draftSearch,
           onChange: setDraftSearch,

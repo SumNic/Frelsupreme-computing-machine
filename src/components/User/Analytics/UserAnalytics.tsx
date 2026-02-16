@@ -19,10 +19,35 @@ export default function UserAnalytics({ user }: Props) {
 
   const productivityByTime = timeSlots.map(el => user.productivityByTimeSlots?.find(slot => slot.timeSlot === el))
 
-  const appUsage = [
-    { label: t('productiveApps'), time: formatDuration(Math.round(user.totalDurationByProductivityForApps?.productive || 0)) },
-    { label: t('neutralApps'), time: formatDuration(Math.round(user.totalDurationByProductivityForApps?.neutral || 0)) },
-    { label: t('distractingApps'), time: formatDuration(Math.round(user.totalDurationByProductivityForApps?.distracting || 0)) },
+  const appUsage = {
+    productive: Math.round(user.totalDurationByProductivityForApps?.productive || 0),
+    neutral: Math.round(user.totalDurationByProductivityForApps?.neutral || 0),
+    distracting: Math.round(user.totalDurationByProductivityForApps?.distracting || 0),
+  };
+
+  const siteTotals = (user.sitesActivity || []).reduce(
+    (acc, row) => {
+      if (row.productivity === 'productive') acc.productive += row.duration;
+      else if (row.productivity === 'distracting') acc.distracting += row.duration;
+      else acc.neutral += row.duration;
+      return acc;
+    },
+    { productive: 0, neutral: 0, distracting: 0 }
+  );
+
+  const combinedUsage = [
+    {
+      label: t('productiveAppsSites'),
+      time: `${formatDuration(appUsage.productive)} / ${formatDuration(Math.round(siteTotals.productive))}`,
+    },
+    {
+      label: t('neutralAppsSites'),
+      time: `${formatDuration(appUsage.neutral)} / ${formatDuration(Math.round(siteTotals.neutral))}`,
+    },
+    {
+      label: t('distractingAppsSites'),
+      time: `${formatDuration(appUsage.distracting)} / ${formatDuration(Math.round(siteTotals.distracting))}`,
+    },
   ];
 
   const teamStats = [
@@ -58,13 +83,15 @@ export default function UserAnalytics({ user }: Props) {
                 <div key={el?.timeSlot} className={styles.progressRow}>
                   <span className="text-sm">{el?.timeSlot}</span>
                   <div className="flex items-center space-x-2">
+                    <span className="text-sm font-medium">
+                      {Math.round(el?.productivity.productive || 0)}%
+                    </span>
                     <div className={styles.progressBarContainer}>
                       <div
                         className={styles.progressBarFill}
-                        style={{ transform: `translateX(-${100 - (el?.productivity.productive || 100)}%)` }}
+                        style={{ width: `${Math.max(0, Math.min(100, el?.productivity.productive || 0))}%` }}
                       />
                     </div>
-                    <span className="text-sm font-medium">{(el?.productivity.productive || 0)}%</span>
                   </div>
                 </div>
               ))}
@@ -83,7 +110,7 @@ export default function UserAnalytics({ user }: Props) {
                 <div className={styles.activityLabel}>{t('productivity')}</div>
               </div>
               <div className={styles.activityBreakdown}>
-                {appUsage.map(({ label, time }) => (
+                {combinedUsage.map(({ label, time }) => (
                   <div key={label} className="flex justify-between text-sm">
                     <span>{label}</span>
                     <span>{time}</span>

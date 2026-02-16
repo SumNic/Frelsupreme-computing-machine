@@ -572,6 +572,8 @@ export const useTeamStore = create(
         getCarInviteCodes: (c_id) => tryCatch({
           callback: async () => {
             const codes = await teamService.getCarInviteCodes(c_id)
+            console.log(codes, 'codes');
+            
             return codes
           }
         }),
@@ -658,6 +660,8 @@ export const useTeamStore = create(
                 list = []
               }
             }
+            console.log(list, 'list');
+            
             set({ teamMembers: list })
           },
           onFinally: () => set({ teamMembersLoading: false })

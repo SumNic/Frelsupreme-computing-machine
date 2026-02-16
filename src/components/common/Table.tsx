@@ -4,8 +4,14 @@ import { ReactElement } from 'react'
 import styles from './Table.module.css';
 
 
+interface Column {
+  key: string
+  label: string | ReactElement
+  wrap?: boolean
+}
+
 interface Props {
-  columns: { key: string, label: string | ReactElement }[]
+  columns: Column[]
   data: any[] | undefined
   renderCell: (key: string, value: string|number|React.ReactElement, row: any) => string|number|React.ReactElement
   renderRow?: any
@@ -26,7 +32,11 @@ export default function Table({ columns, data, renderCell, renderRow }: Props) {
             const rowContent = (
               <>
                 {columns.map((col) => (
-                  <td key={col.key} data-label={col.label}>
+                  <td
+                    key={col.key}
+                    data-label={col.label}
+                    className={col.wrap ? styles.wrapCell : undefined}
+                  >
                     {renderCell ? renderCell(col.key, row[col.key], row) : row[col.key]}
                   </td>
                 ))}

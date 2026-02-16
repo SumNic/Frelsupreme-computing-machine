@@ -298,6 +298,7 @@
   },
   "UsersTable": {
     "name": "Name",
+    "email": "Email",
     "status": "Status",
     "activeTime": "Active Time",
     "productiveTime": "Productive Time",
@@ -310,8 +311,9 @@
     "activeTimeTo": "Activity to:",
     "tableSearchUsers": "Search users...",
     "deleteSelected": "Delete selected users",
-    "clearSelected":"Clear selected users",
-    "storage": "Used Storage"
+    "clearSelected": "Clear selected users",
+    "storage": "Used Storage",
+    "inviteCodeLabel": ""
   },
   "ApplicationsTable": {
     "columns": {
@@ -633,8 +635,8 @@
   },
   "userStats": {
     "activeTimeToday": {
-      "label": "Today",
-      "sub": "Active time"
+      "label": "Active time",
+      "sub": "Today"
     },
     "productivityToday": {
       "label": "Productivity",
@@ -709,6 +711,9 @@
     "productiveApps": "Productive apps",
     "neutralApps": "Neutral apps",
     "distractingApps": "Distracting apps",
+    "productiveAppsSites": "Productive apps / sites",
+    "neutralAppsSites": "Neutral apps / sites",
+    "distractingAppsSites": "Distracting apps / sites",
     "betterThanAvg": "Above average productivity",
     "avgDailyTime": "Average daily time",
     "teamRank": "Team rank"
@@ -721,5 +726,22 @@
     "productive": "Productive",
     "neutral": "Neutral",
     "distracting": "Distracting"
+  },
+  "carInviteCode": {
+    "title": "Invite codes",
+    "generating": "Generating...",
+    "createCode": "Create code",
+    "loadError": "Failed to load codes:",
+    "createError": "Error creating code",
+    "generateFailed": "Failed to generate code",
+    "generateError": "Error generating code",
+    "expired": "Expired",
+    "expiresUntil": "Until {date}",
+    "usageCount": "{current} / {max} uses",
+    "forUser": "For user #{id}",
+    "copied": "Copied",
+    "copy": "Copy",
+    "emptyTitle": "No active invite codes",
+    "emptyHint": "Create a code to invite users to the team"
   }
 }

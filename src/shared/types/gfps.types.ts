@@ -39,7 +39,5 @@ export type TEventDocument = {
   data: {
     app?: string
     title: string
-    url: string
-    status?: string
   }
 }

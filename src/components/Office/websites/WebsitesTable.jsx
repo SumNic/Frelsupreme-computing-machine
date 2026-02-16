@@ -6,14 +6,6 @@ import Table from '@/components/common/Table';
 import TableControls from '@/components/common/TableControls';
 import { useFormatDuration } from '@/shared/utils/useFormatDuration';
 import ProgressBar from '../../common/ProgressBar';
-import CategoryLabel from '../../common/CategoryLabel';
-
-const rawData = [
-  { website: 'github.com', category: "productive", usageMinutes: 135, visits: 23, lastVisit: '5 minutes ago', productivity: 'high', usagePercent: 70 },
-  { website: 'stackoverflow.com', category: "productive", usageMinutes: 92, visits: 15, lastVisit: '12 minutes ago', productivity: 'high', usagePercent: 10 },
-  { website: 'youtube.com', category: "neutral", usageMinutes: 45, visits: 8, lastVisit: '1 hour ago', productivity: 'medium', usagePercent: 20 },
-  { website: 'twitter.com', category: "distracting", usageMinutes: 28, visits: 12, lastVisit: '30 minutes ago', productivity: 'low', usagePercent: 66 },
-];
 
 export default function WebsitesTable() {
   const t = useTranslations('websitesTable');

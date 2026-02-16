@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import CategoryTree from './CategoryTree';
+import type { CategoryNode, Productivity } from './categorization.types';
 import styles from './CategoryEditorModal.module.css';
 
 /**
@@ -11,15 +12,29 @@ import styles from './CategoryEditorModal.module.css';
  * - sidebar for edit/add/delete selected node
  */
 
-export default function CategoryEditorModal({ categories = [], onClose, onUpdateCategory, onAddCategory, onDeleteCategory }) {
+type CategoryEditorModalProps = {
+  categories?: CategoryNode[];
+  onClose?: () => void;
+  onUpdateCategory?: (node: CategoryNode) => void;
+  onAddCategory?: (parentId: string | null, node: CategoryNode) => void;
+  onDeleteCategory?: (id: string) => void;
+};
+
+export default function CategoryEditorModal({
+  categories = [],
+  onClose,
+  onUpdateCategory,
+  onAddCategory,
+  onDeleteCategory,
+}: CategoryEditorModalProps) {
   const t = useTranslations('categories');
 
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState<CategoryNode | null>(null);
   const [name, setName] = useState('');
   const [color, setColor] = useState('#cccccc');
-  const [productivity, setProductivity] = useState('neutral');
+  const [productivity, setProductivity] = useState<Productivity>('neutral');
 
-  const handleSelect = (node) => {
+  const handleSelect = (node: CategoryNode) => {
     setSelected(node);
     setName(node.name || '');
     setColor(node.color || '#cccccc');
@@ -28,19 +43,18 @@ export default function CategoryEditorModal({ categories = [], onClose, onUpdate
 
   const handleSave = () => {
     if (!selected) return;
-    onUpdateCategory?.({ id: selected.id, name, color, productivity });
+    onUpdateCategory?.({ id: selected.id, name, color, productivity, children: selected.children });
     setSelected(null);
   };
 
   const handleAddChild = () => {
-    const node = { id: `c_${Date.now()}`, name: name || 'New', color, productivity, children: [] };
+    const node: CategoryNode = { id: `c_${Date.now()}`, name: name || 'New', color, productivity, children: [] };
     onAddCategory?.(selected?.id || null, node);
     setName('');
   };
 
   const handleDelete = () => {
     if (!selected) return;
-    if (!confirm(t('deleteCategoryConfirm'))) return;
     onDeleteCategory?.(selected.id);
     setSelected(null);
   };
@@ -66,7 +80,11 @@ export default function CategoryEditorModal({ categories = [], onClose, onUpdate
             <input type="color" className={styles.input} value={color} onChange={(e) => setColor(e.target.value)} />
 
             <label className={styles.label}>{t('productivityTitle')}</label>
-            <select className={styles.input} value={productivity} onChange={(e)=>setProductivity(e.target.value)}>
+            <select
+              className={styles.input}
+              value={productivity}
+              onChange={(e)=>setProductivity(e.target.value as Productivity)}
+            >
               <option value="distracting">{t('productivity.distracting')}</option>
               <option value="neutral">{t('productivity.neutral')}</option>
               <option value="productive">{t('productivity.productive')}</option>

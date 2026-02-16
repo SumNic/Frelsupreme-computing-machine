@@ -9,6 +9,8 @@ export default function DateRangeDropdown({ dateRange, onDateRangeChange }) {
   const [open, setOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const wrapperRef = useRef(null);
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -22,15 +24,22 @@ export default function DateRangeDropdown({ dateRange, onDateRangeChange }) {
     };
   }, []);
 
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const endOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+
   const handleDayClick = (day) => {
+    const dayStart = startOfDay(day);
+    if (dayStart > todayStart) return;
+
     const { from, to } = dateRange;
     if (!from || (from && to)) {
-      onDateRangeChange({ from: day, to: undefined });
+      onDateRangeChange({ from: dayStart, to: undefined });
     } else {
-      if (day < from) {
-        onDateRangeChange({ from: day, to: from });
+      const fromStart = startOfDay(from);
+      if (dayStart < fromStart) {
+        onDateRangeChange({ from: dayStart, to: endOfDay(fromStart) });
       } else {
-        onDateRangeChange({ from, to: day });
+        onDateRangeChange({ from: fromStart, to: endOfDay(dayStart) });
         setOpen(false);
       }
     }
@@ -112,11 +121,14 @@ export default function DateRangeDropdown({ dateRange, onDateRangeChange }) {
               if (!day) return <div key={idx} />;
               const selected = isSameDay(day, dateRange.from) || isSameDay(day, dateRange.to);
               const inRange = isInRange(day);
+              const isToday = isSameDay(day, todayStart);
+              const isFuture = day > todayStart;
               return (
                 <button
                   key={idx}
                   onClick={() => handleDayClick(day)}
-                  className={`${styles.dayButton} ${selected ? styles.selected : ''} ${inRange ? styles.inRange : ''}`}
+                  disabled={isFuture}
+                  className={`${styles.dayButton} ${selected ? styles.selected : ''} ${inRange ? styles.inRange : ''} ${isToday ? styles.today : ''} ${isFuture ? styles.disabled : ''}`}
                 >
                   {day.getDate()}
                 </button>

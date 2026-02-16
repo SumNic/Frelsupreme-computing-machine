@@ -93,6 +93,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 16px;
+  align-items: flex-end;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
@@ -117,22 +118,24 @@
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 0.9rem;
+  height: 32px;
 }
 
 .filterActions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 .applyBtn,
 .resetBtn {
   padding: 6px 10px;
-  border: none;
+  border: 1px solid #ccc;
   font-size: 0.85rem;
   border-radius: 4px;
   cursor: pointer;
+  height: 32px;
 }
 
 .applyBtn {

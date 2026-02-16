@@ -75,15 +75,17 @@ class ApiService {
   async getManagerBuckets({ users, team_id }: TgetManagerBucketsRequest) {
     try {
     const auth = getAuthPayload()
-    return checkError(await $api.post<TGetManagerBucketsResponse>('/manager/buckets', {
-      token: auth.token,
-      u_hash: auth.u_hash,
-      ...(auth.u_id ? { u_id: auth.u_id } : {}),
-      data: JSON.stringify({
-        users,
-        team_id
-      })
-    }))
+    return checkError(await $api.post<TGetManagerBucketsResponse>(
+      '/manager/buckets',
+      {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        data: JSON.stringify({
+          users,
+          team_id
+        })
+      }
+    ))
     } catch (error) {
       if (error instanceof AxiosError) {
         const errorData = error.response?.data || {}

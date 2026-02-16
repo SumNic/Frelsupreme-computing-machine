@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import type { CategoryNode } from './categorization.types';
 import styles from './CategoryTree.module.css';
 
 /**
@@ -11,7 +12,12 @@ import styles from './CategoryTree.module.css';
  *  - onSelect(node)
  */
 
-function Node({ node, onSelect }) {
+type NodeProps = {
+  node: CategoryNode;
+  onSelect?: (node: CategoryNode) => void;
+};
+
+function Node({ node, onSelect }: NodeProps) {
   const t = useTranslations('categories');
   const [open, setOpen] = useState(false);
   return (
@@ -39,7 +45,12 @@ function Node({ node, onSelect }) {
   );
 }
 
-export default function CategoryTree({ categories = [], onSelect }) {
+type CategoryTreeProps = {
+  categories?: CategoryNode[];
+  onSelect?: (node: CategoryNode) => void;
+};
+
+export default function CategoryTree({ categories = [], onSelect }: CategoryTreeProps) {
   return (
     <div className={styles.tree}>
       {categories.map((c) => <Node key={c.id} node={c} onSelect={onSelect} />)}

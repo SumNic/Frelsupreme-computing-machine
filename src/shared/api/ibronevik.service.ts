@@ -4,7 +4,7 @@ import { TUser } from "../types/user.types"
 
 
 const $api = axios.create({
-  baseURL: 'https://ibronevik.ru/taxi/api/v1',
+  baseURL: 'https://ibronevik.ru/taxi/c/aw/api/v1',
   withCredentials: false, // По умолчанию false, чтобы избежать CORS ошибок
   headers: {
     "Content-Type": 'application/x-www-form-urlencoded'

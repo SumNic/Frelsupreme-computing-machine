@@ -32,7 +32,7 @@ export default function UserDropdown({ user }: { user: TUser | null }) {
           {user?.u_photo ? (
             <Image src={user.u_photo} alt="avatar" />
           ) : (
-            user?.u_name
+            (user?.u_name?.trim()?.[0] || '').toUpperCase()
           )}
         </div>
       </button>

@@ -15,12 +15,74 @@ export default function RecentActivity({ user }: Props) {
   const locale = useLocale();
 
   const activity = user.weeklyActivityOverview ?? [];
+  const hasActivity = activity.length > 0;
+
+  const downloadCsv = () => {
+    if (!hasActivity) return;
+
+    const headers = [
+      'date',
+      'day',
+      'duration_minutes',
+      'top_app',
+      'top_site',
+      'productive_percent',
+      'neutral_percent',
+      'distracting_percent',
+      'afk_percent',
+    ];
+
+    const escapeCsv = (value: string | number) => {
+      const str = String(value ?? '');
+      if (/[",\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows = activity.map((item) => {
+      const dateObj = new Date(item.timestamp);
+      const day = dateObj.toLocaleDateString(locale, { weekday: 'short' });
+      const date = dateObj.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+      const productive = Math.round(item.productivity?.productive || 0);
+      const neutral = Math.round(item.productivity?.neutral || 0);
+      const distracting = Math.round(item.productivity?.distracting || 0);
+      const afk = Math.round(item.productivity?.afk || 0);
+
+      return [
+        date,
+        day,
+        Math.round(item.duration),
+        item.topApp || '',
+        item.topSite || '',
+        productive,
+        neutral,
+        distracting,
+        afk,
+      ].map(escapeCsv);
+    });
+
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `recent-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className={styles.card}>
       <div className={styles.header}>
         <div className={styles.title}>{t('title')}</div>
-        <button className={styles.exportButton}><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg> {t('export')}</button>
+        <button
+          className={styles.exportButton}
+          onClick={downloadCsv}
+          disabled={!hasActivity}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg> {t('export')}
+        </button>
       </div>
 
       <div className={styles.body}>
@@ -34,6 +96,10 @@ export default function RecentActivity({ user }: Props) {
             day: '2-digit',
             month: '2-digit',
           });
+          const productivePercent = Math.round(item.productivity.productive);
+          const neutralPercent = Math.round(item.productivity.neutral);
+          const distractingPercent = Math.round(item.productivity.distracting);
+          const afkPercent = Math.round(item.productivity.afk);
 
           return (
             <div className={styles.activityItem} key={i}>
@@ -54,7 +120,7 @@ export default function RecentActivity({ user }: Props) {
                 <div className={styles.productivity}>
                   ⚡{' '}
                   <span className={styles.productivityPercent}>
-                    {item.productivity.productive}%
+                    {productivePercent}%
                   </span>
                 </div>
                 <div className={styles.barWrapper}>
@@ -62,28 +128,28 @@ export default function RecentActivity({ user }: Props) {
                     className={styles.bar}
                     style={{
                       backgroundColor: '#22c55e',
-                      width: `${item.productivity.productive}%`,
+                      width: `${productivePercent}%`,
                     }}
                   />
                   <div
                     className={styles.bar}
                     style={{
                       backgroundColor: '#3b82f6',
-                      width: `${item.productivity.neutral}%`,
+                      width: `${neutralPercent}%`,
                     }}
                   />
                   <div
                     className={styles.bar}
                     style={{
                       backgroundColor: '#ef4444',
-                      width: `${item.productivity.distracting}%`,
+                      width: `${distractingPercent}%`,
                     }}
                   />
                   <div
                     className={styles.bar}
                     style={{
                       backgroundColor: '#9ca3af',
-                      width: `${item.productivity.afk}%`,
+                      width: `${afkPercent}%`,
                     }}
                   />
                 </div>

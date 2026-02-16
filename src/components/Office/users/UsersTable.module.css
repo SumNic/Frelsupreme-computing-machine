@@ -95,6 +95,13 @@
     gap: 0.25rem;
 }
 
+.productivitySlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
 .clickableRow {
   cursor: pointer;
   transition: background-color 0.2s ease;

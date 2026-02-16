@@ -15,6 +15,14 @@ function isAppsType(type: 'apps' | 'sites'): type is 'apps' {
 }
 
 
+type Card = {
+  icon: ReactElement;
+  title: string;
+  value: string | ReactElement;
+  change?: string | ReactElement | null;
+  positive?: boolean | null;
+};
+
 export default function OverviewContent() {
 
   const commonTime = useOfficeStore(state => state.commonTime)
@@ -36,17 +44,17 @@ export default function OverviewContent() {
   const [appsCollapsing, setAppsCollapsing] = useState(false);
   const [sitesCollapsing, setSitesCollapsing] = useState(false);
 
-  useEffect(() => {
-    if (!currentTeam?.c_id) return
-    useOfficeStore.getState().getOverviewData().catch((error) => {
-      const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
-      if (msg && msg !== '{}' && msg !== '[object Object]' && !String(msg).toLowerCase().includes('unauthorized')) {
-        console.error('[OverviewContent] Ошибка при загрузке данных обзора:', msg)
-      }
-    })
-  }, [currentTeam?.c_id])
+  //useEffect(() => {
+  //  if (!currentTeam?.c_id) return
+  //  useOfficeStore.getState().getOverviewData().catch((error) => {
+  //    const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
+  //    if (msg && msg !== '{}' && msg !== '[object Object]' && !String(msg).toLowerCase().includes('unauthorized')) {
+  //      console.error('[OverviewContent] Ошибка при загрузке данных обзора:', msg)
+  //    }
+  //  })
+  //}, [currentTeam?.c_id])
 
-  const cards = [
+  const cards: Card[] = [
     {
       icon: (
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -80,8 +88,15 @@ export default function OverviewContent() {
         </svg>
       ),
       title: t('activeEmployees'),
-      value: workersOnline,
-      change: t('currentlyActive'),
+      value: (
+        <>
+          {workersOnline}{' '}
+          <span className={`${styles.statChange} ${styles.positive}`}>
+            {t('currentlyActive')}
+          </span>
+        </>
+      ),
+      change: null,
       positive: null
     },
     {

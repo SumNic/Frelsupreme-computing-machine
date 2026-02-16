@@ -20,11 +20,16 @@ import { TTeamMember } from '@/shared/types/team.types';
 function memberToWorkerStats(m: TTeamMember): TWorkerStats {
   const id = Number(m.u_id) || 0;
   const emptyProductivity = { productive: { duration: 0, percent: 0 }, neutral: { duration: 0, percent: 0 }, distracting: { duration: 0, percent: 0 }, afk: { duration: 0, percent: 0 } };
+  const emptyProductivityByTimeSlots = [
+    { timeSlot: '09:00 - 12:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
+    { timeSlot: '12:00 - 15:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
+    { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } }
+  ];
   return {
     id,
     name: m.u_name?.trim() || `Участник ${m.u_id}`,
     email: m.u_email?.trim() || undefined,
-    status: 'Offline',
+    status: 'offline',
     activeTime: 0,
     productivity: 0,
     lastActivityTime: new Date(0),
@@ -37,6 +42,13 @@ function memberToWorkerStats(m: TTeamMember): TWorkerStats {
     lastActiveSite: undefined,
     productivityDurationToday: emptyProductivity,
     weeklyActivityOverview: [],
+    appsActivity: [],
+    sitesActivity: [],
+    productivityByTimeSlots: emptyProductivityByTimeSlots,
+    topApps: [],
+    topSites: [],
+    totalDurationByProductivityForApps: { productive: 0, neutral: 0, distracting: 0 },
+    teamProductivityOverview: { percent: 0, duration: 0, top: 0 },
     role: m.u_role?.trim() || undefined,
   } as TWorkerStats & { role?: string };
 }
@@ -44,11 +56,16 @@ function memberToWorkerStats(m: TTeamMember): TWorkerStats {
 /** Минимальный TWorkerStats из текущего пользователя (профиль «себя») */
 function userToWorkerStats(u: { u_id: string; u_name?: string | null; u_email?: string | null; u_role?: string }): TWorkerStats & { role?: string } {
   const emptyProductivity = { productive: { duration: 0, percent: 0 }, neutral: { duration: 0, percent: 0 }, distracting: { duration: 0, percent: 0 }, afk: { duration: 0, percent: 0 } };
+  const emptyProductivityByTimeSlots = [
+    { timeSlot: '09:00 - 12:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
+    { timeSlot: '12:00 - 15:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
+    { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } }
+  ];
   return {
     id: Number(u.u_id) || 0,
     name: (u.u_name || '').trim() || `Пользователь ${u.u_id}`,
     email: (u.u_email || '').trim() || undefined,
-    status: 'Offline',
+    status: 'offline',
     activeTime: 0,
     productivity: 0,
     lastActivityTime: new Date(0),
@@ -61,6 +78,13 @@ function userToWorkerStats(u: { u_id: string; u_name?: string | null; u_email?: 
     lastActiveSite: undefined,
     productivityDurationToday: emptyProductivity,
     weeklyActivityOverview: [],
+    appsActivity: [],
+    sitesActivity: [],
+    productivityByTimeSlots: emptyProductivityByTimeSlots,
+    topApps: [],
+    topSites: [],
+    totalDurationByProductivityForApps: { productive: 0, neutral: 0, distracting: 0 },
+    teamProductivityOverview: { percent: 0, duration: 0, top: 0 },
     role: (u.u_role || '').trim() || undefined,
   } as TWorkerStats & { role?: string };
 }
@@ -80,14 +104,56 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   const [resolved, setResolved] = useState(false);
 
   const [dateRange, setDateRange] = useState({
-    from: new Date('2025-07-01'),
-    to: new Date('2025-07-05'),
+    from: undefined as Date | undefined,
+    to: undefined as Date | undefined,
   });
+  const [isRangeLoading, setIsRangeLoading] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('officeDateRange');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const from = parsed?.from ? new Date(parsed.from) : undefined;
+      const to = parsed?.to ? new Date(parsed.to) : undefined;
+      if (from || to) setDateRange({ from, to });
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const payload = {
+        from: dateRange.from ? dateRange.from.toISOString() : null,
+        to: dateRange.to ? dateRange.to.toISOString() : null,
+      };
+      sessionStorage.setItem('officeDateRange', JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+  }, [dateRange.from, dateRange.to]);
+
+  useEffect(() => {
+    if (!currentTeam?.c_id) return;
+    useOfficeStore.setState({
+      queryEvents: {
+        start: dateRange.from,
+        end: dateRange.to,
+      },
+    });
+    if ((dateRange.from && dateRange.to) || (!dateRange.from && !dateRange.to)) {
+      setIsRangeLoading(true);
+      getOverviewData()
+        .catch(() => {})
+        .finally(() => setIsRangeLoading(false));
+    } else {
+      setIsRangeLoading(false);
+    }
+  }, [currentTeam?.c_id, dateRange.from, dateRange.to, getOverviewData]);
 
   // Загрузка overview и участников команды при необходимости; resolved = true когда данные для резолва готовы
   useEffect(() => {
     if (!currentTeam?.c_id) {
-      setResolved(true);
       return;
     }
     Promise.all([
@@ -122,6 +188,7 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   }, [id, idNum, user, users, teamMembers, resolved]);
 
   if (idNum !== idNum) notFound();
+  if (!currentTeam?.c_id) return <div style={{ padding: '2rem', textAlign: 'center' }}>Загрузка...</div>;
   if (!resolved && !employee) return <div style={{ padding: '2rem', textAlign: 'center' }}>Загрузка...</div>;
   if (resolved && !employee) notFound();
   if (!employee) return null;
@@ -141,6 +208,11 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
         dateRange={dateRange}
         onDateChange={setDateRange}
       />
+      {isRangeLoading && (
+        <div style={{ padding: '0.75rem 2rem', textAlign: 'center', color: '#6b7280' }}>
+          Загрузка данных по выбранному периоду...
+        </div>
+      )}
       <div style={{ boxSizing: 'border-box', maxWidth: '1200px', margin: '0 auto', marginTop: '2rem' }}>
         <UserStats user={employee} />
         <UserTabs>

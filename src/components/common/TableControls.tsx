@@ -4,30 +4,65 @@ import { useState } from 'react';
 import styles from './TableControls.module.css';
 import { useTranslations } from 'next-intl';
 
-
-interface Props {
-  search?: any
-  filters?: any[]
-  showFilters?: any
-  showExport?: any
-  onApplyFilters?: any
-  onResetFilters?: any
+type SearchConfig = {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
 }
-export default function TableControls({
+
+type FilterOption<TOption extends string = string> = {
+  value: TOption
+  label: string
+}
+
+type SelectFilterConfig<TOption extends string = string> = {
+  key: string
+  label: string
+  type: 'select'
+  value: TOption | ''
+  onChange: (value: TOption | '') => void
+  options: FilterOption<TOption>[]
+}
+
+type InputFilterConfig = {
+  key: string
+  label: string
+  type: 'text' | 'number' | 'datetime-local'
+  value: string | number
+  onChange: (value: string) => void
+  options?: never
+}
+
+type FilterConfig<TOption extends string = string> =
+  | SelectFilterConfig<TOption>
+  | InputFilterConfig
+
+interface Props<TOption extends string = string> {
+  search?: SearchConfig | null
+  filters?: FilterConfig<TOption>[]
+  showFilters?: boolean
+  showExport?: boolean
+  onExport?: () => void
+  onApplyFilters?: () => void
+  onResetFilters?: () => void
+}
+
+export default function TableControls<TOption extends string = string>({
   search,
   showFilters = false,
   showExport = false,
   filters = [],
+  onExport,
   onApplyFilters,
   onResetFilters,
-}: Props) {
+}: Props<TOption>) {
   const t = useTranslations('tableControls');
   const hasSearch = search !== null && typeof search === 'object';
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
     <div className={styles.controls}>
-      {hasSearch && (
+      {hasSearch && search && (
         <div className={`${styles.searchContainer} ${styles.rowOnMobile}`}>
           <div className={styles.searchInputWrapper}>
             <svg
@@ -49,7 +84,7 @@ export default function TableControls({
               type="text"
               placeholder={search.placeholder || 'Поиск...'}
               value={search.value || ''}
-              onChange={(e) => search.onChange?.(e.target.value)}
+              onChange={(e) => search.onChange(e.target.value)}
               className={styles.searchInput}
             />
           </div>
@@ -83,7 +118,7 @@ export default function TableControls({
         )}
 
         {showExport && (
-          <button className={styles.exportBtn}>
+          <button className={styles.exportBtn} onClick={onExport}>
             <svg
               className="lucide lucide-download"
               xmlns="http://www.w3.org/2000/svg"
@@ -113,10 +148,10 @@ export default function TableControls({
               {filter.type === 'select' ? (
                 <select
                   value={filter.value || ''}
-                  onChange={(e) => filter.onChange?.(e.target.value)}
+                  onChange={(e) => filter.onChange(e.target.value as TOption | '')}
                 >
                   <option value="">—</option>
-                  {filter.options?.map((opt: { value: string, label: string }) => (
+                  {filter.options?.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}
                     </option>
@@ -126,7 +161,7 @@ export default function TableControls({
                 <input
                   type={filter.type}
                   value={filter.value || ''}
-                  onChange={(e) => filter.onChange?.(e.target.value)}
+                  onChange={(e) => filter.onChange(e.target.value)}
                 />
               )}
             </div>

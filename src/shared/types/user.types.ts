@@ -28,6 +28,8 @@ export type TUserDetails = {
   data?: {
     color: string
     score?: number
+    sourceType?: 'site' | 'program'
+    ruleId?: string
   }
   eff_typ: 'productive'|'neutral'|'distracting'
 }

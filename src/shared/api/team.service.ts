@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios"
+import axios, { AxiosResponse } from 'axios'
 import {
   TCreateTeamRequest,
   TCreateTeamResponse,
@@ -10,16 +10,16 @@ import {
   TGenerateCarInviteCodeRequest,
   TGenerateCarInviteCodeResponse,
   TJoinByCarCodeRequest,
-  TJoinByCarCodeResponse
-} from "../types/team.types"
-import { useUserStore } from "../store/user.store"
+  TJoinByCarCodeResponse,
+} from '../types/team.types'
+import { useUserStore } from '../store/user.store'
 
 const $api = axios.create({
-  baseURL: 'https://ibronevik.ru/taxi/api/v1',
+  baseURL: 'https://ibronevik.ru/taxi/c/aw/api/v1',
   withCredentials: false,
   headers: {
-    "Content-Type": 'application/x-www-form-urlencoded'
-  }
+    'Content-Type': 'application/x-www-form-urlencoded',
+  },
 })
 
 export type TError = {
@@ -38,7 +38,7 @@ const checkError = <T>(res: AxiosResponse<T>): AxiosResponse<T> => {
 
 const getAuthParams = () => ({
   token: localStorage.getItem('token'),
-  u_hash: localStorage.getItem('u_hash')
+  u_hash: localStorage.getItem('u_hash'),
 })
 
 /** Тело POST в формате application/x-www-form-urlencoded (бэкенд иначе возвращает "wrong token or u_hash") */
@@ -51,11 +51,10 @@ function toFormBody(params: Record<string, string | undefined | null>) {
 }
 
 class TeamService {
-
   /**
    * Создание новой команды (сущность car в Ibronevik)
    * После создания пользователь становится администратором команды
-   * 
+   *
    * POST /user/{u_id}/car создаёт машину для пользователя
    * registration_plate - обязательное поле, используем уникальный ID команды
    * Имя команды сохраняется в details.team_name
@@ -63,14 +62,14 @@ class TeamService {
   async createTeam({ name, description }: TCreateTeamRequest) {
     // Пробуем получить u_id из localStorage, затем из user store
     const u_id = localStorage.getItem('u_id') || useUserStore.getState().user?.u_id
-    
+
     if (!u_id) {
       throw { status: 'error', message: 'User ID not found. Please log in again.' }
     }
-    
+
     // Генерируем уникальный "номер" для команды (registration_plate обязателен)
     const teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`
-    
+
     const details: Record<string, unknown> = { team_name: name }
     if (description != null && description !== '') details.team_description = description
 
@@ -78,8 +77,8 @@ class TeamService {
       ...getAuthParams(),
       data: JSON.stringify({
         registration_plate: teamCode,
-        details
-      })
+        details,
+      }),
     })
     return checkError<TCreateTeamResponse>(await $api.post(`/user/${u_id}/car`, body))
   }
@@ -116,53 +115,53 @@ class TeamService {
     // Сначала ищем команду по коду приглашения
     const searchBody = toFormBody({
       ...getAuthParams(),
-      data: JSON.stringify({ group_invite_code: invite_code })
+      data: JSON.stringify({ group_invite_code: invite_code }),
     })
     const searchResponse = await checkError(await $api.post('/query/template/find_team_by_invite', searchBody))
 
     const searchData = searchResponse.data as { data?: { c_id?: string } }
-    
+
     if (!searchData?.data?.c_id) {
       throw {
         status: 'error',
-        message: 'Команда с таким кодом не найдена'
+        message: 'Команда с таким кодом не найдена',
       }
     }
 
-    return checkError<TJoinTeamResponse>(await $api.post(`/car/${searchData.data.c_id}/join`, toFormBody(getAuthParams())))
+    return checkError<TJoinTeamResponse>(
+      await $api.post(`/car/${searchData.data.c_id}/join`, toFormBody(getAuthParams()))
+    )
   }
 
   /**
    * Получение кода приглашения для команды с бэкенда
-   * 
+   *
    * ВНИМАНИЕ: Формат и API для invite_code не описаны в документации.
    * Нужно уточнить у бэкенда/тимлида:
    * - Точное имя поля (group_invite_code, invite_code, etc.)
    * - Формат данных в c_details
    * - Эндпоинт для генерации/обновления кода
-   * 
+   *
    * Пока просто возвращаем код из данных команды, если он есть.
    */
   async generateInviteCode(c_id: string) {
     // Запрашиваем команду с бэка
     const teamResponse = await this.getTeam(c_id)
     const team = teamResponse.data.data?.car
-    
+
     // Извлекаем код из ответа (пробуем разные варианты структуры)
     let invite_code: string | undefined
-    
+
     if (typeof team === 'object' && team !== null) {
       const teamObj = team as any
       // Извлекаем group_invite_code из команды (car)
       // НЕ используем ref_code пользователя - это реферальный код, не код команды
-      invite_code = teamObj.c_details?.group_invite_code || 
-                    teamObj.details?.group_invite_code
-      
+      invite_code = teamObj.c_details?.group_invite_code || teamObj.details?.group_invite_code
+
       if (!invite_code && Array.isArray(team)) {
         const firstTeam = team[0]
-        invite_code = firstTeam?.c_details?.group_invite_code || 
-                      firstTeam?.details?.group_invite_code
-        }
+        invite_code = firstTeam?.c_details?.group_invite_code || firstTeam?.details?.group_invite_code
+      }
     }
 
     // Если кода нет - это нормально, возможно он еще не сгенерирован на бэке
@@ -176,8 +175,9 @@ class TeamService {
   async updateTeam(c_id: string, updateData: Record<string, unknown>) {
     const body = toFormBody({
       ...getAuthParams(),
-      data: JSON.stringify(updateData)
+      data: JSON.stringify(updateData),
     })
+    
     return checkError(await $api.post(`/car/${c_id}`, body))
   }
 
@@ -190,7 +190,7 @@ class TeamService {
     if (!auth.token || !auth.u_hash) {
       throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
     }
-    return checkError(await $api.post(`/car/${c_id}/members`, toFormBody(auth)))
+    return checkError(await $api.post(`/car/${c_id}/members`, toFormBody(auth))) //TODO узнать про members
   }
 
   /**
@@ -202,7 +202,7 @@ class TeamService {
     code,
     u_id,
     e_time,
-    max_uses
+    max_uses,
   }: TGenerateCarInviteCodeRequest): Promise<TGenerateCarInviteCodeResponse> {
     // Генерируем код, если не указан
     const inviteCode = code || `INV${Date.now().toString(36).toUpperCase()}`
@@ -226,7 +226,7 @@ class TeamService {
     if (max_uses !== undefined) {
       codeData.count = {
         max: max_uses,
-        cur: 0
+        cur: 0,
       }
     }
 
@@ -235,8 +235,8 @@ class TeamService {
     // Обновляем машину с новыми кодами
     await this.updateTeam(c_id, {
       details: {
-        codes: currentCodes
-      }
+        codes: currentCodes,
+      },
     })
 
     return {
@@ -244,8 +244,8 @@ class TeamService {
       status: 'success',
       data: {
         code: inviteCode,
-        c_id
-      }
+        c_id,
+      },
     }
   }
 
@@ -259,7 +259,16 @@ class TeamService {
     const cId = String(c_id).trim()
     const codeVal = String(code).trim()
 
-    console.log('[joinByCarCode] Начало: c_id=', cId, 'code=', codeVal, 'есть token=', !!auth.token, 'есть u_hash=', !!auth.u_hash)
+    console.log(
+      '[joinByCarCode] Начало: c_id=',
+      cId,
+      'code=',
+      codeVal,
+      'есть token=',
+      !!auth.token,
+      'есть u_hash=',
+      !!auth.u_hash
+    )
 
     if (!auth.token || !auth.u_hash) {
       console.warn('[joinByCarCode] Нет auth — прерываем без запроса')
@@ -270,7 +279,14 @@ class TeamService {
     try {
       const mainRes = await $api.post(`/car/${cId}/join`, toFormBody({ ...auth, code: codeVal }))
       const mainData = mainRes.data as Record<string, unknown>
-      console.log('[joinByCarCode] Основной API ответ: status=', mainRes.status, 'data.status=', mainData?.status, 'data=', mainData)
+      console.log(
+        '[joinByCarCode] Основной API ответ: status=',
+        mainRes.status,
+        'data.status=',
+        mainData?.status,
+        'data=',
+        mainData
+      )
 
       if (mainData?.status === 'error') {
         console.warn('[joinByCarCode] Основной API вернул data.status=error:', mainData)
@@ -283,7 +299,16 @@ class TeamService {
       const msg = String(mainErr?.message ?? mainErr?.response?.data?.message ?? '')
       const isAuthError = codeErr === '401' || codeErr === '404' || msg.toLowerCase().includes('unauthorized')
 
-      console.log('[joinByCarCode] Основной API ошибка: code=', codeErr, 'message=', msg, 'response?.data=', mainErr?.response?.data, 'идём в прокси=', isAuthError)
+      console.log(
+        '[joinByCarCode] Основной API ошибка: code=',
+        codeErr,
+        'message=',
+        msg,
+        'response?.data=',
+        mainErr?.response?.data,
+        'идём в прокси=',
+        isAuthError
+      )
 
       if (isAuthError) {
         console.log('[joinByCarCode] Шаг 2: вызов прокси /api/join-by-code')
@@ -295,20 +320,28 @@ class TeamService {
     }
   }
 
-  private async joinByCarCodeViaProxy(c_id: string, code: string, auth: { token: string | null; u_hash: string | null }) {
+  private async joinByCarCodeViaProxy(
+    c_id: string,
+    code: string,
+    auth: { token: string | null; u_hash: string | null }
+  ) {
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
     const url = `${origin}/api/join-by-code`
     const u_id = typeof localStorage !== 'undefined' ? localStorage.getItem('u_id') : null
 
     console.log('[joinByCarCodeViaProxy] POST', url, 'body: c_id=', c_id, 'code=', code, 'u_id=', u_id ?? 'нет')
 
-    const response = await axios.post<Record<string, unknown>>(url, {
-      c_id,
-      code,
-      token: auth.token,
-      u_hash: auth.u_hash,
-      ...(u_id && { u_id })
-    }, { headers: { 'Content-Type': 'application/json' } })
+    const response = await axios.post<Record<string, unknown>>(
+      url,
+      {
+        c_id,
+        code,
+        token: auth.token,
+        u_hash: auth.u_hash,
+        ...(u_id && { u_id }),
+      },
+      { headers: { 'Content-Type': 'application/json' } }
+    )
 
     const data = response.data
     console.log('[joinByCarCodeViaProxy] Ответ прокси: HTTP', response.status, 'data=', data)
@@ -339,7 +372,10 @@ class TeamService {
   async getCarInviteCodes(c_id: string): Promise<Record<string, any>> {
     const teamResponse = await this.getTeam(c_id)
     const rawCar = teamResponse.data.data?.car
+    console.log(rawCar, 'rawCar')
+
     const team = this.resolveCar(rawCar, c_id)
+    console.log(team, 'team')
 
     if (team) {
       const details = (team.c_details || team.details) as Record<string, unknown> | undefined
@@ -349,10 +385,8 @@ class TeamService {
 
     return {}
   }
-
 }
 
 const teamService = new TeamService()
 
 export default teamService
-

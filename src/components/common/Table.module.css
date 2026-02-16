@@ -25,6 +25,13 @@
 .dataTable td {
     padding: 0.75rem;
     border-top: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.dataTable td.wrapCell {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 @media (max-width: 1024px) {

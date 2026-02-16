@@ -56,6 +56,19 @@
   },
   {
       "name": [
+          "Media",
+          "Браузеры"
+      ],
+      "rule": {
+          "type": "regex",
+          "regex": "chrome.exe|chromium.exe|msedge.exe|edge.exe|firefox.exe|opera.exe|brave.exe|safari.exe|yandex.exe|browser.exe|explorer.exe"
+      },
+      "data": {
+        "sourceType": "site"
+      }
+  },
+  {
+      "name": [
           "Work",
           "Audio"
       ],
@@ -144,6 +157,9 @@
       "rule": {
           "type": "regex",
           "regex": "Messenger|Telegram|Signal|WhatsApp|Rambox|Slack|Riot|Element|Discord|Nheko|NeoChat|Mattermost"
+      },
+      "data": {
+        "sourceType": "program"
       }
   },
   {

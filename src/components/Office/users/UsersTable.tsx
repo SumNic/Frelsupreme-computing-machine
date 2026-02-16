@@ -7,7 +7,8 @@ import Table from '@/components/common/Table';
 import { useState } from 'react';
 import { useFormatDuration } from '@/shared/utils/useFormatDuration';
 import { useOfficeStore } from '@/shared/store/office.store'
-import { TFilters } from './UsersPage'
+import type { TFilters } from './users.types'
+import { filterUsers } from './users.utils'
 import { TWorkerStats } from '@/shared/types/office.types'
 
 type UsersTableProps = {
@@ -28,21 +29,7 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
   const router = useRouter();
   const formatDuration = useFormatDuration();
 
-  const filteredData = users.filter((row) => {
-    const searchStr = [row.name, (row as TWorkerStats & { email?: string }).email].filter(Boolean).join(' ').toLowerCase()
-    const matchesSearch = !searchQuery.trim() || searchStr.includes(searchQuery.toLowerCase())
-
-    const matchesStatus =
-      !filters.status || row.status === filters.status
-
-    const matchesTimeFrom =
-      filters.timeFrom === null || (row.lastActivityTime && row.lastActivityTime.toLocaleDateString?.() >= filters.timeFrom)
-
-    const matchesTimeTo =
-      filters.timeTo === null || (row.lastActivityTime && row.lastActivityTime.toLocaleDateString?.() <= filters.timeTo)
-
-    return matchesSearch && matchesStatus && matchesTimeFrom && matchesTimeTo
-  })
+  const filteredData = filterUsers(users, searchQuery, filters)
 
   const toggleSelect = (id: number) => {
     setSelectedUsers(prev =>
@@ -100,16 +87,17 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
       )
     }
     if (key === 'status') {
+      const statusValue = String(value).toLowerCase()
       const statusClass = {
-        Online: styles.statusOnline,
-        Idle: styles.statusIdle,
-        Offline: styles.statusOffline,
-      }[value as string] || '';
+        online: styles.statusOnline,
+        idle: styles.statusIdle,
+        offline: styles.statusOffline,
+      }[statusValue] || '';
       const localizedStatus = {
-        Online: t('online'),
-        Idle: t('idle'),
-        Offline: t('offline'),
-      }[value as string] || value;
+        online: t('online'),
+        idle: t('idle'),
+        offline: t('offline'),
+      }[statusValue] || value;
       return <span className={`${styles.status} ${statusClass}`}>{localizedStatus}</span>;
     }
     if (key === 'activeTime') {

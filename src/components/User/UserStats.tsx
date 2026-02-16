@@ -6,28 +6,12 @@ import styles from './UserStats.module.css';
 import { useOfficeStore } from '@/shared/store/office.store'
 import { TWorkerStats } from '@/shared/types/office.types'
 
-const mockStats = [
-  {
-    type: 'activeTimeToday',
-    minutes: 480,
-  },
-  {
-    type: 'productivityToday',
-    percent: 75,
-  },
-  {
-    type: 'weeklyTotal',
-    minutes: 2400,
-    goalMinutes: 2400,
-  },
-  {
-    type: 'sessions',
-    count: 156,
-  },
-  {
-    type: 'idleTime',
-    minutes: 60,
-  },
+const statOrder = [
+  { type: 'activeTimeToday' },
+  { type: 'productivityToday' },
+  { type: 'weeklyTotal', goalMinutes: 2400 },
+  { type: 'sessions' },
+  { type: 'idleTime' },
 ];
 
 const statIcons = {
@@ -74,7 +58,7 @@ export default function UserStats({ user }: Props) {
 
   return (
     <div className={styles.grid}>
-      {mockStats.map((stat, idx) => {
+      {statOrder.map((stat, idx) => {
         let value = '';
         let sub = '';
         let valueClass = '';

@@ -76,6 +76,7 @@
   font-size: 1.875rem;
   font-weight: 700;
   color: #16a34a;
+  margin-top: 0.25rem;
 }
 
 .activityLabel {
@@ -89,6 +90,7 @@
   gap: 0.5rem;
   font-size: 0.875rem;
 }
+
 
 .statsGrid {
   display: grid;

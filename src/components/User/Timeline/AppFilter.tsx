@@ -2,13 +2,25 @@
 
 import styles from './AppFilter.module.css';
 
+type Option = {
+  value: string;
+  label: string;
+};
+
+interface Props {
+  selected?: string[];
+  onChange: (value: string[]) => void;
+  options?: Option[];
+  label?: string;
+}
+
 export default function AppFilter({
   selected = [],
   onChange,
   options = [],
   label = '',
-}) {
-  const toggleOption = (value) => {
+}: Props) {
+  const toggleOption = (value: string) => {
     if (selected.includes(value)) {
       onChange(selected.filter((v) => v !== value));
     } else {

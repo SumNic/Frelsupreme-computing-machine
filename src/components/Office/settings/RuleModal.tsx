@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import type { CategoryNode, Rule, RuleDraft, SourceType, Productivity } from './categorization.types';
 import styles from './RuleModal.module.css';
 
 /**
@@ -15,14 +16,31 @@ import styles from './RuleModal.module.css';
  *  - onOpenCategoryEditor() -> open category editor modal
  */
 
-export default function RuleModal({ initial = null, categories = [], onSave, onDelete, onClose, onOpenCategoryEditor }) {
+type RuleModalProps = {
+  initial?: Rule | null;
+  categories?: CategoryNode[];
+  onSave?: (rule: RuleDraft) => void;
+  onDelete?: (id: string) => void;
+  onClose?: () => void;
+  onOpenCategoryEditor?: () => void;
+};
+
+export default function RuleModal({
+  initial = null,
+  categories = [],
+  onSave,
+  onDelete,
+  onClose,
+  onOpenCategoryEditor,
+}: RuleModalProps) {
   const t = useTranslations('categories');
 
   const [name, setName] = useState(initial?.name || '');
   const [pattern, setPattern] = useState(initial?.pattern || '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId || '');
-  const [productivity, setProductivity] = useState(initial?.productivity || 'neutral');
-  const [sourceType, setSourceType] = useState(initial?.sourceType || 'site');
+  const [productivity, setProductivity] = useState<Productivity>(initial?.productivity || 'neutral');
+  const [sourceType, setSourceType] = useState<SourceType>(initial?.sourceType || 'site');
+  const isDefaultBrowserRule = initial?.id === 'default_browsers';
 
   useEffect(() => {
     setName(initial?.name || '');
@@ -39,7 +57,7 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
     }
     onSave?.({
       id: initial?.id,
-      name,
+      name: isDefaultBrowserRule ? (initial?.name || name) : name,
       pattern,
       categoryId,
       productivity,
@@ -49,7 +67,6 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
 
   const handleDelete = () => {
     if (!initial?.id) { onClose?.(); return; }
-    if (!confirm(t('deleteRuleConfirm'))) return;
     onDelete?.(initial.id);
   };
 
@@ -67,7 +84,12 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
         <div className={styles.body}>
           <div className={styles.row}>
             <label className={styles.label}>{t('name')}</label>
-            <input className={styles.input} value={name} onChange={(e) => setName(e.target.value)} />
+            <input
+              className={styles.input}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={isDefaultBrowserRule}
+            />
           </div>
 
           <div className={styles.row}>
@@ -77,7 +99,11 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
 
           <div className={styles.row}>
             <label className={styles.label}>{t('type')}</label>
-            <select className={styles.select} value={sourceType} onChange={(e) => setSourceType(e.target.value)}>
+            <select
+              className={styles.select}
+              value={sourceType}
+              onChange={(e) => setSourceType(e.target.value as SourceType)}
+            >
               <option value="site">{t('site')}</option>
               <option value="program">{t('program')}</option>
             </select>
@@ -95,7 +121,11 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
 
           <div className={styles.row}>
             <label className={styles.label}>{t('productivityTitle')}</label>
-            <select className={styles.select} value={productivity} onChange={(e) => setProductivity(e.target.value)}>
+            <select
+              className={styles.select}
+              value={productivity}
+              onChange={(e) => setProductivity(e.target.value as Productivity)}
+            >
               <option value="distracting">{t('productivity.distracting')}</option>
               <option value="neutral">{t('productivity.neutral')}</option>
               <option value="productive">{t('productivity.productive')}</option>
@@ -117,14 +147,14 @@ export default function RuleModal({ initial = null, categories = [], onSave, onD
 }
 
 // helper to flatten categories tree
-function flattenCategories(list = []) {
-  const out = [];
-  function walk(nodes) {
+function flattenCategories(list: CategoryNode[] = []): Array<{ id: string; name: string }> {
+  const out: Array<{ id: string; name: string }> = [];
+  const walk = (nodes: CategoryNode[]): void => {
     nodes.forEach((n) => {
       out.push({ id: n.id, name: n.name });
       if (n.children && n.children.length) walk(n.children);
     });
-  }
+  };
   walk(list);
   return out;
 }

@@ -1,7 +1,7 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .label {
@@ -12,6 +12,7 @@
 
 .select {
   padding: 6px 10px;
+  min-height: 34px;
   font-size: 0.9rem;
   border-radius: 6px;
   border: 1px solid #ccc;

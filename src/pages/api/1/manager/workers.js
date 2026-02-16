@@ -12,6 +12,21 @@ const requestHandler = async (req, res) => {
               ? bodyData
               : '{}'
 
+        const method = req.method || 'POST';
+
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        const curl = `
+            curl -X ${method} "${API_URL}" \\
+            ${Object.entries(headers).map(([k, v]) => `  -H "${k}: ${v}" \\`).join('\n')}
+            -d '${bodyStr}'
+        `;
+
+        console.log('CURL REQUEST:\n', curl);
+
+
       const response = await fetch(API_URL, {
           method: req.method || 'POST',
           headers: {

@@ -5,15 +5,25 @@ import TableControls from '@/components/common/TableControls';
 import { useState } from 'react';
 import CategoryLabel from '../../common/CategoryLabel';
 
-export default function UsersControls({ onSearch, onFilterChange }) {
+type StatusValue = 'online' | 'idle' | 'offline'
+
+import type { TFilters } from './users.types'
+
+type UsersControlsProps = {
+  onSearch?: (value: string) => void
+  onFilterChange?: (value: TFilters) => void
+  onExport?: () => void
+}
+
+export default function UsersControls({ onSearch, onFilterChange, onExport }: UsersControlsProps) {
   const t = useTranslations("UsersTable");
 
   const [searchValue, setSearchValue] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusValue | ''>('');
   const [timeFrom, setTimeFrom] = useState('');
   const [timeTo, setTimeTo] = useState('');
 
-  const handleSearchChange = (value) => {
+  const handleSearchChange = (value: string) => {
     setSearchValue(value);
     onSearch?.(value);
   };
@@ -21,8 +31,8 @@ export default function UsersControls({ onSearch, onFilterChange }) {
   const applyFilters = () => {
     onFilterChange?.({
       status: statusFilter,
-      timeFrom: timeFrom !== '' ? parseInt(timeFrom) : null,
-      timeTo: timeTo !== '' ? parseInt(timeTo) : null,
+      timeFrom: timeFrom !== '' ? timeFrom : null,
+      timeTo: timeTo !== '' ? timeTo : null,
     });
   };
 
@@ -34,7 +44,7 @@ export default function UsersControls({ onSearch, onFilterChange }) {
   };
 
   return (
-    <TableControls
+    <TableControls<StatusValue>
       search={{
         value: searchValue,
         onChange: handleSearchChange,
@@ -42,6 +52,7 @@ export default function UsersControls({ onSearch, onFilterChange }) {
       }}
       showFilters={true}
       showExport={true}
+      onExport={onExport}
       filters={[
         {
           key: 'status',
@@ -50,22 +61,22 @@ export default function UsersControls({ onSearch, onFilterChange }) {
           value: statusFilter,
           onChange: setStatusFilter,
           options: [
-            { label: t('online'), value: 'Online' },
-            { label: t('idle'), value: 'Idle' },
-            { label: t('offline'), value: 'Offline' },
+            { label: t('online'), value: 'online' },
+            { label: t('idle'), value: 'idle' },
+            { label: t('offline'), value: 'offline' },
           ],
         },
         {
           key: 'timeFrom',
           label: t('activeTimeFrom'),
-          type: 'number',
+          type: 'datetime-local',
           value: timeFrom,
           onChange: setTimeFrom,
         },
         {
           key: 'timeTo',
           label: t('activeTimeTo'),
-          type: 'number',
+          type: 'datetime-local',
           value: timeTo,
           onChange: setTimeTo,
         },
