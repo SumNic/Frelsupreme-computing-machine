@@ -19,14 +19,9 @@ export default function TeamSetupPage() {
 
   return (
     <PrivateRoute>
-    <AuthLayout
-      logo={t('auth.branding')}
-      title={t('teamSetup.title')}
-      subtitle={t('teamSetup.subtitle')}
-    >
-      <TeamSetup onComplete={handleComplete} />
-    </AuthLayout>
+      <AuthLayout logo={t('auth.branding')} title={t('teamSetup.title')} subtitle={t('teamSetup.subtitle')}>
+        <TeamSetup onComplete={handleComplete} />
+      </AuthLayout>
     </PrivateRoute>
   )
 }
-

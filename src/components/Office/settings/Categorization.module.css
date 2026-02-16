@@ -1,6 +1,13 @@
 .container {
   padding: 14px;
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial;
   color: #0f172a;
   background: transparent;
 }
@@ -31,7 +38,7 @@
   align-items: center;
 }
 
-.search{
+.search {
   border: 1px solid #64748b;
   border-radius: 8px;
   padding: 0.5rem 0.75rem;
@@ -47,7 +54,8 @@
 }
 
 /* buttons */
-.addBtn, .grayBtn {
+.addBtn,
+.grayBtn {
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #eef3f7;
@@ -89,7 +97,7 @@
   border-radius: 10px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(2,6,23,0.03);
+  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.03);
 }
 
 .accordionHeader {
@@ -113,7 +121,9 @@
   font-size: 13px;
 }
 
-.chev { color: #64748b; }
+.chev {
+  color: #64748b;
+}
 
 .accordionBody {
   padding: 10px 12px;
@@ -138,21 +148,51 @@
   border-color: #eef3f7;
 }
 
-.ruleInfo { display:flex; flex-direction:column; gap:6px; }
-.ruleName { font-weight:600; }
-.rulePattern { font-size:13px; color:#475569; }
+.ruleInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ruleName {
+  font-weight: 600;
+}
+.rulePattern {
+  font-size: 13px;
+  color: #475569;
+}
 
-.ruleMeta { text-align:right; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.ruleMeta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
 .prod {
-  font-size:12px;
-  background:#f8fafc;
-  color:#334155;
-  padding:4px 8px;
-  border-radius:999px;
+  font-size: 12px;
+  background: #f8fafc;
+  color: #334155;
+  padding: 4px 8px;
+  border-radius: 999px;
 }
 
 /* small helpers */
-.matchBlock { min-width:120px; display:flex; flex-direction:column; gap:6px; }
-.matchTitle { font-size:12px; color:#64748b; }
-.matchItem { font-size:13px; color:#0f172a; }
-.empty, .emptySmall { color:#94a3b8; font-size:13px; }
+.matchBlock {
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.matchTitle {
+  font-size: 12px;
+  color: #64748b;
+}
+.matchItem {
+  font-size: 13px;
+  color: #0f172a;
+}
+.empty,
+.emptySmall {
+  color: #94a3b8;
+  font-size: 13px;
+}

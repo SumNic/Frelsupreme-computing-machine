@@ -17,10 +17,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!u_email) {
-    return NextResponse.json(
-      { code: '400', status: 'error', message: 'u_email is required' },
-      { status: 400 }
-    )
+    return NextResponse.json({ code: '400', status: 'error', message: 'u_email is required' }, { status: 400 })
   }
 
   const body = new URLSearchParams({ u_email })
@@ -28,9 +25,9 @@ export async function POST(req: NextRequest) {
   const res = await fetch('https://ibronevik.ru/taxi/api/v1/remind/', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
     },
-    body
+    body,
   })
 
   const data = await res.json().catch(() => ({}))

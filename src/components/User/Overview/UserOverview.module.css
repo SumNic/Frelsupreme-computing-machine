@@ -10,22 +10,21 @@
   }
 }
 
-@media (max-width: 768px){
-  .card{
+@media (max-width: 768px) {
+  .card {
     grid-column: span 2;
   }
 }
-
 
 .card {
   border: 1px solid #e5e7eb;
   background-color: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
   overflow: hidden;
 }
 
-.bigCard{
+.bigCard {
   grid-column: span 2;
 }
 

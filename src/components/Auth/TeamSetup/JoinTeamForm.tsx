@@ -46,7 +46,14 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
 
     const parsed = parseCarCodeInput(value)
     const useCarCode = !!parsed
-    console.log('[JoinTeamForm] Распознано: useCarCode=', useCarCode, 'parsed=', parsed ? { c_id: parsed.c_id, code: parsed.code } : 'null', '→ вызов:', useCarCode ? 'joinByCarCode' : 'joinTeam(invite_code)')
+    console.log(
+      '[JoinTeamForm] Распознано: useCarCode=',
+      useCarCode,
+      'parsed=',
+      parsed ? { c_id: parsed.c_id, code: parsed.code } : 'null',
+      '→ вызов:',
+      useCarCode ? 'joinByCarCode' : 'joinTeam(invite_code)'
+    )
 
     try {
       const success = useCarCode
@@ -62,7 +69,16 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
       }
     } catch (err) {
       const errorMsg = err as { message?: string; code?: string; auth_error?: string }
-      console.warn('[JoinTeamForm] Ошибка:', errorMsg?.message, 'code=', errorMsg?.code, 'auth_error=', errorMsg?.auth_error, 'полный err=', err)
+      console.warn(
+        '[JoinTeamForm] Ошибка:',
+        errorMsg?.message,
+        'code=',
+        errorMsg?.code,
+        'auth_error=',
+        errorMsg?.auth_error,
+        'полный err=',
+        err
+      )
       setError(errorMsg?.message || t('errors.invalidCode'))
     } finally {
       setIsLoading(false)
@@ -72,7 +88,17 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
   return (
     <div className={styles.container}>
       <button type="button" className={styles.backButton} onClick={onBack}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="m12 19-7-7 7-7" />
           <path d="M19 12H5" />
         </svg>
@@ -86,7 +112,17 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
           <label htmlFor="inviteCode">{t('inviteCodeLabel')}</label>
           <div className={styles.inputWrapper}>
             <span className={styles.inputIcon}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
@@ -95,7 +131,7 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
               type="text"
               id="inviteCode"
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              onChange={e => setCode(e.target.value.toUpperCase())}
               placeholder="Введите код приглашения"
               disabled={isLoading}
               style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }}
@@ -110,7 +146,17 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
             t('joining')
           ) : (
             <>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
                 <polyline points="10 17 15 12 10 7" />
                 <line x1="15" x2="3" y1="12" y2="12" />
@@ -123,4 +169,3 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
     </div>
   )
 }
-

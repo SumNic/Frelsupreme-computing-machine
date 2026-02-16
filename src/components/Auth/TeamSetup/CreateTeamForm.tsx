@@ -26,7 +26,7 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!teamName.trim()) {
       setError(t('errors.teamNameRequired'))
       return
@@ -39,7 +39,7 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
       await createTeam({
         name: teamName.trim(),
         description: description.trim() || undefined,
-        allowInviteCodes
+        allowInviteCodes,
       })
       if (mode === 'modal') {
         onSuccess()
@@ -66,13 +66,23 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
     return (
       <div className={styles.successContainer}>
         <div className={styles.successIcon}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
         <h3 className={styles.successTitle}>{t('createSuccess.title')}</h3>
         <p className={styles.successMessage}>{t('createSuccess.message')}</p>
-        
+
         {inviteCode && (
           <div className={styles.inviteCodeContainer}>
             <div className={styles.inviteCodeLabel}>{t('inviteCode')}</div>
@@ -81,14 +91,34 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
               <button type="button" className={styles.copyButton} onClick={handleCopyCode}>
                 {copiedCode ? (
                   <>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     {t('copied')}
                   </>
                 ) : (
                   <>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                     </svg>
@@ -110,7 +140,17 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
   return (
     <div className={styles.container}>
       <button type="button" className={styles.backButton} onClick={onBack}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="m12 19-7-7 7-7" />
           <path d="M19 12H5" />
         </svg>
@@ -119,12 +159,22 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
 
       <form className={styles.form} onSubmit={handleSubmit}>
         {error && <div className={styles.errorMessage}>{error}</div>}
-        
+
         <div className={styles.formGroup}>
           <label htmlFor="teamName">{t('teamNameLabel')}</label>
           <div className={styles.inputWrapper}>
             <span className={styles.inputIcon}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -135,7 +185,7 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
               type="text"
               id="teamName"
               value={teamName}
-              onChange={(e) => setTeamName(e.target.value)}
+              onChange={e => setTeamName(e.target.value)}
               placeholder={t('teamNamePlaceholder')}
               disabled={isLoading}
             />
@@ -147,7 +197,17 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
             t('creating')
           ) : (
             <>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M5 12h14" />
                 <path d="M12 5v14" />
               </svg>
@@ -159,4 +219,3 @@ export default function CreateTeamForm({ onBack, onSuccess, mode = 'page' }: Cre
     </div>
   )
 }
-

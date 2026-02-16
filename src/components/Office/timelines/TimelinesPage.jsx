@@ -1,13 +1,13 @@
-'use client';
+'use client'
 
-import SectionContainer from '@/components/Office/SectionContainer';
-import UserTimelineCard from '@/components/Office/timelines/UserTimelineCard';
-import { useFormatDuration } from '@/shared/utils/useFormatDuration';
+import SectionContainer from '@/components/Office/SectionContainer'
+import UserTimelineCard from '@/components/Office/timelines/UserTimelineCard'
+import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 
 export default function TimelinesPage() {
-  const formatDuration = useFormatDuration();
+  const formatDuration = useFormatDuration()
 
-  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 480;
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 480
 
   const user1 = {
     name: 'Алексей Иванов',
@@ -38,7 +38,7 @@ export default function TimelinesPage() {
         category: 'distracting',
       },
     ],
-  };
+  }
 
   const user2 = {
     name: 'Мария Смирнова',
@@ -69,7 +69,7 @@ export default function TimelinesPage() {
         category: 'distracting',
       },
     ],
-  };
+  }
 
   const user3 = {
     name: 'Иван Кузнецов',
@@ -100,7 +100,7 @@ export default function TimelinesPage() {
         category: 'distracting',
       },
     ],
-  };
+  }
 
   const user4 = {
     name: 'Иван Кузнецов',
@@ -131,7 +131,7 @@ export default function TimelinesPage() {
         category: 'distracting',
       },
     ],
-  };
+  }
 
   return (
     <main>
@@ -140,9 +140,7 @@ export default function TimelinesPage() {
           style={{
             display: 'grid',
             gap: '1.5rem',
-            gridTemplateColumns: isMobile
-              ? 'none'
-              : 'repeat(auto-fill, minmax(300px, 1fr))',
+            gridTemplateColumns: isMobile ? 'none' : 'repeat(auto-fill, minmax(300px, 1fr))',
           }}
         >
           <UserTimelineCard user={user1} />
@@ -152,5 +150,5 @@ export default function TimelinesPage() {
         </div>
       </SectionContainer>
     </main>
-  );
+  )
 }

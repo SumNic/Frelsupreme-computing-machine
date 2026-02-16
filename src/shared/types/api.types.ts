@@ -1,5 +1,5 @@
-import { TBucketDocument, TEventDocument, TWorkerDocument } from "./gfps.types"
-import { TUser } from "./user.types"
+import { TBucketDocument, TEventDocument, TWorkerDocument } from './gfps.types'
+import { TUser } from './user.types'
 
 export type TRegisterRequest = FormData
 export type TRegisterResponse = {
@@ -119,9 +119,12 @@ export type TgetManagerBucketsRequest = {
 }
 export type TGetManagerBucketsResponse = {
   data: {
-    buckets: Record<number, {
-      [hash: string]: TBucketDocument
-    }>
+    buckets: Record<
+      number,
+      {
+        [hash: string]: TBucketDocument
+      }
+    >
   }
 }
 

@@ -2,10 +2,7 @@
   "code": "200",
   "status": "success",
   "data": {
-    "affected_fields": [
-      "registration_plate",
-      "details"
-    ],
+    "affected_fields": ["registration_plate", "details"],
     "forbidden_fields": [],
     "created_car": {
       "c_id": 141,

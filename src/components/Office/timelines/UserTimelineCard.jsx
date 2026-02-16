@@ -1,40 +1,60 @@
-'use client';
+'use client'
 
-import { useTranslations } from 'next-intl';
-import styles from './UserTimelineCard.module.css';
+import { useTranslations } from 'next-intl'
+import styles from './UserTimelineCard.module.css'
 
 function getInitials(name) {
   return name
     .split(' ')
-    .map((n) => n[0])
+    .map(n => n[0])
     .join('')
-    .toUpperCase();
+    .toUpperCase()
 }
 
 function getIconByType(type) {
   if (type === 'app') {
     return (
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <rect width="20" height="14" x="2" y="3" rx="2"></rect>
         <line x1="8" x2="16" y1="21" y2="21"></line>
         <line x1="12" x2="12" y1="17" y2="21"></line>
       </svg>
-    );
+    )
   }
   if (type === 'website') {
     return (
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <circle cx="12" cy="12" r="10"></circle>
         <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
         <path d="M2 12h20"></path>
       </svg>
-    );
+    )
   }
-  return null;
+  return null
 }
 
 export default function UserTimelineCard({ user }) {
-  const t = useTranslations('officeUserTimeline');
+  const t = useTranslations('officeUserTimeline')
 
   return (
     <div className={styles.card}>
@@ -65,5 +85,5 @@ export default function UserTimelineCard({ user }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

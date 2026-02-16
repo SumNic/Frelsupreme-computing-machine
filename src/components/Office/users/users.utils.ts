@@ -7,8 +7,7 @@ type CsvRowValue = string | number | null | undefined
 
 type LastActivityValue = Date | string | number | null | undefined
 
-const normalizeStatus = (status: string | number | null | undefined) =>
-  String(status ?? '').toLowerCase()
+const normalizeStatus = (status: string | number | null | undefined) => String(status ?? '').toLowerCase()
 
 export const localizeStatus = (status: string | number | null | undefined, t: TranslationFn) => {
   const statusValue = normalizeStatus(status)
@@ -33,7 +32,7 @@ export const filterUsers = (users: TWorkerStats[], searchQuery: string, filters:
   const timeFromMs = filters.timeFrom ? new Date(filters.timeFrom).getTime() : null
   const timeToMs = filters.timeTo ? new Date(filters.timeTo).getTime() : null
 
-  return users.filter((row) => {
+  return users.filter(row => {
     const searchStr = [row.name, (row as TWorkerStats & { email?: string }).email]
       .filter(Boolean)
       .join(' ')
@@ -64,21 +63,10 @@ const csvEscape = (value: CsvRowValue) => {
   return needsQuotes ? `"${escaped}"` : escaped
 }
 
-export const buildUsersCsv = (
-  users: TWorkerStats[],
-  t: TranslationFn,
-  formatDuration: (minutes: number) => string
-) => {
-  const headers = [
-    t('name'),
-    t('email'),
-    t('status'),
-    t('activeTime'),
-    t('productivity'),
-    t('lastActivity'),
-  ]
+export const buildUsersCsv = (users: TWorkerStats[], t: TranslationFn, formatDuration: (minutes: number) => string) => {
+  const headers = [t('name'), t('email'), t('status'), t('activeTime'), t('productivity'), t('lastActivity')]
 
-  const rows = users.map((row) => {
+  const rows = users.map(row => {
     const email = (row as TWorkerStats & { email?: string }).email
     const activeTime = row.activeTime === 0 ? '—' : formatDuration(row.activeTime)
     const productivity = row.productivity === 0 && row.activeTime === 0 ? '—' : `${row.productivity}%`
@@ -93,7 +81,7 @@ export const buildUsersCsv = (
     ]
   })
 
-  const lines = [headers, ...rows].map((line) => line.map(csvEscape).join(','))
+  const lines = [headers, ...rows].map(line => line.map(csvEscape).join(','))
   return `${lines.join('\r\n')}\r\n`
 }
 

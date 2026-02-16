@@ -1,21 +1,19 @@
-'use client';
+'use client'
 
 import { TWorkerStats } from '@/shared/types/office.types'
-import styles from './UserAnalytics.module.css';
-import { useTranslations } from 'next-intl';
+import styles from './UserAnalytics.module.css'
+import { useTranslations } from 'next-intl'
 import { useFormatDuration } from '@/shared/utils'
 
-
 const timeSlots = ['09:00 - 12:00', '12:00 - 15:00', '15:00 - 18:00']
-
 
 interface Props {
   user: TWorkerStats
 }
 export default function UserAnalytics({ user }: Props) {
-  const t = useTranslations('userAnalytics');
+  const t = useTranslations('userAnalytics')
 
-  const formatDuration = useFormatDuration();
+  const formatDuration = useFormatDuration()
 
   const productivityByTime = timeSlots.map(el => user.productivityByTimeSlots?.find(slot => slot.timeSlot === el))
 
@@ -23,17 +21,17 @@ export default function UserAnalytics({ user }: Props) {
     productive: Math.round(user.totalDurationByProductivityForApps?.productive || 0),
     neutral: Math.round(user.totalDurationByProductivityForApps?.neutral || 0),
     distracting: Math.round(user.totalDurationByProductivityForApps?.distracting || 0),
-  };
+  }
 
   const siteTotals = (user.sitesActivity || []).reduce(
     (acc, row) => {
-      if (row.productivity === 'productive') acc.productive += row.duration;
-      else if (row.productivity === 'distracting') acc.distracting += row.duration;
-      else acc.neutral += row.duration;
-      return acc;
+      if (row.productivity === 'productive') acc.productive += row.duration
+      else if (row.productivity === 'distracting') acc.distracting += row.duration
+      else acc.neutral += row.duration
+      return acc
     },
     { productive: 0, neutral: 0, distracting: 0 }
-  );
+  )
 
   const combinedUsage = [
     {
@@ -48,11 +46,11 @@ export default function UserAnalytics({ user }: Props) {
       label: t('distractingAppsSites'),
       time: `${formatDuration(appUsage.distracting)} / ${formatDuration(Math.round(siteTotals.distracting))}`,
     },
-  ];
+  ]
 
   const teamStats = [
     {
-      value: (user.teamProductivityOverview?.percent || 0)+'%',
+      value: (user.teamProductivityOverview?.percent || 0) + '%',
       label: t('betterThanAvg'),
       color: styles.textGreen,
     },
@@ -62,11 +60,11 @@ export default function UserAnalytics({ user }: Props) {
       color: styles.textBlue,
     },
     {
-      value: (user.teamProductivityOverview?.top || 0)+'-е',
+      value: (user.teamProductivityOverview?.top || 0) + '-е',
       label: t('teamRank'),
       color: styles.textPurple,
     },
-  ];
+  ]
 
   return (
     <div className={styles.container}>
@@ -83,9 +81,7 @@ export default function UserAnalytics({ user }: Props) {
                 <div key={el?.timeSlot} className={styles.progressRow}>
                   <span className="text-sm">{el?.timeSlot}</span>
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm font-medium">
-                      {Math.round(el?.productivity.productive || 0)}%
-                    </span>
+                    <span className="text-sm font-medium">{Math.round(el?.productivity.productive || 0)}%</span>
                     <div className={styles.progressBarContainer}>
                       <div
                         className={styles.progressBarFill}
@@ -138,5 +134,5 @@ export default function UserAnalytics({ user }: Props) {
         </div>
       </div>
     </div>
-  );
+  )
 }

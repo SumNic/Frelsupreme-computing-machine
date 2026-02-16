@@ -1,11 +1,10 @@
-
 export type TTopApp = {
   id: number
   name: string
   title: string
   users: number[]
   duration: number
-  productivity: 'productive'|'neutral'|'distracting'
+  productivity: 'productive' | 'neutral' | 'distracting'
 }
 
 export type TTopSite = {
@@ -14,7 +13,7 @@ export type TTopSite = {
   title: string
   visits: { [user_id: number]: number }
   duration: number
-  productivity: 'productive'|'neutral'|'distracting'
+  productivity: 'productive' | 'neutral' | 'distracting'
 }
 
 export type TWorkerStats = {
@@ -39,52 +38,50 @@ export type TWorkerStats = {
   lastActiveApp: string
   lastActiveSite: string
   productivityDurationToday: {
-    productive: { duration: number, percent: number }
-    neutral: { duration: number, percent: number }
-    distracting: { duration: number, percent: number }
-    afk: { duration: number, percent: number }
+    productive: { duration: number; percent: number }
+    neutral: { duration: number; percent: number }
+    distracting: { duration: number; percent: number }
+    afk: { duration: number; percent: number }
   }
   currentActivity: {
     id: string
     name: string
     lastActivity: number
     duration: number
-    productivity: 'productive'|'neutral'|'distracting'
+    productivity: 'productive' | 'neutral' | 'distracting'
   }[]
   topApps: TWorkerTopApp[]
   topSites: TWorkerTopApp[]
   totalDurationByProductivityForApps: {
-    productive: number;
-    neutral: number;
-    distracting: number;
+    productive: number
+    neutral: number
+    distracting: number
   }
   appsActivity: TActivitySummary[]
   sitesActivity: TActivitySummary[]
   topInCompany: {
-    [user_id: string]: {
-      
-    }
+    [user_id: string]: {}
   }
   weeklyActivityOverview: Array<{
-    timestamp: Date;
-    duration: number;
-    topApp: string;
-    topSite: string;
+    timestamp: Date
+    duration: number
+    topApp: string
+    topSite: string
     productivity: {
-        productive: number;
-        neutral: number;
-        distracting: number;
-        afk: number;
-    };
+      productive: number
+      neutral: number
+      distracting: number
+      afk: number
+    }
   }>
   productivityByTimeSlots: {
-    timeSlot: string;
+    timeSlot: string
     productivity: {
-        productive: number;
-        neutral: number;
-        distracting: number;
-        afk: number;
-    };
+      productive: number
+      neutral: number
+      distracting: number
+      afk: number
+    }
   }[]
   teamProductivityOverview: {
     percent: number
@@ -93,15 +90,15 @@ export type TWorkerStats = {
   }
 }>
 
-export type TWorkerTopApp = { name: string, duration: number, productivity: 'productive'|'neutral'|'distracting' }
+export type TWorkerTopApp = { name: string; duration: number; productivity: 'productive' | 'neutral' | 'distracting' }
 
 export type TActivitySummary = {
-  id: string;
-  name: string;
-  duration: number;
-  productivity: 'productive' | 'neutral' | 'distracting' | null;
-  usagePercent: number;
-  sessions: number;
-  start: Date;
-  end: Date;
+  id: string
+  name: string
+  duration: number
+  productivity: 'productive' | 'neutral' | 'distracting' | null
+  usagePercent: number
+  sessions: number
+  start: Date
+  end: Date
 }

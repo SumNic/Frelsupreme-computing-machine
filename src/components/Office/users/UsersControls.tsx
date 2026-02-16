@@ -1,9 +1,9 @@
-'use client';
+'use client'
 
-import { useTranslations } from 'next-intl';
-import TableControls from '@/components/common/TableControls';
-import { useState } from 'react';
-import CategoryLabel from '../../common/CategoryLabel';
+import { useTranslations } from 'next-intl'
+import TableControls from '@/components/common/TableControls'
+import { useState } from 'react'
+import CategoryLabel from '../../common/CategoryLabel'
 
 type StatusValue = 'online' | 'idle' | 'offline'
 
@@ -16,32 +16,32 @@ type UsersControlsProps = {
 }
 
 export default function UsersControls({ onSearch, onFilterChange, onExport }: UsersControlsProps) {
-  const t = useTranslations("UsersTable");
+  const t = useTranslations('UsersTable')
 
-  const [searchValue, setSearchValue] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusValue | ''>('');
-  const [timeFrom, setTimeFrom] = useState('');
-  const [timeTo, setTimeTo] = useState('');
+  const [searchValue, setSearchValue] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusValue | ''>('')
+  const [timeFrom, setTimeFrom] = useState('')
+  const [timeTo, setTimeTo] = useState('')
 
   const handleSearchChange = (value: string) => {
-    setSearchValue(value);
-    onSearch?.(value);
-  };
+    setSearchValue(value)
+    onSearch?.(value)
+  }
 
   const applyFilters = () => {
     onFilterChange?.({
       status: statusFilter,
       timeFrom: timeFrom !== '' ? timeFrom : null,
       timeTo: timeTo !== '' ? timeTo : null,
-    });
-  };
+    })
+  }
 
   const resetFilters = () => {
-    setStatusFilter('');
-    setTimeFrom('');
-    setTimeTo('');
-    onFilterChange?.({ status: '', timeFrom: null, timeTo: null });
-  };
+    setStatusFilter('')
+    setTimeFrom('')
+    setTimeTo('')
+    onFilterChange?.({ status: '', timeFrom: null, timeTo: null })
+  }
 
   return (
     <TableControls<StatusValue>
@@ -84,5 +84,5 @@ export default function UsersControls({ onSearch, onFilterChange, onExport }: Us
       onApplyFilters={applyFilters}
       onResetFilters={resetFilters}
     />
-  );
+  )
 }

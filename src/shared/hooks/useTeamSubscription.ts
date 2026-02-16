@@ -32,7 +32,7 @@ function isSubscriptionActive(subscription: TSubscription | null): boolean {
   if (!subscription) return false
   if (!subscription.paid) return false
   if (!subscription.cancellation_date) return false
-  
+
   const endDate = new Date(subscription.cancellation_date)
   const now = new Date()
   return endDate > now
@@ -43,22 +43,19 @@ function isSubscriptionActive(subscription: TSubscription | null): boolean {
  * Глобальный админ: u_role === "4"
  * Администратор команды: admin_id === u_id
  */
-function canManageSubscription(
-  user: { u_id: string; u_role: string } | null,
-  teamAdminId: string | null
-): boolean {
+function canManageSubscription(user: { u_id: string; u_role: string } | null, teamAdminId: string | null): boolean {
   if (!user) return false
-  
+
   // Глобальный администратор (u_role = "4") может управлять подписками всех команд
   if (user.u_role === '4') {
     return true
   }
-  
+
   // Администратор команды может управлять подпиской своей команды
   if (teamAdminId && teamAdminId === String(user.u_id)) {
     return true
   }
-  
+
   return false
 }
 
@@ -82,15 +79,15 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
     if (pathname?.startsWith('/profile')) {
       return
     }
-    
+
     if (!currentTeam?.c_id) {
       lastCheckedTeamId.current = null
       return
     }
     if (subscriptionLoading) return
-    
+
     const teamId = String(currentTeam.c_id)
-    
+
     // Проверяем подписку только если команда изменилась
     if (teamId !== lastCheckedTeamId.current) {
       lastCheckedTeamId.current = teamId
@@ -105,10 +102,8 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
   // Вычисляем статус подписки
   const status = useMemo(() => {
     const isActive = isSubscriptionActive(teamSubscription)
-    const daysLeft = teamSubscription?.cancellation_date 
-      ? calculateDaysLeft(teamSubscription.cancellation_date)
-      : 0
-    
+    const daysLeft = teamSubscription?.cancellation_date ? calculateDaysLeft(teamSubscription.cancellation_date) : 0
+
     // Используем getTeamAdminId для правильного определения администратора
     const adminId = currentTeam ? getTeamAdminId(currentTeam) : null
     // Проверяем права: глобальный админ (u_role=4) или администратор команды
@@ -119,7 +114,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
       isActive,
       daysLeft,
       isAdmin,
-      isLoading: subscriptionLoading
+      isLoading: subscriptionLoading,
     }
   }, [teamSubscription, currentTeam, user, subscriptionLoading, getTeamAdminId])
 

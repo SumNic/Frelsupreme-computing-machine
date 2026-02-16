@@ -626,8 +626,6 @@ export const useUserStore = create(
                   updatedUser.u_city
                 )
               }
-              console.log(updatedUser, 'updatedUser');
-              
 
               set({ user: updatedUser })
             },

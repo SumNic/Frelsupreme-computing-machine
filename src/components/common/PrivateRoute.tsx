@@ -1,10 +1,10 @@
-"use client"
+'use client'
 
 import { useRouter, usePathname } from 'next/navigation'
-import { ReactNode, useEffect, useState } from "react"
-import { useUserStore } from "@/shared/store/user.store"
-import { useTeamStore } from "@/shared/store/team.store"
-import { useTeamSubscription } from "@/shared/hooks/useTeamSubscription"
+import { ReactNode, useEffect, useState } from 'react'
+import { useUserStore } from '@/shared/store/user.store'
+import { useTeamStore } from '@/shared/store/team.store'
+import { useTeamSubscription } from '@/shared/hooks/useTeamSubscription'
 import styles from './PrivateRoute.module.css'
 
 interface PrivateRouteProps {
@@ -25,7 +25,7 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
   const currentTeam = useTeamStore(state => state.currentTeam)
 
   const { isActive, daysLeft, isAdmin } = useTeamSubscription()
-  
+
   const [showWarning, setShowWarning] = useState(false)
 
   // Есть команда = массив не пустой ИЛИ уже выбран currentTeam (важно после join: стор обновился, но teams может ещё не синхронизирован)
@@ -42,12 +42,15 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
   useEffect(() => {
     if (!user) return
 
-    const hasToken = typeof localStorage !== 'undefined' && localStorage.getItem('token') && localStorage.getItem('u_hash')
+    const hasToken =
+      typeof localStorage !== 'undefined' && localStorage.getItem('token') && localStorage.getItem('u_hash')
     const isLoading = useTeamStore.getState().isLoading
 
     if (!hasTeam && !isLoading) {
       if (hasToken) {
-        useTeamStore.getState().getUserTeams()
+        useTeamStore
+          .getState()
+          .getUserTeams()
           .then(() => {
             const updatedTeams = useTeamStore.getState().teams
             const updatedCurrent = useTeamStore.getState().currentTeam
@@ -71,7 +74,6 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
       router.push('/team-setup')
     }
   }, [user, hasTeam, router, pathname])
-
 
   // Управление предупреждением о подписке (отдельно от редиректов)
   useEffect(() => {
@@ -104,27 +106,45 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
       {showWarning && daysLeft !== null && (
         <div className={styles.subscriptionWarning}>
           <div className={styles.warningContent}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-              <path d="M12 9v4"/>
-              <path d="M12 17h.01"/>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
             </svg>
-            <span>{isAdmin ? getWarningText(daysLeft) : 'Подписка истекла или скоро истекает. Обратитесь к администратору команды.'}</span>
+            <span>
+              {isAdmin
+                ? getWarningText(daysLeft)
+                : 'Подписка истекла или скоро истекает. Обратитесь к администратору команды.'}
+            </span>
             {isAdmin && (
-              <button 
-                className={styles.warningButton}
-                onClick={() => router.push('/profile?tab=subscription')}
-              >
+              <button className={styles.warningButton} onClick={() => router.push('/profile?tab=subscription')}>
                 Продлить сейчас
               </button>
             )}
-            <button 
-              className={styles.warningClose}
-              onClick={() => setShowWarning(false)}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6 6 18"/>
-                <path d="m6 6 12 12"/>
+            <button className={styles.warningClose} onClick={() => setShowWarning(false)}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
               </svg>
             </button>
           </div>

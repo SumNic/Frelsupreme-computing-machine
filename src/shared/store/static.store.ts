@@ -9,14 +9,17 @@ interface TState {
     [text_key: string]: {
       [lang: string]: string
     }
-  },
-  tariffs: Record<string, {
-    price: string
-    currency: string
-    ru: string
-    en: string
-    duration_class: string
-  }>,
+  }
+  tariffs: Record<
+    string,
+    {
+      price: string
+      currency: string
+      ru: string
+      en: string
+      duration_class: string
+    }
+  >
   tariff_duration_classes: TTariffDurationClasses
   subscription_statuses: TSubscriptionStatuses
   payment_services: {
@@ -24,11 +27,14 @@ interface TState {
       [lang: string]: string
     }
   }
-  cities: Record<string, {
-    id: string
-    name: string
-    [key: string]: any
-  }> | null
+  cities: Record<
+    string,
+    {
+      id: string
+      name: string
+      [key: string]: any
+    }
+  > | null
 }
 
 interface TStore extends TState {
@@ -41,32 +47,31 @@ const initialState: TState = {
   tariff_duration_classes: {},
   subscription_statuses: {},
   payment_services: {},
-  cities: null
+  cities: null,
 }
 
 export const useStaticStore = create(
-  devtools<TStore>((set) => ({
+  devtools<TStore>(set => ({
     ...initialState,
 
-    getSiteStatic: () => tryCatch({
-      callback: async () => {
+    getSiteStatic: () =>
+      tryCatch({
+        callback: async () => {
+          const { data } = await ApiService.getSiteStatic()
 
-        const { data } = await ApiService.getSiteStatic()
-        
-        console.log('[getSiteStatic] Полученные данные:', data.data.data)
-        console.log('[getSiteStatic] cities в ответе:', data.data.data?.cities)
+          console.log('[getSiteStatic] Полученные данные:', data.data.data)
+          console.log('[getSiteStatic] cities в ответе:', data.data.data?.cities)
 
-        set({ ...data.data.data })
-        
-        // Проверяем, что cities загружены
-        const cities = data.data.data?.cities
-        if (cities) {
-          console.log('[getSiteStatic] Cities загружены:', Object.keys(cities).length, 'городов')
-        } else {
-          console.warn('[getSiteStatic] Cities не найдены в ответе API')
-        }
-      }
-    }),
+          set({ ...data.data.data })
 
+          // Проверяем, что cities загружены
+          const cities = data.data.data?.cities
+          if (cities) {
+            console.log('[getSiteStatic] Cities загружены:', Object.keys(cities).length, 'городов')
+          } else {
+            console.warn('[getSiteStatic] Cities не найдены в ответе API')
+          }
+        },
+      }),
   }))
 )

@@ -23,14 +23,28 @@ export default async function handler(req, res) {
     const body = req.body || {}
     const { c_id, code, token, u_hash, u_id } = body
 
-    log('handler', 'body keys:', Object.keys(body), 'c_id=', c_id, 'code=', code, 'token length=', token?.length, 'u_hash length=', u_hash?.length, 'u_id=', u_id)
+    log(
+      'handler',
+      'body keys:',
+      Object.keys(body),
+      'c_id=',
+      c_id,
+      'code=',
+      code,
+      'token length=',
+      token?.length,
+      'u_hash length=',
+      u_hash?.length,
+      'u_id=',
+      u_id
+    )
 
     if (!c_id || !code || !token || !u_hash) {
       log('handler', '400 Missing c_id, code, token or u_hash')
       return res.status(400).json({
         status: 'error',
         message: 'Missing c_id, code, token or u_hash',
-        data: []
+        data: [],
       })
     }
 
@@ -41,16 +55,23 @@ export default async function handler(req, res) {
     const bodyJson = {
       token: String(token),
       u_hash: String(u_hash),
-      data: dataPayload
+      data: dataPayload,
     }
     if (u_id != null && u_id !== '') bodyJson.u_id = String(u_id)
 
-    log('aw', 'Попытка 1: POST', AW_TEMPLATE_URL, 'Content-Type: application/json', 'bodyJson (без значений token/u_hash):', { ...bodyJson, token: '[REDACTED]', u_hash: '[REDACTED]' })
+    log(
+      'aw',
+      'Попытка 1: POST',
+      AW_TEMPLATE_URL,
+      'Content-Type: application/json',
+      'bodyJson (без значений token/u_hash):',
+      { ...bodyJson, token: '[REDACTED]', u_hash: '[REDACTED]' }
+    )
 
     let response = await fetch(AW_TEMPLATE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyJson)
+      body: JSON.stringify(bodyJson),
     })
 
     log('aw', 'Попытка 1 ответ: HTTP', response.status, response.statusText)
@@ -60,16 +81,22 @@ export default async function handler(req, res) {
       const formParams = {
         token: String(token),
         u_hash: String(u_hash),
-        data: dataStr
+        data: dataStr,
       }
       if (u_id != null && u_id !== '') formParams.u_id = String(u_id)
 
-      log('aw', 'Попытка 2: POST', AW_TEMPLATE_URL, 'Content-Type: application/x-www-form-urlencoded (т.к. получили', response.status + ')')
+      log(
+        'aw',
+        'Попытка 2: POST',
+        AW_TEMPLATE_URL,
+        'Content-Type: application/x-www-form-urlencoded (т.к. получили',
+        response.status + ')'
+      )
 
       response = await fetch(AW_TEMPLATE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-        body: new URLSearchParams(formParams).toString()
+        body: new URLSearchParams(formParams).toString(),
       })
 
       log('aw', 'Попытка 2 ответ: HTTP', response.status, response.statusText)
@@ -86,11 +113,23 @@ export default async function handler(req, res) {
       return res.status(response.status).json({
         status: 'error',
         message: response.statusText || 'Invalid response',
-        data: []
+        data: [],
       })
     }
 
-    log('handler', 'Итог: HTTP', response.status, 'data.status=', data?.status, 'data.code=', data?.code, 'data.auth_error=', data?.auth_error, 'data.data=', data?.data)
+    log(
+      'handler',
+      'Итог: HTTP',
+      response.status,
+      'data.status=',
+      data?.status,
+      'data.code=',
+      data?.code,
+      'data.auth_error=',
+      data?.auth_error,
+      'data.data=',
+      data?.data
+    )
 
     if (!response.ok) {
       return res.status(response.status).json(data)
@@ -102,7 +141,7 @@ export default async function handler(req, res) {
     res.status(500).json({
       status: 'error',
       message: error instanceof Error ? error.message : 'Internal error',
-      data: []
+      data: [],
     })
   }
 }

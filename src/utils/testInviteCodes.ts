@@ -29,7 +29,7 @@ async function testGenerateSimpleCode() {
 
   try {
     const code = await store.generateCarInviteCode({
-      c_id: currentTeam.c_id
+      c_id: currentTeam.c_id,
     })
 
     console.log('✅ Код успешно сгенерирован:', code)
@@ -58,7 +58,7 @@ async function testGenerateCodeWithLimits() {
     const code = await store.generateCarInviteCode({
       c_id: currentTeam.c_id,
       e_time: Math.floor(Date.now() / 1000) + 86400 * 7, // 7 дней
-      max_uses: 5
+      max_uses: 5,
     })
 
     console.log('✅ Код с ограничениями сгенерирован:', code)
@@ -87,7 +87,7 @@ async function testGenerateCodeForUser(userId: number) {
   try {
     const code = await store.generateCarInviteCode({
       c_id: currentTeam.c_id,
-      u_id: userId
+      u_id: userId,
     })
 
     console.log('✅ Персональный код сгенерирован:', code)
@@ -158,7 +158,7 @@ async function testJoinByCode(carId: string, code: string) {
   try {
     const success = await store.joinByCarCode({
       c_id: carId,
-      code: code
+      code: code,
     })
 
     if (success) {
@@ -281,16 +281,16 @@ async function debugDirectApiCall(carId: string, code: string) {
     const response = await fetch('https://ibronevik.ru/taxi/c/aw/api/v1/query/template/1/', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
       },
       body: new URLSearchParams({
         token: token || '',
         u_hash: u_hash || '',
         data: JSON.stringify({
-          "{$c_id}": carId,
-          "{$code}": code
-        })
-      })
+          '{$c_id}': carId,
+          '{$code}': code,
+        }),
+      }),
     })
 
     const result = await response.json()
@@ -324,7 +324,7 @@ async function debugDirectApiCall(carId: string, code: string) {
 
 if (typeof window !== 'undefined') {
   // Экспортируем функции в глобальную область для использования в консоли
-  (window as any).testInviteCodes = {
+  ;(window as any).testInviteCodes = {
     // Генерация
     generateSimple: testGenerateSimpleCode,
     generateWithLimits: testGenerateCodeWithLimits,
@@ -343,8 +343,8 @@ if (typeof window !== 'undefined') {
     debug: {
       store: debugStoreState,
       checkAdmin: debugCheckAdmin,
-      apiCall: debugDirectApiCall
-    }
+      apiCall: debugDirectApiCall,
+    },
   }
 
   console.log('✅ Тестовые функции загружены!')
@@ -366,5 +366,5 @@ export {
   testFullScenario,
   debugStoreState,
   debugCheckAdmin,
-  debugDirectApiCall
+  debugDirectApiCall,
 }

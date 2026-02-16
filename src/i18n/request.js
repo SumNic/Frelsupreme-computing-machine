@@ -1,13 +1,13 @@
 // src/i18n/request.js
-import {getRequestConfig} from 'next-intl/server';
-import {headers} from 'next/headers';
+import { getRequestConfig } from 'next-intl/server'
+import { headers } from 'next/headers'
 
 export default getRequestConfig(async () => {
-  const headersList = await headers();
-  const locale = headersList.get('x-next-intl-locale') || 'ru';
+  const headersList = await headers()
+  const locale = headersList.get('x-next-intl-locale') || 'ru'
 
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default
-  };
-});
+    messages: (await import(`../messages/${locale}.json`)).default,
+  }
+})

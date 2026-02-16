@@ -1,9 +1,9 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import type { CategoryNode } from './categorization.types';
-import styles from './CategoryTree.module.css';
+import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import type { CategoryNode } from './categorization.types'
+import styles from './CategoryTree.module.css'
 
 /**
  * Recursive CategoryTree component.
@@ -13,19 +13,19 @@ import styles from './CategoryTree.module.css';
  */
 
 type NodeProps = {
-  node: CategoryNode;
-  onSelect?: (node: CategoryNode) => void;
-};
+  node: CategoryNode
+  onSelect?: (node: CategoryNode) => void
+}
 
 function Node({ node, onSelect }: NodeProps) {
-  const t = useTranslations('categories');
-  const [open, setOpen] = useState(false);
+  const t = useTranslations('categories')
+  const [open, setOpen] = useState(false)
   return (
     <div className={styles.node}>
       <div className={styles.nodeHeader}>
         <button
           className={styles.toggle}
-          onClick={() => setOpen((s)=>!s)}
+          onClick={() => setOpen(s => !s)}
           aria-label={open ? t('collapse') : t('expand')}
         >
           {node.children && node.children.length ? (open ? '▾' : '▸') : '•'}
@@ -38,22 +38,26 @@ function Node({ node, onSelect }: NodeProps) {
       </div>
       {open && node.children && node.children.length > 0 && (
         <div className={styles.children}>
-          {node.children.map((c) => <Node key={c.id} node={c} onSelect={onSelect} />)}
+          {node.children.map(c => (
+            <Node key={c.id} node={c} onSelect={onSelect} />
+          ))}
         </div>
       )}
     </div>
-  );
+  )
 }
 
 type CategoryTreeProps = {
-  categories?: CategoryNode[];
-  onSelect?: (node: CategoryNode) => void;
-};
+  categories?: CategoryNode[]
+  onSelect?: (node: CategoryNode) => void
+}
 
 export default function CategoryTree({ categories = [], onSelect }: CategoryTreeProps) {
   return (
     <div className={styles.tree}>
-      {categories.map((c) => <Node key={c.id} node={c} onSelect={onSelect} />)}
+      {categories.map(c => (
+        <Node key={c.id} node={c} onSelect={onSelect} />
+      ))}
     </div>
-  );
+  )
 }

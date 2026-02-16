@@ -1,10 +1,10 @@
-'use client';
+'use client'
 
-import { useTranslations } from 'next-intl';
-import Tabs from '@/components/common/Tabs';
+import { useTranslations } from 'next-intl'
+import Tabs from '@/components/common/Tabs'
 
 export default function OfficeNavTabs({ children }) {
-  const t = useTranslations('tabs');
+  const t = useTranslations('tabs')
 
   const officeTabs = [
     { value: 'overview', label: t('overview') },
@@ -13,15 +13,7 @@ export default function OfficeNavTabs({ children }) {
     // { value: 'websites', label: t('websites') },
     // { value: 'timelines', label: t('timelines') },
     { value: 'settings', label: t('settings') },
-  ];
+  ]
 
-  return (
-    <Tabs
-      tabs={officeTabs}
-      defaultTab="overview"
-      render={children}
-      useUrl={true}
-      urlParam="tab"
-    />
-  );
+  return <Tabs tabs={officeTabs} defaultTab="overview" render={children} useUrl={true} urlParam="tab" />
 }

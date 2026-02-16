@@ -43,8 +43,8 @@
   grid-template-columns: auto auto;
   grid-template-rows: auto auto;
   grid-template-areas:
-    "login lang"
-    "signup signup";
+    'login lang'
+    'signup signup';
   gap: 0.625rem;
   align-items: center;
   justify-content: end;
@@ -98,8 +98,8 @@
   .headerActionsGrid {
     grid-template-columns: 80% 20%;
     grid-template-areas:
-      "login lang"
-      "signup signup";
+      'login lang'
+      'signup signup';
     justify-content: center;
     padding-left: 0.5rem;
     padding-right: 0.5rem;

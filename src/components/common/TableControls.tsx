@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import styles from './TableControls.module.css';
-import { useTranslations } from 'next-intl';
+import { useState } from 'react'
+import styles from './TableControls.module.css'
+import { useTranslations } from 'next-intl'
 
 type SearchConfig = {
   value: string
@@ -33,9 +33,7 @@ type InputFilterConfig = {
   options?: never
 }
 
-type FilterConfig<TOption extends string = string> =
-  | SelectFilterConfig<TOption>
-  | InputFilterConfig
+type FilterConfig<TOption extends string = string> = SelectFilterConfig<TOption> | InputFilterConfig
 
 interface Props<TOption extends string = string> {
   search?: SearchConfig | null
@@ -56,9 +54,9 @@ export default function TableControls<TOption extends string = string>({
   onApplyFilters,
   onResetFilters,
 }: Props<TOption>) {
-  const t = useTranslations('tableControls');
-  const hasSearch = search !== null && typeof search === 'object';
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const t = useTranslations('tableControls')
+  const hasSearch = search !== null && typeof search === 'object'
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   return (
     <div className={styles.controls}>
@@ -84,7 +82,7 @@ export default function TableControls<TOption extends string = string>({
               type="text"
               placeholder={search.placeholder || 'Поиск...'}
               value={search.value || ''}
-              onChange={(e) => search.onChange(e.target.value)}
+              onChange={e => search.onChange(e.target.value)}
               className={styles.searchInput}
             />
           </div>
@@ -94,10 +92,7 @@ export default function TableControls<TOption extends string = string>({
       <div className={styles.rowOnMobile}>
         {showFilters && (
           <div className={styles.filterDropdownWrapper}>
-            <button
-              className={styles.filterBtn}
-              onClick={() => setFiltersOpen((prev) => !prev)}
-            >
+            <button className={styles.filterBtn} onClick={() => setFiltersOpen(prev => !prev)}>
               <svg
                 className="lucide lucide-filter"
                 xmlns="http://www.w3.org/2000/svg"
@@ -142,27 +137,20 @@ export default function TableControls<TOption extends string = string>({
 
       {filtersOpen && (
         <div className={styles.filtersMenu}>
-          {filters.map((filter) => (
+          {filters.map(filter => (
             <div key={filter.key} className={styles.filterField}>
               <label>{filter.label}</label>
               {filter.type === 'select' ? (
-                <select
-                  value={filter.value || ''}
-                  onChange={(e) => filter.onChange(e.target.value as TOption | '')}
-                >
+                <select value={filter.value || ''} onChange={e => filter.onChange(e.target.value as TOption | '')}>
                   <option value="">—</option>
-                  {filter.options?.map((opt) => (
+                  {filter.options?.map(opt => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}
                     </option>
                   ))}
                 </select>
               ) : (
-                <input
-                  type={filter.type}
-                  value={filter.value || ''}
-                  onChange={(e) => filter.onChange(e.target.value)}
-                />
+                <input type={filter.type} value={filter.value || ''} onChange={e => filter.onChange(e.target.value)} />
               )}
             </div>
           ))}
@@ -178,5 +166,5 @@ export default function TableControls<TOption extends string = string>({
         </div>
       )}
     </div>
-  );
+  )
 }

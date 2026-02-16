@@ -1,4 +1,3 @@
-
 export type TTeamMember = {
   u_id: string
   u_name: string
@@ -11,11 +10,11 @@ export type TTeamMember = {
  * Структура кода приглашения в car.json.codes
  */
 export type TInviteCodeData = {
-  u_id?: number          // опционально - для конкретного юзера
-  e_time?: number        // опционально - время истечения (unix timestamp)
+  u_id?: number // опционально - для конкретного юзера
+  e_time?: number // опционально - время истечения (unix timestamp)
   count?: {
-    max?: number         // опционально - макс использований
-    cur?: number         // текущее количество использований
+    max?: number // опционально - макс использований
+    cur?: number // текущее количество использований
   }
 }
 
@@ -29,7 +28,7 @@ export type TInviteCodes = {
 export type TTeamDetails = {
   team_name?: string
   group_invite_code?: string
-  codes?: TInviteCodes    // Новая система кодов
+  codes?: TInviteCodes // Новая система кодов
   nonce?: string
   [key: string]: unknown
 }
@@ -40,8 +39,8 @@ export type TTeam = {
   c_name: string
   c_state: string
   c_details: TTeamDetails
-  admin_id?: string  // опционально, может отсутствовать
-  u_id?: string[]    // массив ID пользователей команды (первый элемент - администратор)
+  admin_id?: string // опционально, может отсутствовать
+  u_id?: string[] // массив ID пользователей команды (первый элемент - администратор)
   created_at?: string
   members?: TTeamMember[]
 }
@@ -108,10 +107,10 @@ export type TTeamSubscriptionStatus = {
  */
 export type TGenerateCarInviteCodeRequest = {
   c_id: string
-  code?: string          // опционально - конкретный код, если не указан - генерируется
-  u_id?: number          // опционально - для конкретного юзера
-  e_time?: number        // опционально - время истечения
-  max_uses?: number      // опционально - макс использований
+  code?: string // опционально - конкретный код, если не указан - генерируется
+  u_id?: number // опционально - для конкретного юзера
+  e_time?: number // опционально - время истечения
+  max_uses?: number // опционально - макс использований
 }
 
 /**
@@ -121,7 +120,7 @@ export type TGenerateCarInviteCodeResponse = {
   code: string
   status: string
   data: {
-    code: string         // сгенерированный код
+    code: string // сгенерированный код
     c_id: string
   }
 }

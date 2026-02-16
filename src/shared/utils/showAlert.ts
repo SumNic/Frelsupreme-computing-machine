@@ -1,27 +1,25 @@
-import { TAlert, useAlertStore } from "../store/alert.store"
+import { TAlert, useAlertStore } from '../store/alert.store'
 
-export const showAlert = ( alert: TAlert, time: number | 'fixed', onClickAction: () => void = ()=>{} ) => {
+export const showAlert = (alert: TAlert, time: number | 'fixed', onClickAction: () => void = () => {}) => {
+  const activateAlert = useAlertStore.getState().activateAlert
+  const closeAlert = useAlertStore.getState().closeAlert
 
-   const activateAlert = useAlertStore.getState().activateAlert
-   const closeAlert = useAlertStore.getState().closeAlert
+  activateAlert(alert)
 
-   activateAlert(alert)
+  const timeout = useAlertStore.getState().timer
+  if (timeout) clearTimeout(timeout)
 
-   const timeout = useAlertStore.getState().timer
-   if (timeout) clearTimeout(timeout)
+  if (time === 'fixed') {
+    useAlertStore.setState({ fixed: true, onClickAction })
+    return
+  }
 
-   if ( time === 'fixed' ) {
-      useAlertStore.setState({ fixed: true, onClickAction })
-      return
-   }
+  const timer = setTimeout(() => {
+    closeAlert()
+  }, time)
 
-   const timer = setTimeout(() => {
-      closeAlert()
-   }, time)
-
-   useAlertStore.setState({
-      timer,
-      onClickAction
-   })
-
+  useAlertStore.setState({
+    timer,
+    onClickAction,
+  })
 }

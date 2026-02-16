@@ -67,7 +67,7 @@
   padding: 0.3rem;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: background .2s;
+  transition: background 0.2s;
   margin-bottom: 0.2rem;
 }
 

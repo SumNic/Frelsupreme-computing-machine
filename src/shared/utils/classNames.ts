@@ -1,15 +1,13 @@
-
-
 export function classNames(...args: (string | undefined)[]): string {
-   const classes = [];
+  const classes = []
 
-   for (var i = 0; i < args.length; i++) {
-      const arg = args[i];
+  for (var i = 0; i < args.length; i++) {
+    const arg = args[i]
 
-      if ( !arg ) continue;
+    if (!arg) continue
 
-      classes.push(arg)
-   }
+    classes.push(arg)
+  }
 
-   return classes.join(' ');
+  return classes.join(' ')
 }

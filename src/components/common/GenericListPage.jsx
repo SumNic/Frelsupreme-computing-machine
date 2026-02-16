@@ -1,19 +1,14 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import SectionContainer from '@/components/Office/SectionContainer';
+import { useState } from 'react'
+import SectionContainer from '@/components/Office/SectionContainer'
 
-export default function GenericListPage({
-  titleKey,
-  Controls,
-  Table,
-  searchPropName = 'searchQuery',
-}) {
-  const [searchQuery, setSearchQuery] = useState('');
+export default function GenericListPage({ titleKey, Controls, Table, searchPropName = 'searchQuery' }) {
+  const [searchQuery, setSearchQuery] = useState('')
 
   const tableProps = {
     [searchPropName]: searchQuery,
-  };
+  }
 
   return (
     <main>
@@ -22,5 +17,5 @@ export default function GenericListPage({
         {Table && <Table {...tableProps} />}
       </SectionContainer>
     </main>
-  );
+  )
 }

@@ -59,6 +59,7 @@ TOKEN=your_token U_HASH=your_hash U_ID=your_id node scripts/test-team-api.cjs
 ### Результаты
 
 Все ответы сохраняются в директории `api-responses/`:
+
 - `get-user-teams.json` - список команд
 - `get-team-{id}.json` - данные конкретной команды
 - `create-team.json` - результат создания команды
@@ -67,6 +68,7 @@ TOKEN=your_token U_HASH=your_hash U_ID=your_id node scripts/test-team-api.cjs
 ### Пример вывода
 
 Скрипт выводит:
+
 - Полную структуру ответов
 - Анализ наличия `group_invite_code` в разных местах
 - Тип данных команды (объект, массив, объект с ID-ключами)

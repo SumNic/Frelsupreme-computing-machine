@@ -1,5 +1,4 @@
-
 export type TTab = {
-  value: 'profile'|'subscription'|'settings',
+  value: 'profile' | 'subscription' | 'settings'
   label: string
 }

@@ -1,34 +1,33 @@
-'use client';
+'use client'
 
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useAuthStore } from '@/shared/store/auth.store'
-import AuthLayout from '@/components/Auth/AuthLayout';
-import AuthForm, { EFormFields } from '@/components/Auth/AuthForm';
+import AuthLayout from '@/components/Auth/AuthLayout'
+import AuthForm, { EFormFields } from '@/components/Auth/AuthForm'
 import { getFormData, showAlert } from '@/shared/utils'
 
 export default function RegistrationPage() {
+  const t = useTranslations()
 
-  const t = useTranslations();
+  const router = useRouter()
 
-  const router = useRouter();
-
-  const handleRegister = ( e: React.FormEvent<HTMLFormElement> ) => {
-    e.preventDefault();
+  const handleRegister = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
 
     const formData = getFormData<Record<`${EFormFields}`, string>>(e.currentTarget)
 
-    if ( Object.values(formData).some(el => el === null) ) {
+    if (Object.values(formData).some(el => el === null)) {
       showAlert({ text: [t('auth.register.errors.emptyFields')] }, 2000)
       return
     }
 
-    if ( formData.password !== formData.confirmPassword ) {
+    if (formData.password !== formData.confirmPassword) {
       showAlert({ text: [t('auth.register.errors.passwordsDontMatch')] }, 2000)
       return
     }
 
-    if ( formData.terms !== 'on' ) {
+    if (formData.terms !== 'on') {
       showAlert({ text: [t('auth.register.errors.termsRequired')] }, 2000)
       return
     }
@@ -40,7 +39,9 @@ export default function RegistrationPage() {
     data.set('u_role', '2')
     data.set('data', JSON.stringify({ password: formData.password }))
 
-    useAuthStore.getState().register(data)
+    useAuthStore
+      .getState()
+      .register(data)
       .then(async () => {
         // После успешной регистрации автоматически авторизуем пользователя
         // чтобы получить токены для создания команды
@@ -48,7 +49,7 @@ export default function RegistrationPage() {
         loginData.set('login', formData.email)
         loginData.set('password', formData.password)
         loginData.set('type', 'e-mail')
-        
+
         try {
           await useAuthStore.getState().login(loginData)
           // После авторизации перенаправляем на настройку команды
@@ -60,19 +61,20 @@ export default function RegistrationPage() {
           router.push('/team-setup')
         }
       })
-      .catch(err => showAlert({
-        text: err.message ? [err.message] : [t('common.error')],
-        textBtn: t('common.close')
-      }, 3000))
-  };
+      .catch(err =>
+        showAlert(
+          {
+            text: err.message ? [err.message] : [t('common.error')],
+            textBtn: t('common.close'),
+          },
+          3000
+        )
+      )
+  }
 
   return (
-    <AuthLayout
-      logo={t('auth.branding')}
-      title={t('auth.register.title')}
-      subtitle={t('auth.register.subtitle')}
-    >
+    <AuthLayout logo={t('auth.branding')} title={t('auth.register.title')} subtitle={t('auth.register.subtitle')}>
       <AuthForm type="register" onSubmit={handleRegister} />
     </AuthLayout>
-  );
+  )
 }

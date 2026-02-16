@@ -1,24 +1,24 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
-import UsersControls from '@/components/Office/users/UsersControls';
-import SectionContainer from '@/components/Office/SectionContainer';
-import UsersTable from '@/components/Office/users/UsersTable';
-import { useTeamStore } from '@/shared/store/team.store';
-import { useUserStore } from '@/shared/store/user.store';
-import { useOfficeStore } from '@/shared/store/office.store';
-import { useTranslations } from 'next-intl';
-import type { TWorkerStats } from '@/shared/types/office.types';
-import type { TTeamMember } from '@/shared/types/team.types';
-import { useFormatDuration } from '@/shared/utils/useFormatDuration';
-import { buildUsersCsv, filterUsers, makeUsersCsvFilename } from './users.utils';
-import type { TFilters } from './users.types';
-import styles from './UsersPage.module.css';
+import { useState, useEffect, useMemo } from 'react'
+import Link from 'next/link'
+import UsersControls from '@/components/Office/users/UsersControls'
+import SectionContainer from '@/components/Office/SectionContainer'
+import UsersTable from '@/components/Office/users/UsersTable'
+import { useTeamStore } from '@/shared/store/team.store'
+import { useUserStore } from '@/shared/store/user.store'
+import { useOfficeStore } from '@/shared/store/office.store'
+import { useTranslations } from 'next-intl'
+import type { TWorkerStats } from '@/shared/types/office.types'
+import type { TTeamMember } from '@/shared/types/team.types'
+import { useFormatDuration } from '@/shared/utils/useFormatDuration'
+import { buildUsersCsv, filterUsers, makeUsersCsvFilename } from './users.utils'
+import type { TFilters } from './users.types'
+import styles from './UsersPage.module.css'
 
 /** Участников команды (ibronevik) в формат строк таблицы «Пользователи Системы» — как на макете с именем и email */
 function teamMembersToWorkerStats(members: TTeamMember[]): TWorkerStats[] {
-  return members.map((m) => ({
+  return members.map(m => ({
     id: Number(m.u_id) || 0,
     name: m.u_name?.trim() || `Участник ${m.u_id}`,
     email: m.u_email?.trim() || undefined,
@@ -31,23 +31,23 @@ function teamMembersToWorkerStats(members: TTeamMember[]): TWorkerStats[] {
 }
 
 export default function UsersPage() {
-  const t = useTranslations();
-  const tUsersTable = useTranslations('UsersTable');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState<TFilters>({ status: '', timeFrom: null, timeTo: null });
-  const [firstCarCode, setFirstCarCode] = useState<string | null>(null);
-  const formatDuration = useFormatDuration();
+  const t = useTranslations()
+  const tUsersTable = useTranslations('UsersTable')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [filters, setFilters] = useState<TFilters>({ status: '', timeFrom: null, timeTo: null })
+  const [firstCarCode, setFirstCarCode] = useState<string | null>(null)
+  const formatDuration = useFormatDuration()
 
-  const currentTeam = useTeamStore(state => state.currentTeam);
-  const inviteCode = useTeamStore(state => state.inviteCode);
-  const getCarInviteCodes = useTeamStore(state => state.getCarInviteCodes);
-  const getTeamAdminId = useTeamStore(state => state.getTeamAdminId);
-  const fetchTeamMembers = useTeamStore(state => state.fetchTeamMembers);
-  const teamMembers = useTeamStore(state => state.teamMembers);
-  const teamMembersLoading = useTeamStore(state => state.teamMembersLoading);
-  const officeUsers = useOfficeStore(state => state.users);
-  const user = useUserStore(state => state.user);
-  const [copied, setCopied] = useState(false);
+  const currentTeam = useTeamStore(state => state.currentTeam)
+  const inviteCode = useTeamStore(state => state.inviteCode)
+  const getCarInviteCodes = useTeamStore(state => state.getCarInviteCodes)
+  const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
+  const fetchTeamMembers = useTeamStore(state => state.fetchTeamMembers)
+  const teamMembers = useTeamStore(state => state.teamMembers)
+  const teamMembersLoading = useTeamStore(state => state.teamMembersLoading)
+  const officeUsers = useOfficeStore(state => state.users)
+  const user = useUserStore(state => state.user)
+  const [copied, setCopied] = useState(false)
 
   /** Одна таблица «Пользователи Системы»: при наличии данных GFPS — они, иначе участники команды из ibronevik (как на макете) */
   const tableUsers = useMemo(() => {
@@ -61,41 +61,40 @@ export default function UsersPage() {
     [usersForTable, searchQuery, filters]
   )
 
-  const currentTeamAny = currentTeam as any;
-  const isAdmin = currentTeam && user && getTeamAdminId(currentTeam) === String(user.u_id);
+  const currentTeamAny = currentTeam as any
+  const isAdmin = currentTeam && user && getTeamAdminId(currentTeam) === String(user.u_id)
 
   // Код приглашения: group_invite_code или первый car-код (если нет группового)
-  const groupCode = inviteCode ||
-    currentTeamAny?.details?.group_invite_code ||
-    currentTeam?.c_details?.group_invite_code ||
-    null;
-  const displayInviteCode = groupCode || firstCarCode;
+  const groupCode =
+    inviteCode || currentTeamAny?.details?.group_invite_code || currentTeam?.c_details?.group_invite_code || null
+  const displayInviteCode = groupCode || firstCarCode
 
   // Для админа при отсутствии группового кода подгружаем car-коды
   useEffect(() => {
     if (!currentTeam?.c_id || !isAdmin || groupCode) {
-      setFirstCarCode(null);
-      return;
+      setFirstCarCode(null)
+      return
     }
     getCarInviteCodes(currentTeam.c_id)
-      .then((codes) => {
-        const keys = Object.keys(codes || {});
-        setFirstCarCode(keys.length > 0 ? keys[0] : null);
+      .then(codes => {
+        const keys = Object.keys(codes || {})
+        setFirstCarCode(keys.length > 0 ? keys[0] : null)
       })
-      .catch(() => setFirstCarCode(null));
+      .catch(() => setFirstCarCode(null))
   }, [currentTeam?.c_id, isAdmin, groupCode, getCarInviteCodes])
 
   // Участники команды (ibronevik car/members)
   useEffect(() => {
-    if (!currentTeam?.c_id) return;
-    fetchTeamMembers(currentTeam.c_id).catch(() => {});
+    if (!currentTeam?.c_id) return
+    fetchTeamMembers(currentTeam.c_id).catch(() => {})
   }, [currentTeam?.c_id, fetchTeamMembers])
 
   const handleCopyCode = async () => {
     if (!displayInviteCode) return
-    const toCopy = firstCarCode && displayInviteCode === firstCarCode && currentTeam?.c_id
-      ? `${currentTeam.c_id}:${firstCarCode}`
-      : displayInviteCode
+    const toCopy =
+      firstCarCode && displayInviteCode === firstCarCode && currentTeam?.c_id
+        ? `${currentTeam.c_id}:${firstCarCode}`
+        : displayInviteCode
     try {
       await navigator.clipboard.writeText(toCopy)
       setCopied(true)
@@ -127,52 +126,45 @@ export default function UsersPage() {
             <div className={styles.inviteCodeWrapper}>
               {displayInviteCode ? (
                 <>
-                  <code className={styles.inviteCode}>{currentTeam.c_id}:{displayInviteCode}</code>
+                  <code className={styles.inviteCode}>
+                    {currentTeam.c_id}:{displayInviteCode}
+                  </code>
                   <button
                     type="button"
                     onClick={handleCopyCode}
                     className={styles.copyButton}
                     title={t('sections.copyInviteCode')}
                   >
-                    {copied ? (t('sections.copied')) : (t('sections.copy'))}
+                    {copied ? t('sections.copied') : t('sections.copy')}
                   </button>
                 </>
               ) : (
                 <span className={styles.noCodeMessage}>
-                  {isAdmin
-                    ? (t('sections.inviteCodeCreateInSettings'))
-                    : (t('sections.inviteCodeNotGenerated'))}
+                  {isAdmin ? t('sections.inviteCodeCreateInSettings') : t('sections.inviteCodeNotGenerated')}
                   {isAdmin && (
                     <Link href="/office?tab=settings" className={styles.settingsLink}>
-                      {' '}{t('sections.goToSettings')}
+                      {' '}
+                      {t('sections.goToSettings')}
                     </Link>
                   )}
                 </span>
               )}
             </div>
           </div>
-        )}        
-        
-        { /** {isAdmin && officeUsers.length === 0 && teamMembers.length <= 1 && !teamMembersLoading && (
+        )}
+
+        {/** {isAdmin && officeUsers.length === 0 && teamMembers.length <= 1 && !teamMembersLoading && (
           <p className={styles.membersFromServerHint} title={t('sections.membersFromServerHint') || ''}>
             {t('sections.membersFromServerHint')}
           </p>
         )} */}
-        <UsersControls
-          onSearch={setSearchQuery}
-          onFilterChange={setFilters}
-          onExport={handleExportCsv}
-        />
+        <UsersControls onSearch={setSearchQuery} onFilterChange={setFilters} onExport={handleExportCsv} />
         {teamMembersLoading && officeUsers.length === 0 ? (
           <p className={styles.teamMembersEmpty}>{t('sections.loading')}</p>
         ) : (
-          <UsersTable
-            searchQuery={searchQuery}
-            filters={filters}
-            users={usersForTable}
-          />
+          <UsersTable searchQuery={searchQuery} filters={filters} users={usersForTable} />
         )}
       </SectionContainer>
     </main>
-  );
+  )
 }

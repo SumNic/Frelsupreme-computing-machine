@@ -1,98 +1,98 @@
 .userInfo {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .userAvatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: #edf2f7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: #2d3748;
-    flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #edf2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #2d3748;
+  flex-shrink: 0;
 }
 
 .userText {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .userEmail {
-    font-size: 0.75rem;
-    color: #718096;
+  font-size: 0.75rem;
+  color: #718096;
 }
 
 .statusWrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .statusDot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .statusOnline {
-    background: #f0fff4;
-    color: #38a169;
-    border-radius: 12px;
-    padding: .125rem .5rem;
-    border-radius: 12px;
-    font-size: .75rem;
-    font-weight: 500;
+  background: #f0fff4;
+  color: #38a169;
+  border-radius: 12px;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .statusIdle {
-    background: #fffbf0;
-    color: #d69e2e;
-    padding: .125rem .5rem;
-    border-radius: 12px;
-    font-size: .75rem;
-    font-weight: 500;
+  background: #fffbf0;
+  color: #d69e2e;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .statusOffline {
-    background: #fed7d7;
-    color: #e53e3e;
-    padding: .125rem .5rem;
-    border-radius: 12px;
-    font-size: .75rem;
-    font-weight: 500;
+  background: #fed7d7;
+  color: #e53e3e;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .progressWrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 80px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 80px;
 }
 
 .progressBar {
-    width: 60px;
-    height: 6px;
-    background-color: #e2e8f0;
-    border-radius: 3px;
-    overflow: hidden;
-    flex-shrink: 0;
+  width: 60px;
+  height: 6px;
+  background-color: #e2e8f0;
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .progressFill {
-    height: 100%;
-    background-color: #4299e1;
+  height: 100%;
+  background-color: #4299e1;
 }
 
 .productivityWrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .productivitySlot {
@@ -112,7 +112,7 @@
 }
 
 .checkboxColumn {
-  width: 40px; 
+  width: 40px;
   text-align: center;
 }
 
@@ -121,7 +121,6 @@
   margin-bottom: 1rem;
   gap: 0.75rem;
 }
-
 
 .deleteButton {
   background-color: #e53935;

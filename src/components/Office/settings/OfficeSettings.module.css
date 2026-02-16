@@ -3,9 +3,8 @@
   gap: 1.5rem;
   grid-template-columns: repeat(2, 1fr);
   grid-template-areas:
-    "general categorization"
-    "privacy privacy";
-
+    'general categorization'
+    'privacy privacy';
 }
 
 .settingsPage main {
@@ -19,7 +18,6 @@
 @media (max-width: 1024px) {
   .settingsOverview {
     gap: 1rem;
-
   }
 }
 
@@ -27,9 +25,9 @@
   .settingsOverview {
     grid-template-columns: 1fr;
     grid-template-areas:
-      "general"
-      "categorization"
-      "privacy";
+      'general'
+      'categorization'
+      'privacy';
 
     justify-items: center;
   }

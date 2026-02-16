@@ -1,30 +1,27 @@
-'use client';
+'use client'
 
-import { ReactElement, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { useFormatDuration } from '@/shared/utils/useFormatDuration';
+import { ReactElement, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { TTopApp, TTopSite } from '@/shared/types/office.types'
 
-import styles from './OverviewContent.module.css';
-
+import styles from './OverviewContent.module.css'
 
 function isAppsType(type: 'apps' | 'sites'): type is 'apps' {
   return type === 'apps'
 }
 
-
 type Card = {
-  icon: ReactElement;
-  title: string;
-  value: string | ReactElement;
-  change?: string | ReactElement | null;
-  positive?: boolean | null;
-};
+  icon: ReactElement
+  title: string
+  value: string | ReactElement
+  change?: string | ReactElement | null
+  positive?: boolean | null
+}
 
 export default function OverviewContent() {
-
   const commonTime = useOfficeStore(state => state.commonTime)
   const productiveTime = useOfficeStore(state => state.productiveTime)
   const averageProductivity = useOfficeStore(state => state.averageProductivity)
@@ -36,13 +33,13 @@ export default function OverviewContent() {
   const overviewLoadFailed = useOfficeStore(state => state.overviewLoadFailed)
   const currentTeam = useTeamStore(state => state.currentTeam)
 
-  const t = useTranslations('overview');
-  const formatDuration = useFormatDuration();
+  const t = useTranslations('overview')
+  const formatDuration = useFormatDuration()
 
-  const [appsExpanded, setAppsExpanded] = useState(false);
-  const [sitesExpanded, setSitesExpanded] = useState(false);
-  const [appsCollapsing, setAppsCollapsing] = useState(false);
-  const [sitesCollapsing, setSitesCollapsing] = useState(false);
+  const [appsExpanded, setAppsExpanded] = useState(false)
+  const [sitesExpanded, setSitesExpanded] = useState(false)
+  const [appsCollapsing, setAppsCollapsing] = useState(false)
+  const [sitesCollapsing, setSitesCollapsing] = useState(false)
 
   //useEffect(() => {
   //  if (!currentTeam?.c_id) return
@@ -57,7 +54,14 @@ export default function OverviewContent() {
   const cards: Card[] = [
     {
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <circle cx="12" cy="12" r="10" />
           <polyline points="12 6 12 12 16 14" />
         </svg>
@@ -69,19 +73,33 @@ export default function OverviewContent() {
     },
     {
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <rect width="20" height="14" x="2" y="3" rx="2" />
           <line x1="8" x2="16" y1="21" y2="21" />
           <line x1="12" x2="12" y1="17" y2="21" />
         </svg>
       ),
       title: t('avgProductivity'),
-      value: averageProductivity+'%',
-      change: null
+      value: averageProductivity + '%',
+      change: null,
     },
     {
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <circle cx="12" cy="12" r="10" />
           <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
           <path d="M2 12h20" />
@@ -90,18 +108,22 @@ export default function OverviewContent() {
       title: t('activeEmployees'),
       value: (
         <>
-          {workersOnline}{' '}
-          <span className={`${styles.statChange} ${styles.positive}`}>
-            {t('currentlyActive')}
-          </span>
+          {workersOnline} <span className={`${styles.statChange} ${styles.positive}`}>{t('currentlyActive')}</span>
         </>
       ),
       change: null,
-      positive: null
+      positive: null,
     },
     {
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M3 3v16a2 2 0 0 0 2 2h16" />
           <path d="M18 17V9" />
           <path d="M13 17V5" />
@@ -112,41 +134,41 @@ export default function OverviewContent() {
       value: formatDuration(productiveTime),
       // change: t('productivePercentage'),
       // positive: false
-    }
-  ];
+    },
+  ]
 
-  const toggleExpand = ( type: string ) => {
+  const toggleExpand = (type: string) => {
     if (type === 'apps') {
       if (appsExpanded) {
-        setAppsCollapsing(true);
+        setAppsCollapsing(true)
         setTimeout(() => {
-          setAppsExpanded(false);
-          setAppsCollapsing(false);
-        }, 300);
+          setAppsExpanded(false)
+          setAppsCollapsing(false)
+        }, 300)
       } else {
-        setAppsExpanded(true);
+        setAppsExpanded(true)
       }
     } else {
       if (sitesExpanded) {
-        setSitesCollapsing(true);
+        setSitesCollapsing(true)
         setTimeout(() => {
-          setSitesExpanded(false);
-          setSitesCollapsing(false);
-        }, 300);
+          setSitesExpanded(false)
+          setSitesCollapsing(false)
+        }, 300)
       } else {
-        setSitesExpanded(true);
+        setSitesExpanded(true)
       }
     }
-  };
+  }
 
-  type TRenderActivityList = <T extends 'apps'|'sites'>(
+  type TRenderActivityList = <T extends 'apps' | 'sites'>(
     items: (T extends 'apps' ? TTopApp : TTopSite)[],
     type: T,
     expanded: any,
     collapsing: any
   ) => ReactElement
 
-  const renderActivityList: TRenderActivityList = <T extends 'apps'|'sites'>(
+  const renderActivityList: TRenderActivityList = <T extends 'apps' | 'sites'>(
     items: (T extends 'apps' ? TTopApp : TTopSite)[],
     type: T,
     expanded: any,
@@ -157,47 +179,57 @@ export default function OverviewContent() {
       return (
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="48"
+              height="48"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 24 24"
+            >
               <circle cx="12" cy="12" r="10" />
               <path d="M12 6v6l4 2" />
             </svg>
           </div>
-          <p className={styles.emptyTitle}>
-            {isAppsType(type) ? t('noAppsData') : t('noSitesData')}
-          </p>
-          <p className={styles.emptyDescription}>
-            {t('noDataDescription')}
-          </p>
+          <p className={styles.emptyTitle}>{isAppsType(type) ? t('noAppsData') : t('noSitesData')}</p>
+          <p className={styles.emptyDescription}>{t('noDataDescription')}</p>
         </div>
-      );
+      )
     }
 
-    const visibleItems = expanded ? items : items.slice(0, 3);
+    const visibleItems = expanded ? items : items.slice(0, 3)
     return (
       <div
         className={`${styles.activityList} 
         ${expanded ? styles.expanded : ''} 
         ${collapsing ? styles.collapsing : ''}`}
       >
-        {visibleItems.map(( item, index ) => (
+        {visibleItems.map((item, index) => (
           <div key={index} className={styles.activityItem}>
             <div className={styles.activityApp}>
               <span className={styles.activityAppName}>{item.name}</span>
               <span className={styles.activityAppTime}>
                 {isAppsType(type)
                   ? t('usersUsed', { count: (item as TTopApp).users.length })
-                  : t('siteVisits', { count: Object.values((item as TTopSite).visits).reduce((acc, n) => { acc += n; return acc }) })}
+                  : t('siteVisits', {
+                      count: Object.values((item as TTopSite).visits).reduce((acc, n) => {
+                        acc += n
+                        return acc
+                      }),
+                    })}
               </span>
             </div>
             <div className={styles.activityDuration}>
               {formatDuration(item.duration)}{' '}
               <span
-                className={`${styles.productivity} ${item.productivity === 'productive'
+                className={`${styles.productivity} ${
+                  item.productivity === 'productive'
                     ? styles.high
                     : item.productivity === 'distracting'
                       ? styles.low
                       : styles.medium
-                  }`}
+                }`}
               >
                 {item.productivity === 'productive'
                   ? t('productive')
@@ -209,13 +241,12 @@ export default function OverviewContent() {
           </div>
         ))}
       </div>
-    );
-  };
+    )
+  }
 
   return (
     <div className={styles.mainContent}>
       <div className={styles.overviewGrid}>
-
         <div className={styles.cardsContainer}>
           {cards.map((card, idx) => (
             <div key={idx} className={styles.statCard}>
@@ -225,12 +256,13 @@ export default function OverviewContent() {
                 <p className={styles.statValue}>{card.value}</p>
                 {card.change && (
                   <span
-                    className={`${styles.statChange} ${card.positive === true
+                    className={`${styles.statChange} ${
+                      card.positive === true
                         ? styles.positive
                         : card.positive === false
                           ? styles.negative
                           : styles.neutral
-                      }`}
+                    }`}
                   >
                     {card.change}
                   </span>
@@ -245,12 +277,9 @@ export default function OverviewContent() {
           <h3 className={styles.statValue}>{t('topAppsTitle')}</h3>
           {renderActivityList(topApps, 'apps', appsExpanded, appsCollapsing)}
           {topApps && topApps.length > 0 && (
-          <button
-            className={styles.expandButton}
-            onClick={() => toggleExpand('apps')}
-          >
-            {appsExpanded ? t('collapse') : t('expand')}
-          </button>
+            <button className={styles.expandButton} onClick={() => toggleExpand('apps')}>
+              {appsExpanded ? t('collapse') : t('expand')}
+            </button>
           )}
         </div>
 
@@ -259,12 +288,9 @@ export default function OverviewContent() {
           <h3 className={styles.statValue}>{t('topSitesTitle')}</h3>
           {renderActivityList(topSites, 'sites', sitesExpanded, sitesCollapsing)}
           {topSites && topSites.length > 0 && (
-          <button
-            className={styles.expandButton}
-            onClick={() => toggleExpand('sites')}
-          >
-            {sitesExpanded ? t('collapse') : t('expand')}
-          </button>
+            <button className={styles.expandButton} onClick={() => toggleExpand('sites')}>
+              {sitesExpanded ? t('collapse') : t('expand')}
+            </button>
           )}
         </div>
 
@@ -272,18 +298,10 @@ export default function OverviewContent() {
           <h3 className={styles.statValue}>{t('productivityTitle')}</h3>
           <div className={styles.statContent}>
             <p>{t('productiveActivity')}</p>
-            <span className={`${styles.statChange} ${styles.neutral}`}>
-              {formatDuration(productiveTime)}
-            </span>
+            <span className={`${styles.statChange} ${styles.neutral}`}>{formatDuration(productiveTime)}</span>
           </div>
-          <div
-            className={styles.progressBarFull}
-            style={{ marginTop: '0.6rem' }}
-          >
-            <div
-              className={styles.progressBarFill}
-              style={{ width: averageProductivity+'%' }}
-            ></div>
+          <div className={styles.progressBarFull} style={{ marginTop: '0.6rem' }}>
+            <div className={styles.progressBarFill} style={{ width: averageProductivity + '%' }}></div>
           </div>
           <div className={styles.productivityItems}>
             <div className={styles.productivityItem}>
@@ -302,5 +320,5 @@ export default function OverviewContent() {
         </div>
       </div>
     </div>
-  );
+  )
 }

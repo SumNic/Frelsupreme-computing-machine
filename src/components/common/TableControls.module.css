@@ -97,14 +97,12 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-
 .filterField {
   display: flex;
   flex-direction: column;
   min-width: 160px;
   flex: 1;
 }
-
 
 .filterField label {
   font-size: 0.85rem;

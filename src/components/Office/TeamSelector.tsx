@@ -30,9 +30,12 @@ export default function TeamSelector() {
     if (team && team.c_id !== currentTeam?.c_id) {
       setCurrentTeam(team)
       // Перезагружаем данные при смене команды
-      useOfficeStore.getState().getOverviewData().catch((error) => {
-        console.error('[TeamSelector] Ошибка при загрузке данных обзора:', error)
-      })
+      useOfficeStore
+        .getState()
+        .getOverviewData()
+        .catch(error => {
+          console.error('[TeamSelector] Ошибка при загрузке данных обзора:', error)
+        })
     }
     setIsOpen(false)
   }
@@ -47,7 +50,17 @@ export default function TeamSelector() {
   if (teams.length <= 1) {
     return (
       <div className={styles.singleTeam}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -60,31 +73,37 @@ export default function TeamSelector() {
 
   return (
     <div className={styles.container} ref={dropdownRef}>
-      <button 
-        className={styles.selector} 
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <button className={styles.selector} onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen}>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
         <span className={styles.teamName}>{getTeamName(currentTeam)}</span>
-        <svg 
+        <svg
           className={`${styles.chevron} ${isOpen ? styles.open : ''}`}
-          xmlns="http://www.w3.org/2000/svg" 
-          width="14" 
-          height="14" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="2" 
-          strokeLinecap="round" 
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="m6 9 6 6 6-6"/>
+          <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
 
@@ -98,7 +117,17 @@ export default function TeamSelector() {
             >
               <span className={styles.optionName}>{getTeamName(team)}</span>
               {String(team.c_id) === String(currentTeam?.c_id) && (
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               )}
@@ -109,4 +138,3 @@ export default function TeamSelector() {
     </div>
   )
 }
-

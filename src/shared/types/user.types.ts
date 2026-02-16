@@ -1,4 +1,3 @@
-
 export type TUser = {
   u_id: string
   u_email: string
@@ -9,19 +8,22 @@ export type TUser = {
   u_phone: string | null
   u_photo: string | null
   u_city: string | null
-  u_details: TUserDetails[] | {
-    categories?: TUserDetails[]
-    position?: string | null
-    department?: string | null
-  } | null
+  u_details:
+    | TUserDetails[]
+    | {
+        categories?: TUserDetails[]
+        position?: string | null
+        department?: string | null
+      }
+    | null
 }
 
 export type TUserDetails = {
   name: string[]
-  operator?: 'regex'|'none' // API может требовать operator на верхнем уровне
+  operator?: 'regex' | 'none' // API может требовать operator на верхнем уровне
   rule: {
-    type: 'regex'|'none'|null
-    operator: 'regex'|'none' // API требует поле operator
+    type: 'regex' | 'none' | null
+    operator: 'regex' | 'none' // API требует поле operator
     regex?: string
     ignore_case?: boolean
   }
@@ -31,7 +33,7 @@ export type TUserDetails = {
     sourceType?: 'site' | 'program'
     ruleId?: string
   }
-  eff_typ: 'productive'|'neutral'|'distracting'
+  eff_typ: 'productive' | 'neutral' | 'distracting'
 }
 
 export type TSubscription = {

@@ -1,55 +1,52 @@
-import { ReactElement } from "react"
-import { create } from "zustand"
+import { ReactElement } from 'react'
+import { create } from 'zustand'
 
 export interface TAlert {
   text: string[]
-	textBtn?: string,
+  textBtn?: string
   svg?: ReactElement | null
-	fixed?: boolean
+  fixed?: boolean
 }
 
 interface TState {
   svg: ReactElement | null
-	text: string[]
-	textBtn: string
-	active: boolean | null
+  text: string[]
+  textBtn: string
+  active: boolean | null
   //@ts-ignore
   timer: NodeJS.Timeout | null
-	fixed: boolean
+  fixed: boolean
   blockSite: boolean
   onClickAction: () => void
 }
 
 interface TStore extends TState {
-	activateAlert: ({ text, textBtn, fixed }: TAlert) => void
-	closeAlert: () => void
+  activateAlert: ({ text, textBtn, fixed }: TAlert) => void
+  closeAlert: () => void
 }
 
 const initialState: TState = {
   svg: null,
-	text: [],
-	textBtn: '',
-	active: null,
+  text: [],
+  textBtn: '',
+  active: null,
   timer: null,
-	fixed: false,
+  fixed: false,
   blockSite: false,
-  onClickAction: () => {}
+  onClickAction: () => {},
 }
 
-export const useAlertStore = create<TStore>(
-	(set) => ({
-		...initialState,
+export const useAlertStore = create<TStore>(set => ({
+  ...initialState,
 
-		activateAlert: ( alertData ) => {
-			set({
-				...alertData,
-				active: true
-			})
-		},
+  activateAlert: alertData => {
+    set({
+      ...alertData,
+      active: true,
+    })
+  },
 
-		closeAlert: () => {
-			set({ active: false, fixed: false })
-		}
-
-	})
-)
+  closeAlert: () => {
+    set({ active: false, fixed: false })
+  },
+}))

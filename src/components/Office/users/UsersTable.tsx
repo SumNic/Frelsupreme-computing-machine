@@ -1,11 +1,11 @@
-'use client';
+'use client'
 
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import styles from './UsersTable.module.css';
-import Table from '@/components/common/Table';
-import { useState } from 'react';
-import { useFormatDuration } from '@/shared/utils/useFormatDuration';
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import styles from './UsersTable.module.css'
+import Table from '@/components/common/Table'
+import { useState } from 'react'
+import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
 import type { TFilters } from './users.types'
 import { filterUsers } from './users.utils'
@@ -24,24 +24,22 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
 
   const [selectedUsers, setSelectedUsers] = useState<number[]>([])
 
-  const t = useTranslations('UsersTable');
+  const t = useTranslations('UsersTable')
 
-  const router = useRouter();
-  const formatDuration = useFormatDuration();
+  const router = useRouter()
+  const formatDuration = useFormatDuration()
 
   const filteredData = filterUsers(users, searchQuery, filters)
 
   const toggleSelect = (id: number) => {
-    setSelectedUsers(prev =>
-      prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id]
-    )
+    setSelectedUsers(prev => (prev.includes(id) ? prev.filter(uid => uid !== id) : [...prev, id]))
   }
 
   const selectAll = () => {
     if (selectedUsers.length === filteredData.length) {
       setSelectedUsers([])
     } else {
-      setSelectedUsers(filteredData.map((row) => row.id))
+      setSelectedUsers(filteredData.map(row => row.id))
     }
   }
 
@@ -62,43 +60,44 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
     { key: 'activeTime', label: t('activeTime') },
     { key: 'productivity', label: t('productivity') },
     { key: 'lastActivity', label: t('lastActivity') },
-  ];
+  ]
 
-  const renderCell = ( key: string, value: string|number|React.ReactElement, row: TWorkerStats ) => {
+  const renderCell = (key: string, value: string | number | React.ReactElement, row: TWorkerStats) => {
     if (key === 'select') {
       return (
-        <div onClick={(e) => e.stopPropagation()}>
-          <input
-            type="checkbox"
-            checked={selectedUsers.includes(row.id)}
-            onChange={() => toggleSelect(row.id)}
-          />
+        <div onClick={e => e.stopPropagation()}>
+          <input type="checkbox" checked={selectedUsers.includes(row.id)} onChange={() => toggleSelect(row.id)} />
         </div>
-      );
+      )
     }
     if (key === 'name') {
       const email = (row as TWorkerStats & { email?: string }).email
       return (
         <div className={styles.userInfo}>
           <div className={styles.userText}>
-            <span>{row.name}{email ? ` (${email})` : ''}</span>
+            <span>
+              {row.name}
+              {email ? ` (${email})` : ''}
+            </span>
           </div>
         </div>
       )
     }
     if (key === 'status') {
       const statusValue = String(value).toLowerCase()
-      const statusClass = {
-        online: styles.statusOnline,
-        idle: styles.statusIdle,
-        offline: styles.statusOffline,
-      }[statusValue] || '';
-      const localizedStatus = {
-        online: t('online'),
-        idle: t('idle'),
-        offline: t('offline'),
-      }[statusValue] || value;
-      return <span className={`${styles.status} ${statusClass}`}>{localizedStatus}</span>;
+      const statusClass =
+        {
+          online: styles.statusOnline,
+          idle: styles.statusIdle,
+          offline: styles.statusOffline,
+        }[statusValue] || ''
+      const localizedStatus =
+        {
+          online: t('online'),
+          idle: t('idle'),
+          offline: t('offline'),
+        }[statusValue] || value
+      return <span className={`${styles.status} ${statusClass}`}>{localizedStatus}</span>
     }
     if (key === 'activeTime') {
       if (row.activeTime === 0) return '—'
@@ -131,8 +130,8 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
       }
       return `${row.lastActivityTime.toLocaleTimeString()}, ${row.lastActivityTime.toLocaleDateString()}`
     }
-    return value;
-  };
+    return value
+  }
 
   return (
     <div>
@@ -141,17 +140,17 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
           <button
             className={styles.deleteButton}
             onClick={() => {
-              console.log('Удалить пользователей:', selectedUsers);
+              console.log('Удалить пользователей:', selectedUsers)
               // тут будет реальный вызов API
             }}
           >
             {t('deleteSelected')}
           </button>
           <button
-            className={styles.deleteButton} 
+            className={styles.deleteButton}
             onClick={() => {
-              setSelectedUsers([]); 
-              console.log('Очистить информацию');
+              setSelectedUsers([])
+              console.log('Очистить информацию')
             }}
           >
             {t('clearSelected')}
@@ -166,20 +165,20 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
           return (
             <tr
               key={rowIdx}
-              onClick={(e) => {
+              onClick={e => {
                 //@ts-ignore
-                const td = e.target.closest('td');
-                const cellIndex = td?.cellIndex;
-                if (cellIndex === 0) return;
-                router.push(`/user/${row.id}`);
+                const td = e.target.closest('td')
+                const cellIndex = td?.cellIndex
+                if (cellIndex === 0) return
+                router.push(`/user/${row.id}`)
               }}
               className={styles.clickableRow}
             >
               {rowContent}
             </tr>
-          );
+          )
         }}
       />
     </div>
-  );
+  )
 }

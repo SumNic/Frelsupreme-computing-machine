@@ -24,12 +24,12 @@
   padding: 1rem;
   flex: 1;
   align-items: center;
-  transition: all .3s ease;
+  transition: all 0.3s ease;
 }
 
 .statCard:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, .1);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   border-color: #a0aec0;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .neutral {
-  color: #a0aec0
+  color: #a0aec0;
 }
 
 .negative {
@@ -90,7 +90,10 @@
   opacity: 1;
   transform: scaleY(1);
   transform-origin: top;
-  transition: max-height 0.4s ease, opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    max-height 0.4s ease,
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 .activityList.expanded {
@@ -292,7 +295,6 @@
 
 /* Tablets */
 @media (max-width: 768px) {
-
   .overviewGrid {
     grid-template-columns: 1fr;
   }
@@ -300,7 +302,7 @@
   .cardsContainer {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
-    gap: .5rem;
+    gap: 0.5rem;
   }
 
   .statContent h3 {
@@ -335,7 +337,7 @@
   .statCard {
     flex-direction: column;
     text-align: center;
-    gap: .4rem;
+    gap: 0.4rem;
     padding: 0.75rem;
   }
 
@@ -378,8 +380,6 @@
 
 /* Very small screens (e.g., iPhone 4) */
 @media (max-width: 340px) {
-
-
   .statCard {
     padding: 0.5rem;
   }

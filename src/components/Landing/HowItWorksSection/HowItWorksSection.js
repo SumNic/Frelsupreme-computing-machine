@@ -1,13 +1,13 @@
 'use client'
-import { useTranslations } from 'next-intl';
-import styles from './HowItWorksSection.module.css';
+import { useTranslations } from 'next-intl'
+import styles from './HowItWorksSection.module.css'
 
 const HowItWorksSection = () => {
-  const t = useTranslations('landing');
+  const t = useTranslations('landing')
   const steps = [1, 2, 3].map(i => ({
     title: t(`howItWorks.step${i}.title`),
-    description: t(`howItWorks.step${i}.description`)
-  }));
+    description: t(`howItWorks.step${i}.description`),
+  }))
 
   return (
     <section className={styles.howItWorksSection}>
@@ -16,7 +16,7 @@ const HowItWorksSection = () => {
           <h2>{t('howItWorks.title')}</h2>
           <p>{t('howItWorks.description')}</p>
         </div>
-        
+
         <div className={styles.stepsGrid}>
           {steps.map((step, index) => (
             <div key={index} className={styles.stepCard}>
@@ -30,7 +30,7 @@ const HowItWorksSection = () => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default HowItWorksSection;
+export default HowItWorksSection

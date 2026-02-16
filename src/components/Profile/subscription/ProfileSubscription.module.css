@@ -126,8 +126,8 @@
   text-align: right;
 }
 
-@media(max-width:480px){
-  .subscriptionDates{
+@media (max-width: 480px) {
+  .subscriptionDates {
     text-align: left;
   }
 }
@@ -187,7 +187,7 @@
   padding: 0 1rem;
   border: none;
   border-radius: 0.375rem;
-  background-color: #171717; 
+  background-color: #171717;
   color: white;
   font-size: 0.875rem;
   font-weight: 500;
@@ -218,7 +218,9 @@
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .secondaryButton:hover {
@@ -329,13 +331,11 @@
   gap: 1rem;
 }
 
-
 @media (min-width: 640px) {
   .subscriptionCard {
     min-width: 0;
   }
 }
-
 
 .usageCard {
   flex: 1;
@@ -365,7 +365,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-
 .cardTitle {
   font-size: 1.5rem;
   font-weight: 600;
@@ -382,7 +381,7 @@
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .paymentList {

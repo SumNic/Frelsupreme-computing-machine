@@ -1,63 +1,69 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import styles from './ProfileSettings.module.css';
+import { useState, useEffect, useTransition } from 'react'
+import { useTranslations } from 'next-intl'
+import { useRouter } from 'next/navigation'
+import styles from './ProfileSettings.module.css'
 
 export default function ProfileSettings() {
-  const t = useTranslations('profileSettings');
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const t = useTranslations('profileSettings')
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
 
   // Получаем текущую локаль из cookie (только на клиенте)
   const getCurrentLocale = () => {
     if (typeof window === 'undefined') return 'ru'
-    const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/);
-    return match ? match[1] : 'ru';
-  };
+    const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)
+    return match ? match[1] : 'ru'
+  }
 
-  const [language, setLanguage] = useState('ru'); // Начальное значение для SSR
-  const [timezone, setTimezone] = useState('UTC+3');
-  const [dateFormat, setDateFormat] = useState('DD.MM.YYYY');
-  const [timeFormat, setTimeFormat] = useState('24h');
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [pushNotif, setPushNotif] = useState(false);
-  const [reportNotif, setReportNotif] = useState(true);
-  const [alertNotif, setAlertNotif] = useState(true);
+  const [language, setLanguage] = useState('ru') // Начальное значение для SSR
+  const [timezone, setTimezone] = useState('UTC+3')
+  const [dateFormat, setDateFormat] = useState('DD.MM.YYYY')
+  const [timeFormat, setTimeFormat] = useState('24h')
+  const [emailNotif, setEmailNotif] = useState(true)
+  const [pushNotif, setPushNotif] = useState(false)
+  const [reportNotif, setReportNotif] = useState(true)
+  const [alertNotif, setAlertNotif] = useState(true)
 
   // Обновляем язык из cookie при монтировании (только на клиенте)
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const currentLocale = getCurrentLocale();
-      setLanguage(currentLocale);
+      const currentLocale = getCurrentLocale()
+      setLanguage(currentLocale)
     }
-  }, []);
+  }, [])
 
-  const toggle = (stateSetter, currentValue) => () => stateSetter(!currentValue);
+  const toggle = (stateSetter, currentValue) => () => stateSetter(!currentValue)
 
-  const changeLanguage = (newLocale) => {
+  const changeLanguage = newLocale => {
     // Только меняем локальное состояние, без сохранения в cookie
     // Сохранение произойдет только при нажатии кнопки "Сохранить"
-    setLanguage(newLocale);
-  };
+    setLanguage(newLocale)
+  }
 
   const handleSave = () => {
     startTransition(() => {
       // Сохраняем язык в cookie
-      document.cookie = `NEXT_LOCALE=${language}; path=/; max-age=31536000`;
-      
+      document.cookie = `NEXT_LOCALE=${language}; path=/; max-age=31536000`
+
       // Обновляем страницу для применения изменений
-      router.refresh();
-    });
-  };
+      router.refresh()
+    })
+  }
 
   return (
     <div className={styles.container}>
-
       <div className={`${styles.card} ${styles.fullWidth}`}>
         <div className={styles.cardHeader}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
             <path d="M2 12h20" />
@@ -67,12 +73,16 @@ export default function ProfileSettings() {
         <div className={styles.cardBody}>
           <div className={styles.formGroup}>
             <label>{t('localization.language')}</label>
-            <button 
-              className={styles.combobox} 
-              onClick={() => changeLanguage(language === 'ru' ? 'en' : 'ru')}
-            >
+            <button className={styles.combobox} onClick={() => changeLanguage(language === 'ru' ? 'en' : 'ru')}>
               <span>{language === 'ru' ? t('localization.ru') : t('localization.en')}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -81,16 +91,35 @@ export default function ProfileSettings() {
             <label>{t('localization.timezone')}</label>
             <button className={styles.combobox} onClick={() => setTimezone(timezone === 'UTC+3' ? 'UTC+0' : 'UTC+3')}>
               <span>{timezone}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
           </div>
           <div className={styles.formGroup}>
             <label>{t('localization.dateFormat')}</label>
-            <button className={styles.combobox} onClick={() => setDateFormat(dateFormat === 'DD.MM.YYYY' ? 'MM/DD/YYYY' : 'DD.MM.YYYY')}>
-              <span>{dateFormat} ({t('localization.datePreview')})</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+            <button
+              className={styles.combobox}
+              onClick={() => setDateFormat(dateFormat === 'DD.MM.YYYY' ? 'MM/DD/YYYY' : 'DD.MM.YYYY')}
+            >
+              <span>
+                {dateFormat} ({t('localization.datePreview')})
+              </span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -99,7 +128,14 @@ export default function ProfileSettings() {
             <label>{t('localization.timeFormat')}</label>
             <button className={styles.combobox} onClick={() => setTimeFormat(timeFormat === '24h' ? '12h' : '24h')}>
               <span>{timeFormat === '24h' ? t('localization.time24') : t('localization.time12')}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
@@ -165,15 +201,10 @@ export default function ProfileSettings() {
       </div> */}
 
       <div className={styles.saveSection}>
-        <button 
-          className={styles.saveButton} 
-          onClick={handleSave}
-          disabled={isPending}
-        >
+        <button className={styles.saveButton} onClick={handleSave} disabled={isPending}>
           {isPending ? t('saving') : t('save')}
         </button>
       </div>
-
     </div>
-  );
+  )
 }

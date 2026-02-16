@@ -177,7 +177,7 @@ class TeamService {
       ...getAuthParams(),
       data: JSON.stringify(updateData),
     })
-    
+
     return checkError(await $api.post(`/car/${c_id}`, body))
   }
 
@@ -372,10 +372,7 @@ class TeamService {
   async getCarInviteCodes(c_id: string): Promise<Record<string, any>> {
     const teamResponse = await this.getTeam(c_id)
     const rawCar = teamResponse.data.data?.car
-    console.log(rawCar, 'rawCar')
-
     const team = this.resolveCar(rawCar, c_id)
-    console.log(team, 'team')
 
     if (team) {
       const details = (team.c_details || team.details) as Record<string, unknown> | undefined

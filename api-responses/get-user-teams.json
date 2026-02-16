@@ -6,9 +6,7 @@
       "36": {
         "c_id": "36",
         "cm_id": "75",
-        "u_id": [
-          "424"
-        ],
+        "u_id": ["424"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "123",
@@ -20,9 +18,7 @@
       "37": {
         "c_id": "37",
         "cm_id": "75",
-        "u_id": [
-          "430"
-        ],
+        "u_id": ["430"],
         "u_d_id": null,
         "seats": "4",
         "registration_plate": "a123bccc",
@@ -34,9 +30,7 @@
       "38": {
         "c_id": "38",
         "cm_id": "19890",
-        "u_id": [
-          "431"
-        ],
+        "u_id": ["431"],
         "u_d_id": null,
         "seats": "6",
         "registration_plate": "123123",
@@ -48,9 +42,7 @@
       "39": {
         "c_id": "39",
         "cm_id": "75",
-        "u_id": [
-          "432"
-        ],
+        "u_id": ["432"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "1234443",
@@ -62,9 +54,7 @@
       "40": {
         "c_id": "40",
         "cm_id": "75",
-        "u_id": [
-          "433"
-        ],
+        "u_id": ["433"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "12342242",
@@ -76,9 +66,7 @@
       "41": {
         "c_id": "41",
         "cm_id": "75",
-        "u_id": [
-          "437"
-        ],
+        "u_id": ["437"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "123dfr",
@@ -90,9 +78,7 @@
       "42": {
         "c_id": "42",
         "cm_id": "75",
-        "u_id": [
-          "438"
-        ],
+        "u_id": ["438"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "124tre",
@@ -104,9 +90,7 @@
       "43": {
         "c_id": "43",
         "cm_id": "75",
-        "u_id": [
-          "440"
-        ],
+        "u_id": ["440"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "54325424",
@@ -118,9 +102,7 @@
       "44": {
         "c_id": "44",
         "cm_id": "75",
-        "u_id": [
-          "441"
-        ],
+        "u_id": ["441"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "1234",
@@ -132,9 +114,7 @@
       "45": {
         "c_id": "45",
         "cm_id": "75",
-        "u_id": [
-          "442"
-        ],
+        "u_id": ["442"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "ab123c",
@@ -146,9 +126,7 @@
       "46": {
         "c_id": "46",
         "cm_id": "75",
-        "u_id": [
-          "444"
-        ],
+        "u_id": ["444"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "1235555",
@@ -160,9 +138,7 @@
       "47": {
         "c_id": "47",
         "cm_id": "75",
-        "u_id": [
-          "447"
-        ],
+        "u_id": ["447"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "12332221d",
@@ -174,9 +150,7 @@
       "48": {
         "c_id": "48",
         "cm_id": "75",
-        "u_id": [
-          "448"
-        ],
+        "u_id": ["448"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "sda2123",
@@ -188,9 +162,7 @@
       "49": {
         "c_id": "49",
         "cm_id": "75",
-        "u_id": [
-          "450"
-        ],
+        "u_id": ["450"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "fd342",
@@ -202,9 +174,7 @@
       "50": {
         "c_id": "50",
         "cm_id": "75",
-        "u_id": [
-          "453"
-        ],
+        "u_id": ["453"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "123efg",
@@ -216,9 +186,7 @@
       "51": {
         "c_id": "51",
         "cm_id": "75",
-        "u_id": [
-          "454"
-        ],
+        "u_id": ["454"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "a123aa",
@@ -230,9 +198,7 @@
       "52": {
         "c_id": "52",
         "cm_id": "75",
-        "u_id": [
-          "455"
-        ],
+        "u_id": ["455"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "654y",
@@ -244,9 +210,7 @@
       "53": {
         "c_id": "53",
         "cm_id": "75",
-        "u_id": [
-          "457"
-        ],
+        "u_id": ["457"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "77",
@@ -258,9 +222,7 @@
       "54": {
         "c_id": "54",
         "cm_id": "75",
-        "u_id": [
-          "459"
-        ],
+        "u_id": ["459"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "re546g",
@@ -272,9 +234,7 @@
       "55": {
         "c_id": "55",
         "cm_id": "75",
-        "u_id": [
-          "601"
-        ],
+        "u_id": ["601"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "А777АА77",
@@ -286,9 +246,7 @@
       "56": {
         "c_id": "56",
         "cm_id": "75",
-        "u_id": [
-          "608"
-        ],
+        "u_id": ["608"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "ergg1234",
@@ -300,9 +258,7 @@
       "57": {
         "c_id": "57",
         "cm_id": "75",
-        "u_id": [
-          "609"
-        ],
+        "u_id": ["609"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "hjfgerge54erg",
@@ -314,9 +270,7 @@
       "58": {
         "c_id": "58",
         "cm_id": "75",
-        "u_id": [
-          "610"
-        ],
+        "u_id": ["610"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "efgwrehyt76554",
@@ -328,9 +282,7 @@
       "59": {
         "c_id": "59",
         "cm_id": "75",
-        "u_id": [
-          "611"
-        ],
+        "u_id": ["611"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "sdf213asd",
@@ -342,9 +294,7 @@
       "60": {
         "c_id": "60",
         "cm_id": "75",
-        "u_id": [
-          "612"
-        ],
+        "u_id": ["612"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "122aaa",
@@ -356,9 +306,7 @@
       "61": {
         "c_id": "61",
         "cm_id": "75",
-        "u_id": [
-          "613"
-        ],
+        "u_id": ["613"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "122aab",
@@ -370,9 +318,7 @@
       "62": {
         "c_id": "62",
         "cm_id": "120",
-        "u_id": [
-          "641"
-        ],
+        "u_id": ["641"],
         "u_d_id": null,
         "seats": "4",
         "registration_plate": "p123pg78",
@@ -384,9 +330,7 @@
       "63": {
         "c_id": "63",
         "cm_id": null,
-        "u_id": [
-          "651"
-        ],
+        "u_id": ["651"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "111111111111111",
@@ -398,9 +342,7 @@
       "64": {
         "c_id": "64",
         "cm_id": null,
-        "u_id": [
-          "651"
-        ],
+        "u_id": ["651"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "111111111111122",
@@ -412,9 +354,7 @@
       "65": {
         "c_id": "65",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "315469876516487",
@@ -426,9 +366,7 @@
       "66": {
         "c_id": "66",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "844694654165447",
@@ -440,9 +378,7 @@
       "67": {
         "c_id": "67",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "894986469486146",
@@ -454,9 +390,7 @@
       "68": {
         "c_id": "68",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "946984964136984",
@@ -468,9 +402,7 @@
       "69": {
         "c_id": "69",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "651654565165411",
@@ -482,9 +414,7 @@
       "70": {
         "c_id": "70",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061190555",
@@ -496,9 +426,7 @@
       "71": {
         "c_id": "71",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061189672",
@@ -510,9 +438,7 @@
       "72": {
         "c_id": "72",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061188765",
@@ -524,9 +450,7 @@
       "73": {
         "c_id": "73",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "555555555555555",
@@ -538,9 +462,7 @@
       "74": {
         "c_id": "74",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "8612230611887654c24c86eff98c26b45ff1c24bc2c1004e4e8deec2a769907528fdf6c45c1e500",
@@ -552,9 +474,7 @@
       "75": {
         "c_id": "75",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061188765b7498c5835b438c981a6764d2f1752aa588a5fdb4c573837f3e93d5e2877046f",
@@ -566,9 +486,7 @@
       "76": {
         "c_id": "76",
         "cm_id": null,
-        "u_id": [
-          "716"
-        ],
+        "u_id": ["716"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "86122306118876533987f97f3aca54fa6137069f1df004e01025906416fa4b490dea8020c85a70b",
@@ -580,9 +498,7 @@
       "77": {
         "c_id": "77",
         "cm_id": null,
-        "u_id": [
-          "716"
-        ],
+        "u_id": ["716"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "8612230611896729d4b2b427dc4cf4a367f2bd077a4d71fd418cf87d71c1292c93dc236fba22e3d",
@@ -594,9 +510,7 @@
       "78": {
         "c_id": "78",
         "cm_id": null,
-        "u_id": [
-          "522"
-        ],
+        "u_id": ["522"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061190555fa403129fa0bac7e06daa84a72de9c19cbe72467accfecd037b4acbe1b63a3e5",
@@ -608,9 +522,7 @@
       "79": {
         "c_id": "79",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "8612230611905559acfddcac082147b2aa1b8ad88af4a06743e953e4524b3bb67b8493ad2e0916d",
@@ -622,9 +534,7 @@
       "80": {
         "c_id": "80",
         "cm_id": null,
-        "u_id": [
-          "667"
-        ],
+        "u_id": ["667"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "35223593668a85d9bddb739c7463ff1f89521d1e61446213478e4b00fdac49356dcf5e6ed49",
@@ -636,9 +546,7 @@
       "81": {
         "c_id": "81",
         "cm_id": null,
-        "u_id": [
-          "770"
-        ],
+        "u_id": ["770"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061190555f229f1673c225543f0b9640d37ee0f22e4aeae0646aface1634e7980254f69d2",
@@ -650,9 +558,7 @@
       "82": {
         "c_id": "82",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "795076839876b2e8b65ab422ea5a143a0f8ef1f3815dfe693a6705e822d97150cee0e4fa38b",
@@ -664,9 +570,7 @@
       "83": {
         "c_id": "83",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "60251032714ce79f37b3a66ad6275c980db3e68d70a3f897f1e60cc164f2ebc60165f397e74",
@@ -678,9 +582,7 @@
       "84": {
         "c_id": "84",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "335075508327f91ab31cf4447ba44ae2754d4edc7978daa6aecbfd7f9065cd72a11697beb95",
@@ -692,9 +594,7 @@
       "85": {
         "c_id": "85",
         "cm_id": null,
-        "u_id": [
-          "735"
-        ],
+        "u_id": ["735"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "8612230611905558fb6c6ade6e610ef8ce6e03b7eb893802fd9e7192f55fca1ca2db7a21511ff1c",
@@ -706,9 +606,7 @@
       "86": {
         "c_id": "86",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "69350354333f898b1457ea5cc32beb007a2748b66c333dcc6e36dc9c825cabab2eaef74c861",
@@ -720,9 +618,7 @@
       "87": {
         "c_id": "87",
         "cm_id": null,
-        "u_id": [
-          "779"
-        ],
+        "u_id": ["779"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "10",
@@ -734,9 +630,7 @@
       "88": {
         "c_id": "88",
         "cm_id": null,
-        "u_id": [
-          "780"
-        ],
+        "u_id": ["780"],
         "u_d_id": "780",
         "seats": "1",
         "registration_plate": "999",
@@ -748,9 +642,7 @@
       "89": {
         "c_id": "89",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "602510327068335b59a5badf5182e4f49bb9771f9956eaefb505e419b3e06f2a0d2f7812e4d",
@@ -762,9 +654,7 @@
       "90": {
         "c_id": "90",
         "cm_id": null,
-        "u_id": [
-          "712"
-        ],
+        "u_id": ["712"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "6935035294988c7be9355239294d7932ccafcf38c657f3d8ec57cca36c868e58ee0f048b63d",
@@ -776,9 +666,7 @@
       "91": {
         "c_id": "91",
         "cm_id": null,
-        "u_id": [
-          "787"
-        ],
+        "u_id": ["787"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "69350352949d9530071776ddf30693c636b0695baf03fcfdf5ebd31e3ac4e1252ec86b4fe8b",
@@ -790,9 +678,7 @@
       "92": {
         "c_id": "92",
         "cm_id": null,
-        "u_id": [
-          "787"
-        ],
+        "u_id": ["787"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "693503529499352fe5d8ab7a21a15e327ebe7fb523b2962a8892dd5f6b4c59676968ea9e2f7",
@@ -804,9 +690,7 @@
       "93": {
         "c_id": "93",
         "cm_id": null,
-        "u_id": [
-          "788"
-        ],
+        "u_id": ["788"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "asyu5e5e",
@@ -818,9 +702,7 @@
       "94": {
         "c_id": "94",
         "cm_id": "19890",
-        "u_id": [
-          "790"
-        ],
+        "u_id": ["790"],
         "u_d_id": null,
         "seats": "9",
         "registration_plate": "321",
@@ -832,9 +714,7 @@
       "95": {
         "c_id": "95",
         "cm_id": "19890",
-        "u_id": [
-          "795"
-        ],
+        "u_id": ["795"],
         "u_d_id": null,
         "seats": "4",
         "registration_plate": "8j",
@@ -846,9 +726,7 @@
       "96": {
         "c_id": "96",
         "cm_id": "19890",
-        "u_id": [
-          "800"
-        ],
+        "u_id": ["800"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "09gh20pbv2rpg1",
@@ -860,9 +738,7 @@
       "97": {
         "c_id": "97",
         "cm_id": "19890",
-        "u_id": [
-          "801"
-        ],
+        "u_id": ["801"],
         "u_d_id": "801",
         "seats": "1",
         "registration_plate": "35697ioj5hwrt",
@@ -874,9 +750,7 @@
       "98": {
         "c_id": "98",
         "cm_id": "19890",
-        "u_id": [
-          "803"
-        ],
+        "u_id": ["803"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "b1254try",
@@ -888,9 +762,7 @@
       "99": {
         "c_id": "99",
         "cm_id": "19890",
-        "u_id": [
-          "804"
-        ],
+        "u_id": ["804"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "t214w",
@@ -902,9 +774,7 @@
       "100": {
         "c_id": "100",
         "cm_id": null,
-        "u_id": [
-          "793"
-        ],
+        "u_id": ["793"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061190555e271dd10d825d53d39a5136a306782f0a9785358813e37d7e5a61260c4e5e229",
@@ -916,9 +786,7 @@
       "101": {
         "c_id": "101",
         "cm_id": "19890",
-        "u_id": [
-          "806"
-        ],
+        "u_id": ["806"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "12903",
@@ -930,9 +798,7 @@
       "102": {
         "c_id": "102",
         "cm_id": "19890",
-        "u_id": [
-          "807"
-        ],
+        "u_id": ["807"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "tg312rje55ju6sh3",
@@ -944,9 +810,7 @@
       "103": {
         "c_id": "103",
         "cm_id": "19890",
-        "u_id": [
-          "808"
-        ],
+        "u_id": ["808"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "g32es",
@@ -958,9 +822,7 @@
       "104": {
         "c_id": "104",
         "cm_id": "19890",
-        "u_id": [
-          "809"
-        ],
+        "u_id": ["809"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "t43y5u676tr",
@@ -972,9 +834,7 @@
       "105": {
         "c_id": "105",
         "cm_id": "19890",
-        "u_id": [
-          "810"
-        ],
+        "u_id": ["810"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "g23ey53u7r5uk74",
@@ -986,9 +846,7 @@
       "106": {
         "c_id": "106",
         "cm_id": "19890",
-        "u_id": [
-          "811"
-        ],
+        "u_id": ["811"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "MMMMMMMMMMMMFFFFFFFHHHHH!!!!!!!!",
@@ -1000,9 +858,7 @@
       "107": {
         "c_id": "107",
         "cm_id": "19890",
-        "u_id": [
-          "812"
-        ],
+        "u_id": ["812"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "eghweh34jj",
@@ -1014,9 +870,7 @@
       "108": {
         "c_id": "108",
         "cm_id": "19890",
-        "u_id": [
-          "813"
-        ],
+        "u_id": ["813"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "tgr23ujj3jr",
@@ -1028,9 +882,7 @@
       "109": {
         "c_id": "109",
         "cm_id": "19890",
-        "u_id": [
-          "814"
-        ],
+        "u_id": ["814"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "3y2u6whe",
@@ -1058,9 +910,7 @@
       "110": {
         "c_id": "110",
         "cm_id": "19890",
-        "u_id": [
-          "815"
-        ],
+        "u_id": ["815"],
         "u_d_id": null,
         "seats": "1",
         "registration_plate": "refsd3",
@@ -1095,9 +945,7 @@
       "111": {
         "c_id": "111",
         "cm_id": null,
-        "u_id": [
-          "888"
-        ],
+        "u_id": ["888"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "861223061190555cce94312874f1d86e51ce26774c852b2543a914fd7e97dd8c35dce37d3a7856d",
@@ -1109,9 +957,7 @@
       "112": {
         "c_id": "112",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQSO1U",
@@ -1123,9 +969,7 @@
       "113": {
         "c_id": "113",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQWMFI",
@@ -1137,9 +981,7 @@
       "114": {
         "c_id": "114",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQXE7W",
@@ -1151,9 +993,7 @@
       "115": {
         "c_id": "115",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQY1FW",
@@ -1165,9 +1005,7 @@
       "116": {
         "c_id": "116",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQZJ1U",
@@ -1179,9 +1017,7 @@
       "117": {
         "c_id": "117",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFQZU5A",
@@ -1193,9 +1029,7 @@
       "118": {
         "c_id": "118",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFR6SGE",
@@ -1207,9 +1041,7 @@
       "119": {
         "c_id": "119",
         "cm_id": null,
-        "u_id": [
-          "893"
-        ],
+        "u_id": ["893"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFRGXJH",
@@ -1221,9 +1053,7 @@
       "120": {
         "c_id": "120",
         "cm_id": null,
-        "u_id": [
-          "895"
-        ],
+        "u_id": ["895"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFV09ID",
@@ -1235,9 +1065,7 @@
       "121": {
         "c_id": "121",
         "cm_id": null,
-        "u_id": [
-          "896"
-        ],
+        "u_id": ["896"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFV7S7H",
@@ -1249,9 +1077,7 @@
       "122": {
         "c_id": "122",
         "cm_id": null,
-        "u_id": [
-          "897"
-        ],
+        "u_id": ["897"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKFVPTBZ",
@@ -1263,9 +1089,7 @@
       "123": {
         "c_id": "123",
         "cm_id": null,
-        "u_id": [
-          "904"
-        ],
+        "u_id": ["904"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKJYP9TK",
@@ -1277,9 +1101,7 @@
       "124": {
         "c_id": "124",
         "cm_id": null,
-        "u_id": [
-          "906"
-        ],
+        "u_id": ["906"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKK0CKSJ",
@@ -1291,9 +1113,7 @@
       "125": {
         "c_id": "125",
         "cm_id": null,
-        "u_id": [
-          "908"
-        ],
+        "u_id": ["908"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKA8S2Y",
@@ -1305,9 +1125,7 @@
       "126": {
         "c_id": "126",
         "cm_id": null,
-        "u_id": [
-          "909"
-        ],
+        "u_id": ["909"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKAT9QI",
@@ -1319,9 +1137,7 @@
       "127": {
         "c_id": "127",
         "cm_id": null,
-        "u_id": [
-          "910"
-        ],
+        "u_id": ["910"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKAV8HI",
@@ -1333,9 +1149,7 @@
       "128": {
         "c_id": "128",
         "cm_id": null,
-        "u_id": [
-          "911"
-        ],
+        "u_id": ["911"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKAXZ2P",
@@ -1347,9 +1161,7 @@
       "129": {
         "c_id": "129",
         "cm_id": null,
-        "u_id": [
-          "913"
-        ],
+        "u_id": ["913"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKB6X6W",
@@ -1361,9 +1173,7 @@
       "130": {
         "c_id": "130",
         "cm_id": null,
-        "u_id": [
-          "914"
-        ],
+        "u_id": ["914"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKBA7ZG",
@@ -1375,9 +1185,7 @@
       "131": {
         "c_id": "131",
         "cm_id": null,
-        "u_id": [
-          "915"
-        ],
+        "u_id": ["915"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKBAW9N",
@@ -1389,9 +1197,7 @@
       "132": {
         "c_id": "132",
         "cm_id": null,
-        "u_id": [
-          "905"
-        ],
+        "u_id": ["905"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKKBUTSG",
@@ -1403,9 +1209,7 @@
       "133": {
         "c_id": "133",
         "cm_id": null,
-        "u_id": [
-          "916"
-        ],
+        "u_id": ["916"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLI6KNY",
@@ -1417,9 +1221,7 @@
       "134": {
         "c_id": "134",
         "cm_id": null,
-        "u_id": [
-          "917"
-        ],
+        "u_id": ["917"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLI9XS5",
@@ -1431,9 +1233,7 @@
       "135": {
         "c_id": "135",
         "cm_id": null,
-        "u_id": [
-          "918"
-        ],
+        "u_id": ["918"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLIKGM1",
@@ -1445,9 +1245,7 @@
       "136": {
         "c_id": "136",
         "cm_id": null,
-        "u_id": [
-          "919"
-        ],
+        "u_id": ["919"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLIP7KP",
@@ -1459,9 +1257,7 @@
       "137": {
         "c_id": "137",
         "cm_id": null,
-        "u_id": [
-          "921"
-        ],
+        "u_id": ["921"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLIYI7C",
@@ -1473,9 +1269,7 @@
       "138": {
         "c_id": "138",
         "cm_id": null,
-        "u_id": [
-          "922"
-        ],
+        "u_id": ["922"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLJ6UMN",
@@ -1487,9 +1281,7 @@
       "139": {
         "c_id": "139",
         "cm_id": null,
-        "u_id": [
-          "920"
-        ],
+        "u_id": ["920"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLJMZZJ",
@@ -1504,9 +1296,7 @@
       "140": {
         "c_id": "140",
         "cm_id": null,
-        "u_id": [
-          "920"
-        ],
+        "u_id": ["920"],
         "u_d_id": null,
         "seats": "0",
         "registration_plate": "TEAM-MKLJO7E2",

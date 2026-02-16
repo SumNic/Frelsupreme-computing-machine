@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0,0,0,0.4);
+  background-color: rgba(0, 0, 0, 0.4);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -14,7 +14,7 @@
   padding: 1.5rem;
   max-width: 400px;
   width: 100%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .modal h3 {
@@ -94,11 +94,11 @@
   font-size: 0.75rem;
 }
 
-@media (max-width:480px) {
-  .inlineFields{
+@media (max-width: 480px) {
+  .inlineFields {
     display: inline;
   }
-  .modal{
+  .modal {
     width: 90%;
   }
 }
