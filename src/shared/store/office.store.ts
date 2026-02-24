@@ -8,6 +8,7 @@ import { useUserStore } from './user.store'
 import { useTeamStore } from './team.store'
 import { TUserDetails } from '../types/user.types'
 import { TGetManagerBucketsEventsRequest, TGetManagerBucketsResponse } from '../types/api.types'
+import { WORKDAY_END_HOUR, WORKDAY_START_HOUR } from '../config/office.config'
 
 interface TState {
   queryEvents: {
@@ -613,9 +614,6 @@ type TDetailRule = TUserDetails & {
   }
 }
 
-const WORKDAY_START_HOUR = 0
-const WORKDAY_END_HOUR = 24
-
 function getWorkdayRangeMs(timestampMs: number) {
   const d = new Date(timestampMs)
   const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), WORKDAY_START_HOUR).getTime()
@@ -707,8 +705,16 @@ const calculateTotalDurationForWeek = (events: TEventDocument[]): number => {
   return Math.round(totalDuration)
 }
 
+function getIdleGapMs() {
+  if (typeof window === 'undefined') return 10 * 60 * 1000
+  const raw = localStorage.getItem('office_settings_idleTimeout')
+  const minutes = raw != null && raw !== '' ? Number(raw) : NaN
+  if (!Number.isFinite(minutes) || minutes <= 0) return 10 * 60 * 1000
+  return minutes * 60 * 1000
+}
+
 function calculateIdleTimeForRange(events: TEventDocument[], rangeStartMs: number, rangeEndMs: number) {
-  const idleGapMs = 5 * 60 * 1000
+  const idleGapMs = getIdleGapMs()
 
   const rangeEvents = events
     .filter(event => {

@@ -6,7 +6,6 @@ import UserDropdown from './UserDropdown'
 import Header from '@/components/common/Header'
 import DateRangeDropdown from '../common/DateRangeDropdown'
 import TeamSelector from './TeamSelector'
-import { SubscriptionBanner } from '@/components/common/SubscriptionBanner'
 import { useUserStore } from '@/shared/store/user.store'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
@@ -91,7 +90,6 @@ export default function OfficeHeader() {
 
   return (
     <>
-      <SubscriptionBanner />
       <Header logoLink={logoLink}>
         <TeamSelector />
         <DateRangeDropdown dateRange={range} onDateRangeChange={chooseEventsRange} />

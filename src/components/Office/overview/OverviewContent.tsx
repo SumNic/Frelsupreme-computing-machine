@@ -87,7 +87,7 @@ export default function OverviewContent() {
         </svg>
       ),
       title: t('avgProductivity'),
-      value: averageProductivity + '%',
+      value: (averageProductivity || 0) + '%',
       change: null,
     },
     {
@@ -305,15 +305,15 @@ export default function OverviewContent() {
           </div>
           <div className={styles.productivityItems}>
             <div className={styles.productivityItem}>
-              <span className={`${styles.productivity} ${styles.high}`}>{averageProductivity}%</span>
+              <span className={`${styles.productivity} ${styles.high}`}>{averageProductivity || 0}%</span>
               <span className={styles.productivityTitle}>{t('productive')}</span>
             </div>
             <div className={styles.productivityItem}>
-              <span className={`${styles.productivity} ${styles.medium}`}>{averageNeutral}%</span>
+              <span className={`${styles.productivity} ${styles.medium}`}>{averageNeutral || 0}%</span>
               <span className={styles.productivityTitle}>{t('neutral')}</span>
             </div>
             <div className={styles.productivityItem}>
-              <span className={`${styles.productivity} ${styles.low}`}>{averageDistracting}%</span>
+              <span className={`${styles.productivity} ${styles.low}`}>{averageDistracting || 0}%</span>
               <span className={styles.productivityTitle}>{t('distracting')}</span>
             </div>
           </div>

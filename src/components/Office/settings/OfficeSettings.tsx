@@ -1,12 +1,40 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useEffect, useState } from 'react'
 import styles from './OfficeSettings.module.css'
 import Categorization from './Categorization'
 import CarInviteCode from '../CarInviteCode'
 
+type GeneralSettingKey = 'idleTimeout' | 'screenshotTimeout' | 'storagePeriod'
+
 export default function OfficeSettings() {
   const t = useTranslations()
+  const [generalSettings, setGeneralSettings] = useState({
+    idleTimeout: '10',
+    screenshotTimeout: '10',
+    storagePeriod: '10',
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const next = { ...generalSettings }
+    ;(['idleTimeout', 'screenshotTimeout', 'storagePeriod'] as const).forEach(key => {
+      const stored = localStorage.getItem(`office_settings_${key}`)
+      if (stored !== null && stored !== '') {
+        next[key] = stored
+      }
+    })
+    setGeneralSettings(next)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleGeneralSettingChange = (key: GeneralSettingKey, value: string) => {
+    setGeneralSettings(prev => ({ ...prev, [key]: value }))
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`office_settings_${key}`, value)
+    }
+  }
 
   return (
     <div className={styles.settingsOverview}>
@@ -38,14 +66,21 @@ export default function OfficeSettings() {
         <div className={styles.settingContent}>
           <h3>{t('settings.general.title')}</h3>
           <div className={styles.settingOptions}>
-            {['idleTimeout', 'screenshotTimeout', 'storagePeriod'].map(key => (
+            {(['idleTimeout', 'screenshotTimeout', 'storagePeriod'] as const).map(key => (
               <div key={key} className={styles.settingToggleItem}>
                 <div className={styles.toggleInfo}>
                   <h4>{t(`settings.general.options.${key}.title`)}</h4>
                   <p>{t(`settings.general.options.${key}.description`)}</p>
                 </div>
                 <div className={styles.settingInputGroup}>
-                  <input className={styles.settingNumber} type="number" defaultValue="10" />
+                  <input
+                    className={styles.settingNumber}
+                    type="number"
+                    value={generalSettings[key]}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      handleGeneralSettingChange(key, e.target.value)
+                    }
+                  />
                 </div>
               </div>
             ))}

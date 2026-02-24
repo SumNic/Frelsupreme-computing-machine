@@ -146,15 +146,21 @@
   },
   "subscription": {
     "expiringWarning": "Your subscription expires in {days} days. Renew to keep access.",
+    "trialExpiringWarning": "Your free trial ends in {days} days. Activate a subscription to keep access.",
     "expiringSoon": "Subscription expires in {days} days!",
     "renewNow": "Renew Now",
+    "activateSubscription": "Activate Subscription",
     "expired": "Subscription Expired. Access Restricted",
     "expiredMessage": "Please renew your subscription to continue.",
+    "checkingStatus": "Checking subscription status...",
     "paySubscription": "Pay for Subscription",
     "contactAdmin": "Contact team administrator",
     "learnMore": "Learn More",
     "blockedMessage": "An active subscription is required to access the system.",
-    "blockedMessageManager": "Team subscription has expired. Contact your team administrator to renew the subscription."
+    "blockedMessageManager": "Team subscription has expired. Contact your team administrator to renew the subscription.",
+    "paymentCheckInProgress": "Checking payment status...",
+    "paymentSucceeded": "Payment confirmed. Subscription updated.",
+    "paymentFailed": "Payment was not confirmed. Check the payment status and try again."
   },
   "teamSetup": {
     "title": "Team Setup",

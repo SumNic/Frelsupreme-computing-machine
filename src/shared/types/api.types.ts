@@ -86,6 +86,9 @@ export type TGetUserSubscriptionResponse = {
 
 export type TCreateSubscriptionRequest = {
   tariff: string
+  start_date?: string
+  end_date?: string
+  auto_renew?: '0' | '1'
 }
 export type TCreateSubscriptionResponse = {
   data: {
@@ -93,15 +96,47 @@ export type TCreateSubscriptionResponse = {
   }
 }
 
+export type TEditSubscriptionRequest = {
+  subs_id: string
+  tariff?: string
+  start_date?: string
+  end_date?: string
+  auto_renew?: '0' | '1'
+}
+
+export type TEditSubscriptionResponse = {
+  data?: any
+}
+
+export type TDeleteSubscriptionResponse = {
+  data?: any
+}
+
 export type TCreatePaymentRequest = {
   subs_id: string
   sum: string
   currency?: string
   payment_service?: string
+  payment_way?: number
+  appUrl?: string
 }
 export type TCreatePaymentResponse = {
   confirmation_url: string
   p_id: number
+}
+
+export type TPayment = {
+  p_id: string | number
+  payment_status: string | number
+  subs_id?: string,
+  sum: string,
+  currency: string
+}
+
+export type TGetPaymentResponse = {
+  data: {
+    payment: TPayment[]
+  }
 }
 
 export type TGetManagerWorkersRequest = {

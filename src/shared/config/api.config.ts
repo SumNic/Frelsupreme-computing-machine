@@ -1,4 +1,4 @@
-export const DOMAIN = 'http://188.225.44.153:5700/api/1'
+export const DOMAIN = process.env.NEXT_PUBLIC_GFPS_API_URL
 
 export const Endpoints = {
   workers: '/manager/workers',

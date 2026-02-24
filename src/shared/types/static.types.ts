@@ -8,6 +8,7 @@ export type TSubscriptionStatuses = Record<
 export type TTariffDurationClasses = Record<
   string,
   {
-    [lang: string]: string
+    [lang: string]: string | undefined
+    duration_sec?: string
   }
 >

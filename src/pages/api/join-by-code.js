@@ -5,7 +5,8 @@
  * Пробуем JSON-тело (как у основного API /user, /car), затем form-urlencoded.
  */
 
-const AW_TEMPLATE_URL = 'https://ibronevik.ru/taxi/c/aw/api/v1/query/template/1/'
+const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
+const AW_TEMPLATE_URL = `${IBRONEVIK_AW_ROOT?.replace(/\/$/, '')}/api/v1/query/template/1/`
 
 function log(prefix, ...args) {
   console.log(`[join-by-code ${prefix}]`, ...args)

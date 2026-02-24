@@ -3,6 +3,31 @@
   margin: 0 auto;
 }
 
+.paymentStatusBanner {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.paymentStatusSuccess {
+  background: #ecfdf3;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.paymentStatusError {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.paymentStatusChecking {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e40af;
+}
+
 .teamInfo {
   background: #f7fafc;
   border: 1px solid #e2e8f0;

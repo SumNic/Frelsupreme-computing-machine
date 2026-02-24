@@ -61,6 +61,7 @@ export const useStaticStore = create(
 
           console.log('[getSiteStatic] Полученные данные:', data.data.data)
           console.log('[getSiteStatic] cities в ответе:', data.data.data?.cities)
+          console.log('[getSiteStatic] tariff_duration_classes в ответе:', data.data.data?.tariff_duration_classes)
 
           set({ ...data.data.data })
 

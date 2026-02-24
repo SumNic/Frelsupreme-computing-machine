@@ -6,6 +6,7 @@ import {
   TCreateSubscriptionResponse,
   TEditUserRequest,
   TEditUserResponse,
+  TGetPaymentResponse,
   TGetUserResponse,
   TGetUserSubscriptionResponse,
   TLoginRequest,
@@ -18,8 +19,10 @@ import {
 } from '../types/api.types'
 import { TUser } from '../types/user.types'
 
+const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
+
 const $api = axios.create({
-  baseURL: 'https://ibronevik.ru/taxi/c/aw/api/v1',
+  baseURL: `${IBRONEVIK_AW_ROOT?.replace(/\/$/, '')}/api/v1`,
   withCredentials: false, // По умолчанию false, чтобы избежать CORS ошибок
   headers: {
     'Content-Type': 'application/x-www-form-urlencoded',
@@ -270,6 +273,7 @@ class ApiService {
     }
     if (u_id) data.u_id = u_id
     if (subs_id) data.subs_id = subs_id
+    
     return checkError(await $api.post<TGetUserSubscriptionResponse>('/subscription/get', data))
   }
 
@@ -283,21 +287,53 @@ class ApiService {
     )
   }
 
-  async createPayment(sendData: TCreatePaymentRequest) {
+  async updateUserSubscription(subs_id: string, end_date: string) {   
+    const data: any = {
+      "{$subs_id}": subs_id,
+      "{$end_date}": end_date
+    }
+     
     return checkError(
-      await $api.post<{ data: TCreatePaymentResponse }>('/payment/create', {
-        data: JSON.stringify(sendData),
+      await $api.post<TGetUserSubscriptionResponse>('/query/template/2', {
+        data: JSON.stringify(data),
         token: localStorage.getItem('token'),
         u_hash: localStorage.getItem('u_hash'),
       })
     )
   }
 
-  async getPaymentsList() {
+  async deleteSubscriptionBySubsId(subs_id: string) {
+    const data: any = {
+      "{$subs_id}": subs_id,
+    }
+
     return checkError(
-      await $api.post('/payment/get', {
+      await $api.post<TGetUserSubscriptionResponse>('/query/template/5', {
+        data: JSON.stringify(data),
         token: localStorage.getItem('token'),
         u_hash: localStorage.getItem('u_hash'),
+      })
+    )
+  }
+
+  async createPayment(sendData: TCreatePaymentRequest) {
+    const { appUrl, ...paymentData } = sendData
+    return checkError(
+      await $api.post<{ data: TCreatePaymentResponse }>('/payment/create', {
+        data: JSON.stringify(paymentData),
+        ...(appUrl ? { appUrl } : {}),
+        token: localStorage.getItem('token'),
+        u_hash: localStorage.getItem('u_hash'),
+      })
+    )
+  }
+
+  async getPayments(p_id?: string | number) {
+    return checkError(
+      await $api.post<TGetPaymentResponse>('/payment/get', {
+        token: localStorage.getItem('token'),
+        u_hash: localStorage.getItem('u_hash'),
+        ...(p_id ? { p_id: String(p_id) } : {}),
       })
     )
   }

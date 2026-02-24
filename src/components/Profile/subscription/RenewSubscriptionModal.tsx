@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl'
 import AddCardModal from './AddCardModal'
 import { useStaticStore } from '@/shared/store/static.store'
 import { TSubscription } from '@/shared/types/user.types'
-import { useUserStore } from '@/shared/store/user.store'
-import { useRouter } from 'next/navigation'
+import { useTeamStore } from '@/shared/store/team.store'
+import { showAlert } from '@/shared/utils'
 
 interface RenewSubscriptionModalProps {
   subscription: TSubscription
@@ -20,26 +20,32 @@ export default function RenewSubscriptionModal({ subscription, onClose }: RenewS
   const [paymentMethod, setPaymentMethod] = useState(1)
   const [showAddCard, setShowAddCard] = useState(false)
 
-  const router = useRouter()
-
   const t = useTranslations('profileSubscription.renewsubscriptionmodal')
 
   const tariff = tariffs[subscription?.tariff || '0']
 
-  const payHandler = () => {
-    useUserStore
-      .getState()
-      .createPayment({
+  const payHandler = async () => {
+    try {
+      const link = await useTeamStore.getState().createPayment({
         sum: tariffs[subscription?.tariff]?.price,
         currency: tariffs[subscription?.tariff]?.currency,
         payment_service: '' + paymentMethod,
         subs_id: subscription.subs_id,
+        tariff: subscription.tariff,
       })
-      .then(link => {
-        console.log(link)
-        if (link) router.push(link)
-        onClose()
-      })
+
+      if (link) {
+        window.location.assign(link)
+      }
+      onClose()
+    } catch (err) {
+      showAlert(
+        {
+          text: ['При оплате произошла ошибка. Повторите попытку позже.'],
+        },
+        3000
+      )
+    }
   }
 
   return (
@@ -48,7 +54,7 @@ export default function RenewSubscriptionModal({ subscription, onClose }: RenewS
         <h3>{t('title')}</h3>
 
         <p className={styles.price}>
-          {tariff?.price} {tariff?.currency}
+          {Math.round(+tariff?.price)} {tariff?.currency}
         </p>
 
         <h4>{t('paymentMethods')}</h4>

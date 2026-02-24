@@ -57,16 +57,12 @@ class ApiService {
         await $api.post<TGetManagerWorkersResponse>('/manager/workers', {
           token: auth.token,
           u_hash: auth.u_hash,
-          ...(auth.u_id ? { u_id: auth.u_id } : {}),
-          data: JSON.stringify({
-            team_id,
-          }),
+          team_id,
         })
       )
     } catch (error) {
-      // Обрабатываем ошибки axios (например, 500)
       if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
+        const errorData: any = error.response?.data || {}
         const structuredError: any = {
           status: 'error',
           code: error.response?.status?.toString() || '500',
@@ -75,7 +71,6 @@ class ApiService {
         }
         throw structuredError
       }
-      // Если это уже структурированная ошибка от checkError, пробрасываем дальше
       throw error
     }
   }

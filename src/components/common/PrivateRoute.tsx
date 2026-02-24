@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation'
 import { ReactNode, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useUserStore } from '@/shared/store/user.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { useTeamSubscription } from '@/shared/hooks/useTeamSubscription'
@@ -11,25 +12,25 @@ interface PrivateRouteProps {
   children: ReactNode
 }
 
-// Fallback переводы для предупреждения о подписке
-const getWarningText = (days: number) => {
-  return `Ваша подписка истекает через ${days} дней. Продлите для сохранения доступа.`
-}
-
 const PrivateRoute = ({ children }: PrivateRouteProps) => {
   const router = useRouter()
   const pathname = usePathname()
+  const t = useTranslations()
 
   const user = useUserStore(state => state.user)
   const teams = useTeamStore(state => state.teams)
   const currentTeam = useTeamStore(state => state.currentTeam)
 
-  const { isActive, daysLeft, isAdmin } = useTeamSubscription()
+  const { isActive, daysLeft, isTrial, isAdmin, isResolved, isLoading: subscriptionLoading } = useTeamSubscription()
 
-  const [showWarning, setShowWarning] = useState(false)
+  const [dismissedWarningPath, setDismissedWarningPath] = useState('')
 
   // Есть команда = массив не пустой ИЛИ уже выбран currentTeam (важно после join: стор обновился, но teams может ещё не синхронизирован)
   const hasTeam = teams.length > 0 || !!currentTeam?.c_id
+  const protectedRoutes = ['/office', '/user']
+  const isProtectedRoute = protectedRoutes.some(route => pathname?.startsWith(route))
+  const shouldEnforceSubscription = isProtectedRoute && hasTeam
+  const shouldBlockForSubscription = shouldEnforceSubscription && isResolved && !subscriptionLoading && !isActive
 
   // Проверка авторизации
   useEffect(() => {
@@ -75,35 +76,47 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
     }
   }, [user, hasTeam, router, pathname])
 
-  // Управление предупреждением о подписке (отдельно от редиректов)
-  useEffect(() => {
-    // Не показываем предупреждение на странице профиля
-    if (pathname?.startsWith('/profile')) {
-      setShowWarning(false)
-      return
-    }
-
-    // Показываем предупреждение за 7 дней до окончания (только на защищенных роутах)
-    const protectedRoutes = ['/office', '/user']
-    const isProtectedRoute = protectedRoutes.some(route => pathname?.startsWith(route))
-
-    if (isProtectedRoute && isActive && daysLeft !== null && daysLeft <= 7 && daysLeft > 0) {
-      setShowWarning(true)
-    } else {
-      setShowWarning(false)
-    }
-  }, [pathname, isActive, daysLeft])
-
-  // ПРОВЕРКА ПОДПИСКИ ОТКЛЮЧЕНА - разрешаем просмотр данных даже без подписки
-  // Взаимодействие с бэком будет ограничено на стороне бэкенда
+  const shouldShowWarning =
+    shouldEnforceSubscription &&
+    isActive &&
+    daysLeft !== null &&
+    daysLeft <= 7 &&
+    daysLeft > 0 &&
+    dismissedWarningPath !== pathname
 
   if (!user) {
     return null
   }
 
+  if (shouldEnforceSubscription && (!isResolved || subscriptionLoading)) {
+    return (
+      <div className={styles.subscriptionBlocked}>
+        <div className={styles.blockedCard}>
+          <p>{t('subscription.checkingStatus')}</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (shouldBlockForSubscription) {
+    return (
+      <div className={styles.subscriptionBlocked}>
+        <div className={styles.blockedCard}>
+          <h2>{t('subscription.expired')}</h2>
+          <p>{isAdmin ? t('subscription.blockedMessage') : t('subscription.blockedMessageManager')}</p>
+          {isAdmin && (
+            <button className={styles.blockedActionButton} onClick={() => router.push('/profile?tab=subscription')}>
+              {t('subscription.paySubscription')}
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
-      {showWarning && daysLeft !== null && (
+      {isAdmin && shouldShowWarning && daysLeft !== null && (
         <div className={styles.subscriptionWarning}>
           <div className={styles.warningContent}>
             <svg
@@ -122,16 +135,16 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
               <path d="M12 17h.01" />
             </svg>
             <span>
-              {isAdmin
-                ? getWarningText(daysLeft)
-                : 'Подписка истекла или скоро истекает. Обратитесь к администратору команды.'}
+              {isTrial
+                ? t('subscription.trialExpiringWarning', { days: daysLeft })
+                : t('subscription.expiringWarning', { days: daysLeft })}
             </span>
             {isAdmin && (
               <button className={styles.warningButton} onClick={() => router.push('/profile?tab=subscription')}>
-                Продлить сейчас
+                {isTrial ? t('subscription.activateSubscription') : t('subscription.renewNow')}
               </button>
             )}
-            <button className={styles.warningClose} onClick={() => setShowWarning(false)}>
+            <button className={styles.warningClose} onClick={() => setDismissedWarningPath(pathname || '')}>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"

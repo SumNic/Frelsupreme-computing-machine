@@ -2,30 +2,28 @@
 
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useTeamSubscription } from '@/shared/hooks/useTeamSubscription'
 import styles from './SubscriptionBanner.module.css'
 
 export function SubscriptionBanner() {
   const router = useRouter()
-  const t = useTranslations('subscription')
-  const { isActive, daysLeft, isAdmin, isLoading } = useTeamSubscription()
-  const [shouldAnimate, setShouldAnimate] = useState(false)
-
-  // Анимация только при первом появлении, не при перезагрузке
-  useEffect(() => {
-    // Проверяем, был ли баннер уже показан в этой сессии
+  const t = useTranslations()
+  const { isActive, daysLeft, isTrial, isResolved, isAdmin, isLoading } = useTeamSubscription()
+  const [shouldAnimate] = useState(() => {
+    if (typeof window === 'undefined') return false
     const bannerShown = sessionStorage.getItem('subscriptionBannerShown')
     if (!bannerShown) {
-      setShouldAnimate(true)
       sessionStorage.setItem('subscriptionBannerShown', 'true')
+      return true
     }
-  }, [])
+    return false
+  })
 
   // Не показываем баннер если:
   // - Загрузка еще идет
   // - Подписка активна и до окончания больше 7 дней
-  if (isLoading || (isActive && daysLeft > 7)) {
+  if (!isResolved || isLoading || (isActive && daysLeft > 7)) {
     return null
   }
 
@@ -37,18 +35,22 @@ export function SubscriptionBanner() {
   if (!isActive || daysLeft === 0) {
     // Подписка истекла — только админ может продлить
     variant = 'error'
-    message = t('expired')
-    buttonText = isAdmin ? t('renewNow') : t('contactAdmin')
+    message = t('subscription.expired')
+    buttonText = isAdmin ? t('subscription.paySubscription') : t('subscription.contactAdmin')
+  } else if (isTrial) {
+    variant = daysLeft <= 3 ? 'error' : 'warning'
+    message = t('subscription.trialExpiringWarning', { days: daysLeft })
+    buttonText = isAdmin ? t('subscription.paySubscription') : t('subscription.contactAdmin')
   } else if (daysLeft <= 3) {
     // За 3 дня или меньше - оранжевый
     variant = 'error'
-    message = t('expiringSoon', { days: daysLeft })
-    buttonText = isAdmin ? t('renewNow') : t('learnMore')
+    message = t('subscription.expiringSoon', { days: daysLeft })
+    buttonText = isAdmin ? t('subscription.paySubscription') : t('subscription.learnMore')
   } else if (daysLeft <= 7) {
     // За 7 дней - желтый
     variant = 'warning'
-    message = t('expiringWarning', { days: daysLeft })
-    buttonText = isAdmin ? t('renewNow') : t('learnMore')
+    message = t('subscription.expiringWarning', { days: daysLeft })
+    buttonText = isAdmin ? t('subscription.paySubscription') : t('subscription.learnMore')
   }
 
   const handleClick = () => {

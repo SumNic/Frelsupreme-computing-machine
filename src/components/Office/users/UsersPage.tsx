@@ -120,7 +120,7 @@ export default function UsersPage() {
   return (
     <main>
       <SectionContainer titleKey="sectionSystemUsers">
-        {currentTeam && (
+        {currentTeam && isAdmin && (
           <div className={styles.inviteCodeContainer}>
             <span className={styles.inviteCodeLabel}>{t('sections.inviteCodeLabel')}</span>
             <div className={styles.inviteCodeWrapper}>
@@ -140,13 +140,11 @@ export default function UsersPage() {
                 </>
               ) : (
                 <span className={styles.noCodeMessage}>
-                  {isAdmin ? t('sections.inviteCodeCreateInSettings') : t('sections.inviteCodeNotGenerated')}
-                  {isAdmin && (
-                    <Link href="/office?tab=settings" className={styles.settingsLink}>
-                      {' '}
-                      {t('sections.goToSettings')}
-                    </Link>
-                  )}
+                  {t('sections.inviteCodeCreateInSettings')}
+                  <Link href="/office?tab=settings" className={styles.settingsLink}>
+                    {' '}
+                    {t('sections.goToSettings')}
+                  </Link>
                 </span>
               )}
             </div>

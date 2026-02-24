@@ -10,6 +10,7 @@ import UserWebsitesTab from '@/components/User/Websites/UserWebsitesTab'
 import UserAppsTab from '@/components/User/Apps/UserAppsTab'
 import UserAnalytics from '@/components/User/Analytics/UserAnalytics'
 import UserTimeline from '@/components/User/Timeline/UserTimeline'
+import { PrivateRoute } from '@/components/common/PrivateRoute'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { useUserStore } from '@/shared/store/user.store'
@@ -217,22 +218,24 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   }
 
   return (
-    <main>
-      <UserPageHeader employee={employee} dateRange={dateRange} onDateChange={setDateRange} />
-      {isRangeLoading && (
-        <div style={{ padding: '0.75rem 2rem', textAlign: 'center', color: '#6b7280' }}>
-          Загрузка данных по выбранному периоду...
+    <PrivateRoute>
+      <main>
+        <UserPageHeader employee={employee} dateRange={dateRange} onDateChange={setDateRange} />
+        {isRangeLoading && (
+          <div style={{ padding: '0.75rem 2rem', textAlign: 'center', color: '#6b7280' }}>
+            Загрузка данных по выбранному периоду...
+          </div>
+        )}
+        <div style={{ boxSizing: 'border-box', maxWidth: '1200px', margin: '0 auto', marginTop: '2rem' }}>
+          <UserStats user={employee} />
+          <UserTabs>
+            {({ activeTab }: { activeTab: keyof typeof tabComponents }) => {
+              const Component = tabComponents[activeTab]
+              return <Component user={employee} />
+            }}
+          </UserTabs>
         </div>
-      )}
-      <div style={{ boxSizing: 'border-box', maxWidth: '1200px', margin: '0 auto', marginTop: '2rem' }}>
-        <UserStats user={employee} />
-        <UserTabs>
-          {({ activeTab }: { activeTab: keyof typeof tabComponents }) => {
-            const Component = tabComponents[activeTab]
-            return <Component user={employee} />
-          }}
-        </UserTabs>
-      </div>
-    </main>
+      </main>
+    </PrivateRoute>
   )
 }

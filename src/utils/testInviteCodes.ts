@@ -273,12 +273,14 @@ async function debugDirectApiCall(carId: string, code: string) {
   const u_hash = localStorage.getItem('u_hash')
 
   console.log('🔍 Прямой API запрос:')
-  console.log('   URL: https://ibronevik.ru/taxi/c/aw/api/v1/query/template/1/')
+  const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
+  const AW_TEMPLATE_URL = `${IBRONEVIK_AW_ROOT?.replace(/\/$/, '')}/api/v1/query/template/1/`
+  console.log('   URL:', AW_TEMPLATE_URL)
   console.log('   c_id:', carId)
   console.log('   code:', code)
 
   try {
-    const response = await fetch('https://ibronevik.ru/taxi/c/aw/api/v1/query/template/1/', {
+    const response = await fetch(AW_TEMPLATE_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',

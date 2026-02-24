@@ -1,9 +1,8 @@
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
-import { TSubscription, TUser, TUserDetails } from '../types/user.types'
+import { TUser, TUserDetails } from '../types/user.types'
 import { tryCatch } from '../utils'
 import ApiService from '../api/ibronevik.service'
-import { TCreatePaymentRequest, TCreateSubscriptionRequest } from '../types/api.types'
 import classesJson from '@/classes.json'
 
 type ClassEntry = {
@@ -43,7 +42,6 @@ const DETAILS = (classesJson as ClassEntry[]).map((entry): TUserDetails => {
 
 interface TState {
   user: TUser | null
-  subscription: TSubscription[]
 }
 
 interface TStore extends TState {
@@ -53,12 +51,6 @@ interface TStore extends TState {
   saveCategories: (categories: TUserDetails[]) => Promise<void>
   deleteCategory: (payload: number | { ruleId?: string; name?: string }) => Promise<void>
   clearCategories: () => Promise<void>
-  getUserSubscription: (subs_id?: string) => Promise<void>
-  createSubscription: (
-    sendData: TCreateSubscriptionRequest,
-    paymentData: Omit<TCreatePaymentRequest, 'subs_id'>
-  ) => Promise<string>
-  createPayment: (sendData: TCreatePaymentRequest) => Promise<string>
 }
 
 const initialState: TState = {
@@ -74,7 +66,6 @@ const initialState: TState = {
     u_city: '',
     u_details: null,
   },
-  subscription: [],
 }
 
 export const useUserStore = create(
@@ -942,90 +933,13 @@ export const useUserStore = create(
             },
           }),
 
-        getUserSubscription: subs_id =>
-          tryCatch({
-            callback: async () => {
-              const u_id = get().user?.u_id
-              if (!u_id) {
-                console.log('[Subscription] getUserSubscription: u_id отсутствует')
-                return
-              }
-
-              // Сначала показываем кэшированные данные (если есть)
-              // Они уже загружены из localStorage через persist
-              const cachedSubscription = get().subscription
-              console.log('[Subscription] Кэшированные данные подписки:', cachedSubscription)
-
-              // Затем загружаем свежие данные с API
-              console.log('[Subscription] Запрос к API getUserSubscription с u_id:', u_id, 'subs_id:', subs_id)
-              const { data } = await ApiService.getUserSubscription(u_id, subs_id)
-              console.log('[Subscription] Ответ от API getUserSubscription:', data)
-
-              await ApiService.getPaymentsList()
-
-              // Обновляем данные - API всегда имеет приоритет
-              const subscriptionData = data.data.subscription
-              console.log('[Subscription] Данные подписки для сохранения в store:', subscriptionData)
-              console.log(
-                '[Subscription] Тип данных:',
-                Array.isArray(subscriptionData) ? 'массив' : typeof subscriptionData
-              )
-              console.log(
-                '[Subscription] Длина массива:',
-                Array.isArray(subscriptionData) ? subscriptionData.length : 'не массив'
-              )
-
-              set({ subscription: subscriptionData })
-
-              // Проверяем что сохранилось
-              const savedSubscription = get().subscription
-              console.log('[Subscription] Данные после сохранения в store:', savedSubscription)
-            },
-          }),
-
-        createSubscription: (sendData, paymentData) =>
-          tryCatch({
-            callback: async () => {
-              const res = await ApiService.createSubscription(sendData)
-
-              const { data } = await ApiService.createPayment({
-                ...paymentData,
-                subs_id: res.data.data.subs_id,
-              })
-
-              // После создания подписки обновляем данные
-              const u_id = get().user?.u_id
-              if (u_id) {
-                const { data: subscriptionData } = await ApiService.getUserSubscription(u_id)
-                set({ subscription: subscriptionData.data.subscription })
-              }
-
-              return data.data.confirmation_url
-            },
-          }),
-
-        createPayment: sendData =>
-          tryCatch({
-            callback: async () => {
-              const { data } = await ApiService.createPayment(sendData)
-
-              // После создания платежа обновляем данные подписки
-              const u_id = get().user?.u_id
-              if (u_id) {
-                const { data: subscriptionData } = await ApiService.getUserSubscription(u_id)
-                set({ subscription: subscriptionData.data.subscription })
-              }
-
-              return data.data.confirmation_url
-            },
-          }),
       }),
       {
         name: 'user-storage',
         // @ts-expect-error - Zustand persist partialize type inference issue
         partialize: (state: TStore) => ({
           user: state.user, // Сохраняем данные пользователя, включая u_city
-          subscription: state.subscription, // Сохраняем подписку в localStorage
+          // subscription не сохраняем — всегда используем свежие данные с бэкенда
         }),
       }
     )

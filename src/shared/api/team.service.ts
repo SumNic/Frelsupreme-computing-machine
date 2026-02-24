@@ -14,8 +14,10 @@ import {
 } from '../types/team.types'
 import { useUserStore } from '../store/user.store'
 
+const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
+
 const $api = axios.create({
-  baseURL: 'https://ibronevik.ru/taxi/c/aw/api/v1',
+  baseURL: `${IBRONEVIK_AW_ROOT?.replace(/\/$/, '')}/api/v1`,
   withCredentials: false,
   headers: {
     'Content-Type': 'application/x-www-form-urlencoded',
@@ -173,12 +175,43 @@ class TeamService {
    * Обновление данных команды
    */
   async updateTeam(c_id: string, updateData: Record<string, unknown>) {
-    const body = toFormBody({
-      ...getAuthParams(),
-      data: JSON.stringify(updateData),
-    })
+    try {
+      const auth = getAuthParams()
 
-    return checkError(await $api.post(`/car/${c_id}`, body))
+      // form-urlencoded body
+      const params = new URLSearchParams()
+
+      Object.entries(auth).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params.append(key, String(value))
+        }
+      })
+
+      // JSON кладём строкой
+      params.append('data', JSON.stringify(updateData))
+
+//       const method = 'POST'
+//       const API_URL = `${$api.defaults.baseURL?.replace(/\/$/, '')}/car/${c_id}`
+
+//       const headers = {
+//         'Content-Type': 'application/x-www-form-urlencoded',
+//       }
+
+//       // для дебага
+//       const curl = `
+// curl -X ${method} "${API_URL}" \\
+// ${Object.entries(headers)
+//   .map(([k, v]) => `  -H "${k}: ${v}" \\`)
+//   .join('\n')}
+//   -d '${params.toString()}'
+// `
+//       console.log('CURL REQUEST:\n', curl)
+
+      return checkError(await $api.post(`/car/${c_id}`, params.toString()))
+    } catch (e) {
+      console.error('updateTeam error', e)
+      throw e
+    }
   }
 
   /**
@@ -209,6 +242,7 @@ class TeamService {
 
     // Получаем текущие данные машины (car может быть { [c_id]: {...} } или {...})
     const teamResponse = await this.getTeam(c_id)
+
     const rawCar = teamResponse.data.data?.car
     const team = this.resolveCar(rawCar, c_id)
 
@@ -229,11 +263,11 @@ class TeamService {
         cur: 0,
       }
     }
-
+    
     currentCodes[inviteCode] = codeData
 
     // Обновляем машину с новыми кодами
-    await this.updateTeam(c_id, {
+    const respaa = await this.updateTeam(c_id, {
       details: {
         codes: currentCodes,
       },

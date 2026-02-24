@@ -15,6 +15,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
     const u_hash = localStorage.getItem('u_hash')
     const u_id = localStorage.getItem('u_id')
     const publicPaths = ['/', '/login', '/registration', '/forgot-password']
+    const noAutoRedirectPaths = ['/login', '/registration']
 
     // Проверяем наличие токенов
     if (token && u_hash) {
@@ -24,7 +25,7 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
         .getUser()
         .then(async () => {
           // Успешно загрузили пользователя - токен валиден
-          if (publicPaths.includes(pathname)) {
+          if (publicPaths.includes(pathname) && !noAutoRedirectPaths.includes(pathname)) {
             // Проверяем наличие команд перед редиректом
             try {
               await useTeamStore.getState().getUserTeams()
