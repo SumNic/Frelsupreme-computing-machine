@@ -190,22 +190,22 @@ class TeamService {
       // JSON кладём строкой
       params.append('data', JSON.stringify(updateData))
 
-//       const method = 'POST'
-//       const API_URL = `${$api.defaults.baseURL?.replace(/\/$/, '')}/car/${c_id}`
+      //       const method = 'POST'
+      //       const API_URL = `${$api.defaults.baseURL?.replace(/\/$/, '')}/car/${c_id}`
 
-//       const headers = {
-//         'Content-Type': 'application/x-www-form-urlencoded',
-//       }
+      //       const headers = {
+      //         'Content-Type': 'application/x-www-form-urlencoded',
+      //       }
 
-//       // для дебага
-//       const curl = `
-// curl -X ${method} "${API_URL}" \\
-// ${Object.entries(headers)
-//   .map(([k, v]) => `  -H "${k}: ${v}" \\`)
-//   .join('\n')}
-//   -d '${params.toString()}'
-// `
-//       console.log('CURL REQUEST:\n', curl)
+      //       // для дебага
+      //       const curl = `
+      // curl -X ${method} "${API_URL}" \\
+      // ${Object.entries(headers)
+      //   .map(([k, v]) => `  -H "${k}: ${v}" \\`)
+      //   .join('\n')}
+      //   -d '${params.toString()}'
+      // `
+      //       console.log('CURL REQUEST:\n', curl)
 
       return checkError(await $api.post(`/car/${c_id}`, params.toString()))
     } catch (e) {
@@ -263,7 +263,7 @@ class TeamService {
         cur: 0,
       }
     }
-    
+
     currentCodes[inviteCode] = codeData
 
     // Обновляем машину с новыми кодами

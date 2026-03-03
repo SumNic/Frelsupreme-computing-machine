@@ -262,7 +262,9 @@
     "productiveTime": "Productive Time",
     "productivePercentage": "Below average",
     "topAppsTitle": "Top apps for the selected period",
+    "topAppsSubtitle": "Excluding browser time",
     "topSitesTitle": "Top sites for the selected period",
+    "topSitesSubtitle": "Browser active tab only",
     "noAppsData": "No application data yet",
     "noSitesData": "No website data yet",
     "noDataDescription": "Data will appear after employees start their activity",
@@ -731,7 +733,27 @@
     "filterApps": "Filter by apps",
     "productive": "Productive",
     "neutral": "Neutral",
-    "distracting": "Distracting"
+    "distracting": "Distracting",
+    "tooltip": {
+      "start": "Start",
+      "stop": "Stop",
+      "duration": "Duration",
+      "app": "App",
+      "title": "Title"
+    },
+    "editEvent": {
+      "title": "Edit event",
+      "bucket": "Bucket",
+      "id": "ID",
+      "start": "Start",
+      "end": "End",
+      "duration": "Duration",
+      "key": "Key",
+      "value": "Value",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "save": "Save"
+    }
   },
   "carInviteCode": {
     "title": "Invite codes",

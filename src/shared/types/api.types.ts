@@ -128,8 +128,8 @@ export type TCreatePaymentResponse = {
 export type TPayment = {
   p_id: string | number
   payment_status: string | number
-  subs_id?: string,
-  sum: string,
+  subs_id?: string
+  sum: string
   currency: string
 }
 

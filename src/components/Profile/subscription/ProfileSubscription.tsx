@@ -397,7 +397,9 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
           {subscription && (
             <div className={styles.subscriptionDates}>
               <p className={styles.label}>{t('profileSubscription.validUntil')}</p>
-              <p className={styles.value}>{subscription.end_date !== '0' ? formatSubscriptionDate(subscription.end_date) : ''}</p>
+              <p className={styles.value}>
+                {subscription.end_date !== '0' ? formatSubscriptionDate(subscription.end_date) : ''}
+              </p>
               {/* <p className={styles.label}>{t('profileSubscription.daysLeft', { days: -217 })}</p> */}
             </div>
           )}

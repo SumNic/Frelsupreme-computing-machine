@@ -1,0 +1,114 @@
+.timelineRoot {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.timelineRoot :global(div.vis-tooltip) {
+  white-space: normal !important;
+  max-width: 360px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 130;
+  padding: 16px;
+}
+
+.modal {
+  width: 760px;
+  max-width: calc(100% - 32px);
+  max-height: 90vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.table th {
+  width: 160px;
+  color: #334155;
+}
+
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #eef3f7;
+  font-size: 14px;
+  background: #fff;
+}
+
+.separator {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid #eef3f7;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #eef3f7;
+  background: #fff;
+  cursor: pointer;
+}
+
+.primary {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+}
+
+.danger {
+  background: #fee2e2;
+  color: #9b1c1c;
+  border: 1px solid #fbd3d8;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}

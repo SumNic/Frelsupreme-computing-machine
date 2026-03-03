@@ -2,9 +2,7 @@
   display: grid;
   gap: 1.5rem;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-areas:
-    'general categorization'
-    'privacy privacy';
+  grid-template-areas: 'categorization privacy';
 }
 
 .settingsPage main {
@@ -25,7 +23,6 @@
   .settingsOverview {
     grid-template-columns: 1fr;
     grid-template-areas:
-      'general'
       'categorization'
       'privacy';
 

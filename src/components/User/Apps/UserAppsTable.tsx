@@ -15,7 +15,7 @@ interface Props {
 type CategoryValue = 'productive' | 'neutral' | 'distracting'
 
 export default function ApplicationsTable({ user }: Props) {
-  const t = useTranslations('ApplicationsTable')
+  const t = useTranslations()
   const formatDuration = useFormatDuration()
 
   const [draftSearch, setDraftSearch] = useState('')
@@ -26,19 +26,19 @@ export default function ApplicationsTable({ user }: Props) {
   const [minTime, setMinTime] = useState('')
 
   const columns = [
-    { key: 'name', label: t('columns.name'), wrap: true },
-    { key: 'category', label: t('columns.category') },
-    { key: 'usageTime', label: t('columns.usageTime') },
-    { key: 'usagePercent', label: t('columns.usagePercent') },
-    { key: 'sessions', label: t('columns.sessions') },
+    { key: 'id', label: t('ApplicationsTable.columns.name'), wrap: true },
+    { key: 'category', label: t('ApplicationsTable.columns.category') },
+    { key: 'usageTime', label: t('ApplicationsTable.columns.usageTime') },
+    { key: 'usagePercent', label: t('ApplicationsTable.columns.usagePercent') },
+    { key: 'sessions', label: t('ApplicationsTable.columns.sessions') },
   ]
 
   const rawData = useMemo(() => user?.appsActivity || [], [user?.appsActivity])
 
   const categories: { value: CategoryValue; label: string }[] = [
-    { value: 'productive', label: t('categories.productive') },
-    { value: 'neutral', label: t('categories.neutral') },
-    { value: 'distracting', label: t('categories.distracting') },
+    { value: 'productive', label: t('ApplicationsTable.categories.productive') },
+    { value: 'neutral', label: t('ApplicationsTable.categories.neutral') },
+    { value: 'distracting', label: t('ApplicationsTable.categories.distracting') },
   ]
 
   const filteredData = useMemo(() => {
@@ -63,12 +63,12 @@ export default function ApplicationsTable({ user }: Props) {
         search={{
           value: draftSearch,
           onChange: setDraftSearch,
-          placeholder: t('searchPlaceholder', { defaultValue: 'Search websites...' }),
+          placeholder: t('ApplicationsTable.searchPlaceholder', { defaultValue: 'Search websites...' }),
         }}
         filters={[
           {
             key: 'category',
-            label: t('filter.category'),
+            label: t('ApplicationsTable.filter.category'),
             type: 'select',
             value: draftCategory,
             onChange: setDraftCategory,
@@ -76,7 +76,7 @@ export default function ApplicationsTable({ user }: Props) {
           },
           {
             key: 'minTime',
-            label: t('filter.minTime'),
+            label: t('ApplicationsTable.filter.minTime'),
             type: 'number',
             value: draftMinTime,
             onChange: setDraftMinTime,

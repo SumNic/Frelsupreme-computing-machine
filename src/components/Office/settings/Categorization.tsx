@@ -30,46 +30,6 @@ const defaultCategories: CategoryNode[] = [
   { id: 'media', name: 'Media', color: '#f97316', productivity: 'neutral', children: [] },
 ]
 
-const BROWSERS_REGEX_LIST: string[] = [
-  'chrome.exe',
-  'chrome',
-  'chromium.exe',
-  'chromium',
-  'msedge.exe',
-  'msedge',
-  'edge.exe',
-  'edge',
-  'firefox.exe',
-  'firefox',
-  'opera.exe',
-  'opera',
-  'brave.exe',
-  'brave',
-  'vivaldi.exe',
-  'vivaldi',
-  'safari.exe',
-  'safari',
-  'yandex.exe',
-  'yandex',
-  'browser.exe',
-  'browser',
-  'explorer.exe',
-  'explorer',
-  'iexplore.exe',
-  'iexplore',
-]
-
-//const BROWSERS_REGEX = BROWSERS_REGEX_LIST.join('|');
-
-//const DEFAULT_BROWSER_RULE: Rule = {
-//  id: 'default_browsers',
-//  name: 'Браузеры (базовые)',
-//  pattern: BROWSERS_REGEX,
-//  categoryId: 'media',
-//  productivity: 'neutral',
-//  sourceType: 'site',
-//};
-
 // Конвертация u_details в формат правил для UI
 const convertDetailsToRules = (details: TUserDetails[]): Rule[] => {
   if (!details || !Array.isArray(details)) return []
@@ -156,7 +116,7 @@ const convertRulesToDetails = (rules: Rule[]): TUserDetails[] => {
 }
 
 export default function Categorization() {
-  const t = useTranslations('categories')
+  const t = useTranslations()
 
   const userStore = useUserStore(state => state.user)
   const saveCategories = useUserStore(state => state.saveCategories)
@@ -213,17 +173,6 @@ export default function Categorization() {
     if (userDetails && userDetails.length > 0) {
       let newRules = convertDetailsToRules(userDetails)
 
-      // проверяем есть ли уже правило "Браузеры" с программами
-      const hasBrowsersRule = newRules.some(
-        r => r.name?.toLowerCase() === 'браузеры (базовые)' && (r.sourceType === 'site' || !r.sourceType)
-      )
-
-      // если нет — добавляем дефолтное
-      if (!hasBrowsersRule) {
-        //newRules = [DEFAULT_BROWSER_RULE, ...newRules];
-        setHasChanges(true) // чтобы кнопка "Сохранить" появилась
-      }
-
       console.log('[Categorization] Загружены правила из userDetails (с сервера):', newRules.length)
       setRules(newRules)
       setHasChanges(false) // Сбрасываем флаг изменений при загрузке из API
@@ -251,10 +200,10 @@ export default function Categorization() {
       await saveCategories(details)
       await getOverviewData()
       setHasChanges(false)
-      showAlert({ text: [t('savedSuccessfully')], textBtn: 'OK' }, 2000)
+      showAlert({ text: [t('categories.savedSuccessfully')], textBtn: 'OK' }, 2000)
     } catch (err) {
       console.error('[Categorization] Ошибка при сохранении:', err)
-      const errorMessage = getErrorMessage(err, t('saveFailed'))
+      const errorMessage = getErrorMessage(err, t('categories.saveFailed'))
       showAlert({ text: [errorMessage], textBtn: 'OK' }, 3000)
     } finally {
       setIsSaving(false)
@@ -344,10 +293,10 @@ export default function Categorization() {
       setRuleModalOpen(false)
       setEditingRule(null)
 
-      showAlert({ text: [t('deletedSuccessfully') || 'Категория успешно удалена'] }, 2000)
+      showAlert({ text: [t('categories.deletedSuccessfully') || 'Категория успешно удалена'] }, 2000)
     } catch (err) {
       console.error('[Categorization] Ошибка при удалении категории:', err)
-      const errorMessage = getErrorMessage(err, t('deleteFailed') || 'Ошибка при удалении')
+      const errorMessage = getErrorMessage(err, t('categories.deleteFailed') || 'Ошибка при удалении')
       showAlert({ text: [errorMessage], textBtn: 'OK' }, 3000)
     } finally {
       setIsSaving(false)
@@ -381,17 +330,17 @@ export default function Categorization() {
     <div className={styles.container}>
       <div className={styles.headerRow}>
         <div>
-          <h3>{t('title')}</h3>
-          <p className={styles.subtitle}>{t('subtitle')}</p>
+          <h3>{t('categories.title')}</h3>
+          <p className={styles.subtitle}>{t('categories.subtitle')}</p>
         </div>
 
         <div className={styles.controls}>
           <input
             className={styles.search}
-            placeholder={t('searchPlaceholder')}
+            placeholder={t('categories.searchPlaceholder')}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            aria-label={t('searchPlaceholder')}
+            aria-label={t('categories.searchPlaceholder')}
           />
           <button
             className={styles.addBtn}
@@ -400,13 +349,13 @@ export default function Categorization() {
               setRuleModalOpen(true)
             }}
           >
-            {t('addRule')}
+            {t('categories.addRule')}
           </button>
           {rules.length > 0 && (
             <button
               className={styles.clearBtn}
               onClick={async () => {
-                const confirmText = t('clearCategoriesConfirm') || 'Очистить все категории?'
+                const confirmText = t('categories.clearCategoriesConfirm')
                 if (!confirm(confirmText)) return
                 try {
                   setIsSaving(true)
@@ -414,10 +363,10 @@ export default function Categorization() {
                   await getOverviewData()
                   setRules([])
                   setHasChanges(false)
-                  showAlert({ text: [t('clearedSuccessfully') || 'Все категории успешно очищены'] }, 2000)
+                  showAlert({ text: [t('categories.clearedSuccessfully')] }, 2000)
                 } catch (err) {
                   console.error('[Categorization] Ошибка при очистке категорий:', err)
-                  const errorMessage = getErrorMessage(err, t('clearFailed') || 'Ошибка при очистке')
+                  const errorMessage = getErrorMessage(err, t('categories.clearFailed'))
                   showAlert({ text: [errorMessage], textBtn: 'OK' }, 3000)
                 } finally {
                   setIsSaving(false)
@@ -425,12 +374,12 @@ export default function Categorization() {
               }}
               disabled={isSaving}
             >
-              {t('clearAll') || 'Очистить все'}
+              {t('categories.clearAll')}
             </button>
           )}
           {hasChanges && (
             <button className={styles.saveBtn} onClick={handleSaveChanges} disabled={isSaving}>
-              {isSaving ? t('saving') : t('save')}
+              {isSaving ? t('categories.saving') : t('categories.save')}
             </button>
           )}
         </div>
@@ -445,7 +394,7 @@ export default function Categorization() {
             aria-expanded={openSites}
             aria-controls="sites-accordion"
           >
-            <span>{t('sites')}</span>
+            <span>{t('categories.sites')}</span>
             <span className={styles.count}>{sitesRules.length}</span>
             <span className={styles.chev}>{openSites ? '▾' : '▸'}</span>
           </button>
@@ -453,7 +402,7 @@ export default function Categorization() {
           {openSites && (
             <div className={styles.accordionBody} id="sites-accordion">
               {sitesRules.length === 0 ? (
-                <div className={styles.empty}>{t('noSiteRules')}</div>
+                <div className={styles.empty}>{t('categories.noSiteRules')}</div>
               ) : (
                 sitesRules.map(r => (
                   <div
@@ -471,7 +420,7 @@ export default function Categorization() {
                       <div className={styles.rulePattern}>{r.pattern}</div>
                     </div>
                     <div className={styles.ruleMeta}>
-                      <div className={styles.prod}>{t(`productivity.${r.productivity}`)}</div>
+                      <div className={styles.prod}>{t(`categories.productivity.${r.productivity}`)}</div>
                     </div>
                   </div>
                 ))
@@ -488,7 +437,7 @@ export default function Categorization() {
             aria-expanded={openPrograms}
             aria-controls="programs-accordion"
           >
-            <span>{t('programs')}</span>
+            <span>{t('categories.programs')}</span>
             <span className={styles.count}>{programsRules.length}</span>
             <span className={styles.chev}>{openPrograms ? '▾' : '▸'}</span>
           </button>
@@ -496,7 +445,7 @@ export default function Categorization() {
           {openPrograms && (
             <div className={styles.accordionBody} id="programs-accordion">
               {programsRules.length === 0 ? (
-                <div className={styles.empty}>{t('noProgramRules')}</div>
+                <div className={styles.empty}>{t('categories.noProgramRules')}</div>
               ) : (
                 programsRules.map(r => (
                   <div
@@ -514,7 +463,7 @@ export default function Categorization() {
                       <div className={styles.rulePattern}>{r.pattern}</div>
                     </div>
                     <div className={styles.ruleMeta}>
-                      <div className={styles.prod}>{t(`productivity.${r.productivity}`)}</div>
+                      <div className={styles.prod}>{t(`categories.productivity.${r.productivity}`)}</div>
                     </div>
                   </div>
                 ))
@@ -546,7 +495,7 @@ export default function Categorization() {
           onUpdateCategory={updateCategory}
           onAddCategory={addCategory}
           onDeleteCategory={(id: string) => {
-            if (!confirm(t('deleteCategoryConfirm'))) return
+            if (!confirm(t('categories.deleteCategoryConfirm'))) return
             deleteCategoryLocal(id)
           }}
         />

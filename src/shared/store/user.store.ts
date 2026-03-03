@@ -932,7 +932,6 @@ export const useUserStore = create(
               throw error
             },
           }),
-
       }),
       {
         name: 'user-storage',

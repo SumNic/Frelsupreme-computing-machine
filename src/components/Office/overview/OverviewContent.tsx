@@ -6,6 +6,7 @@ import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { TTopApp, TTopSite } from '@/shared/types/office.types'
+import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/config/office.config'
 
 import styles from './OverviewContent.module.css'
 
@@ -32,14 +33,38 @@ export default function OverviewContent() {
   const workersOnline = useOfficeStore(state => state.workersOnline)
   const overviewLoadFailed = useOfficeStore(state => state.overviewLoadFailed)
   const currentTeam = useTeamStore(state => state.currentTeam)
+  const getOverviewData = useOfficeStore(state => state.getOverviewData)
 
-  const t = useTranslations('overview')
+  const t = useTranslations()
   const formatDuration = useFormatDuration()
 
   const [appsExpanded, setAppsExpanded] = useState(false)
   const [sitesExpanded, setSitesExpanded] = useState(false)
   const [appsCollapsing, setAppsCollapsing] = useState(false)
   const [sitesCollapsing, setSitesCollapsing] = useState(false)
+
+  useEffect(() => {
+    if (!currentTeam?.c_id) return
+    let isActive = true
+    let inFlight = false
+
+    const tick = () => {
+      if (!isActive || inFlight) return
+      inFlight = true
+      getOverviewData()
+        .catch(() => {})
+        .finally(() => {
+          inFlight = false
+        })
+    }
+
+    tick()
+    const id = setInterval(tick, OVERVIEW_POLL_INTERVAL_MS)
+    return () => {
+      isActive = false
+      clearInterval(id)
+    }
+  }, [currentTeam?.c_id, getOverviewData])
 
   //useEffect(() => {
   //  if (!currentTeam?.c_id) return
@@ -66,9 +91,9 @@ export default function OverviewContent() {
           <polyline points="12 6 12 12 16 14" />
         </svg>
       ),
-      title: t('totalTime'),
+      title: t('overview.totalTime'),
       value: formatDuration(commonTime),
-      // change: t('timeChange'),
+      // change: t('overview.timeChange'),
       // positive: true
     },
     {
@@ -86,7 +111,7 @@ export default function OverviewContent() {
           <line x1="12" x2="12" y1="17" y2="21" />
         </svg>
       ),
-      title: t('avgProductivity'),
+      title: t('overview.avgProductivity'),
       value: (averageProductivity || 0) + '%',
       change: null,
     },
@@ -105,10 +130,11 @@ export default function OverviewContent() {
           <path d="M2 12h20" />
         </svg>
       ),
-      title: t('activeEmployees'),
+      title: t('overview.activeEmployees'),
       value: (
         <>
-          {workersOnline} <span className={`${styles.statChange} ${styles.positive}`}>{t('currentlyActive')}</span>
+          {workersOnline}{' '}
+          <span className={`${styles.statChange} ${styles.positive}`}>{t('overview.currentlyActive')}</span>
         </>
       ),
       change: null,
@@ -130,9 +156,9 @@ export default function OverviewContent() {
           <path d="M8 17v-3" />
         </svg>
       ),
-      title: t('productiveTime'),
+      title: t('overview.productiveTime'),
       value: formatDuration(productiveTime),
-      // change: t('productivePercentage'),
+      // change: t('overview.productivePercentage'),
       // positive: false
     },
   ]
@@ -192,8 +218,8 @@ export default function OverviewContent() {
               <path d="M12 6v6l4 2" />
             </svg>
           </div>
-          <p className={styles.emptyTitle}>{isAppsType(type) ? t('noAppsData') : t('noSitesData')}</p>
-          <p className={styles.emptyDescription}>{t('noDataDescription')}</p>
+          <p className={styles.emptyTitle}>{isAppsType(type) ? t('overview.noAppsData') : t('overview.noSitesData')}</p>
+          <p className={styles.emptyDescription}>{t('overview.noDataDescription')}</p>
         </div>
       )
     }
@@ -202,7 +228,7 @@ export default function OverviewContent() {
     return (
       <div
         className={`${styles.activityList} 
-        ${expanded ? styles.expanded : ''} 
+        ${expanded ? styles.expanded : ''} overview.
         ${collapsing ? styles.collapsing : ''}`}
       >
         {visibleItems.map((item, index) => (
@@ -211,8 +237,8 @@ export default function OverviewContent() {
               <span className={styles.activityAppName}>{item.name}</span>
               <span className={styles.activityAppTime}>
                 {isAppsType(type)
-                  ? t('usersUsed', { count: (item as TTopApp).users.length })
-                  : t('siteVisits', {
+                  ? t('overview.usersUsed', { count: (item as TTopApp).users.length })
+                  : t('overview.siteVisits', {
                       count: Object.values((item as TTopSite).visits).reduce((acc, n) => {
                         acc += n
                         return acc
@@ -232,10 +258,10 @@ export default function OverviewContent() {
                 }`}
               >
                 {item.productivity === 'productive'
-                  ? t('productive')
+                  ? t('overview.productive')
                   : item.productivity === 'distracting'
-                    ? t('distracting')
-                    : t('neutral')}
+                    ? t('overview.distracting')
+                    : t('overview.neutral')}
               </span>
             </div>
           </div>
@@ -274,30 +300,32 @@ export default function OverviewContent() {
 
         {/* Топ приложений */}
         <div className={styles.recentCard}>
-          <h3 className={styles.statValue}>{t('topAppsTitle')}</h3>
+          <h3 className={styles.statValue}>{t('overview.topAppsTitle')}</h3>
+          <p className={styles.statSubtitle}>{t('overview.topAppsSubtitle')}</p>
           {renderActivityList(topApps, 'apps', appsExpanded, appsCollapsing)}
           {topApps && topApps.length > 0 && (
             <button className={styles.expandButton} onClick={() => toggleExpand('apps')}>
-              {appsExpanded ? t('collapse') : t('expand')}
+              {appsExpanded ? t('overview.collapse') : t('overview.expand')}
             </button>
           )}
         </div>
 
         {/* Топ сайтов */}
         <div className={styles.recentCard}>
-          <h3 className={styles.statValue}>{t('topSitesTitle')}</h3>
+          <h3 className={styles.statValue}>{t('overview.topSitesTitle')}</h3>
+          <p className={styles.statSubtitle}>{t('overview.topSitesSubtitle')}</p>
           {renderActivityList(topSites, 'sites', sitesExpanded, sitesCollapsing)}
           {topSites && topSites.length > 0 && (
             <button className={styles.expandButton} onClick={() => toggleExpand('sites')}>
-              {sitesExpanded ? t('collapse') : t('expand')}
+              {sitesExpanded ? t('overview.collapse') : t('overview.expand')}
             </button>
           )}
         </div>
 
         <div className={styles.productivityProgress}>
-          <h3 className={styles.statValue}>{t('productivityTitle')}</h3>
+          <h3 className={styles.statValue}>{t('overview.productivityTitle')}</h3>
           <div className={styles.statContent}>
-            <p>{t('productiveActivity')}</p>
+            <p>{t('overview.productiveActivity')}</p>
             <span className={`${styles.statChange} ${styles.neutral}`}>{formatDuration(productiveTime)}</span>
           </div>
           <div className={styles.progressBarFull} style={{ marginTop: '0.6rem' }}>
@@ -306,15 +334,15 @@ export default function OverviewContent() {
           <div className={styles.productivityItems}>
             <div className={styles.productivityItem}>
               <span className={`${styles.productivity} ${styles.high}`}>{averageProductivity || 0}%</span>
-              <span className={styles.productivityTitle}>{t('productive')}</span>
+              <span className={styles.productivityTitle}>{t('overview.productive')}</span>
             </div>
             <div className={styles.productivityItem}>
               <span className={`${styles.productivity} ${styles.medium}`}>{averageNeutral || 0}%</span>
-              <span className={styles.productivityTitle}>{t('neutral')}</span>
+              <span className={styles.productivityTitle}>{t('overview.neutral')}</span>
             </div>
             <div className={styles.productivityItem}>
               <span className={`${styles.productivity} ${styles.low}`}>{averageDistracting || 0}%</span>
-              <span className={styles.productivityTitle}>{t('distracting')}</span>
+              <span className={styles.productivityTitle}>{t('overview.distracting')}</span>
             </div>
           </div>
         </div>

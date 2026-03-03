@@ -41,10 +41,9 @@ export default function OfficeSettings() {
       {/* INVITE CODES */}
       <CarInviteCode />
 
-      {/* GENERAL SETTINGS */}
+      {/*
       <div className={`${styles.settingsCard} ${styles.general}`}>
         <div className={styles.settingIcon}>
-          {/* Palette icon */}
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -87,6 +86,7 @@ export default function OfficeSettings() {
           </div>
         </div>
       </div>
+      */}
 
       {/* CATEGORIZATION RULES */}
       <div className={`${styles.settingsCard} ${styles.categorization}`}>
@@ -114,9 +114,8 @@ export default function OfficeSettings() {
       </div>
 
       {/* PRIVACY */}
-      <div className={`${styles.settingsCard} ${styles.privacy}`}>
+      {/* <div className={`${styles.settingsCard} ${styles.privacy}`}>
         <div className={styles.settingIcon}>
-          {/* Lock icon */}
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -146,7 +145,7 @@ export default function OfficeSettings() {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }

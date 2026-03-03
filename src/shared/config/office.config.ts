@@ -1,2 +1,3 @@
 export const WORKDAY_START_HOUR = 0
 export const WORKDAY_END_HOUR = 24
+export const OVERVIEW_POLL_INTERVAL_MS = 15000

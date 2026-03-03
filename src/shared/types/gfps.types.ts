@@ -15,6 +15,7 @@ export type TWorkerDocument = {
 export type TBucket = {
   hash: string
   type: string
+  id?: string
 }
 export type TBucketDocument = {
   id: string
@@ -38,5 +39,7 @@ export type TEventDocument = {
   data: {
     app?: string
     title: string
+    status?: string
+    url?: string
   }
 }

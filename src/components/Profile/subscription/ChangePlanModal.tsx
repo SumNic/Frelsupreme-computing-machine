@@ -61,7 +61,9 @@ export default function ChangePlanModal({ onClose }: ChangePlanModalProps) {
     return durationSec
   }
 
-  const currentDurationSec = getDurationSec(currentSubscription?.tariff ? tariffs?.[currentSubscription.tariff]?.duration_class : undefined)
+  const currentDurationSec = getDurationSec(
+    currentSubscription?.tariff ? tariffs?.[currentSubscription.tariff]?.duration_class : undefined
+  )
 
   const payHandler = () => {
     if (!effectiveSelectedPlan || !tariffs[effectiveSelectedPlan]) {
@@ -111,9 +113,9 @@ export default function ChangePlanModal({ onClose }: ChangePlanModalProps) {
             const tariffDurationSec = getDurationSec(tariff?.duration_class)
             const isDisabled = tariffDurationSec <= currentDurationSec
             return (
-            <option key={tariffKey} value={tariffKey} disabled={isDisabled}>
-              {tariff.ru} — {Math.round(+tariff.price)} {tariff.currency}
-            </option>
+              <option key={tariffKey} value={tariffKey} disabled={isDisabled}>
+                {tariff.ru} — {Math.round(+tariff.price)} {tariff.currency}
+              </option>
             )
           })}
         </select>

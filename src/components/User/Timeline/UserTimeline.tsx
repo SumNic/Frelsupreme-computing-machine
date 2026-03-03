@@ -5,14 +5,15 @@ import { useMemo, useState } from 'react'
 import styles from './UserTimeline.module.css'
 import DurationPicker from './DurationPicker'
 import AppFilter from './AppFilter'
-import TimelineCanvas from './TimelineCanvas'
+import VisTimeline from './VisTimeline'
 import { TActivitySummary, TWorkerStats } from '@/shared/types/office.types'
+import { useOfficeStore } from '@/shared/store/office.store'
 
 type TimelineSession = {
   app: string
   start: Date
   end: Date
-  type: 'productive' | 'neutral' | 'distracting'
+  type: 'productive' | 'neutral' | 'distracting' | null
 }
 
 type TimelineBlock = {
@@ -25,10 +26,11 @@ interface Props {
 }
 
 export default function UserTimeline({ user }: Props) {
-  const t = useTranslations('userTimeline')
+  const t = useTranslations()
 
   const [selectedDuration, setSelectedDuration] = useState('1h')
   const [selectedAppTypes, setSelectedAppTypes] = useState(['productive', 'neutral', 'distracting'])
+  const bucketData = useOfficeStore(state => state.bucketEventsByUserId[user.id])
 
   const DURATION_OPTIONS = [
     { value: '15m', label: '15м' },
@@ -44,12 +46,12 @@ export default function UserTimeline({ user }: Props) {
   ]
 
   const APP_TYPE_OPTIONS = [
-    { value: 'productive', label: t('productive') },
-    { value: 'neutral', label: t('neutral') },
-    { value: 'distracting', label: t('distracting') },
+    { value: 'productive', label: t('userTimeline.productive') },
+    { value: 'neutral', label: t('userTimeline.neutral') },
+    { value: 'distracting', label: t('userTimeline.distracting') },
   ]
 
-  const normalizeSessions = (items: TActivitySummary[], fallbackType: TimelineSession['type']) => {
+  const normalizeSessions = (items: TActivitySummary[]) => {
     return items
       .map(item => {
         const start = new Date(item.start)
@@ -60,18 +62,53 @@ export default function UserTimeline({ user }: Props) {
           app: item.name,
           start: safeStart,
           end: safeEnd,
-          type: item.productivity || fallbackType || 'neutral',
+          type: item.productivity || null,
         }
       })
       .filter(Boolean) as TimelineSession[]
   }
 
-  const allApps = normalizeSessions(user?.appsActivity || [], 'neutral').filter(item =>
-    selectedAppTypes.includes(item.type)
+  const allAppsRaw = normalizeSessions(user?.appsActivity || [])
+  const allSitesRaw = normalizeSessions(user?.sitesActivity || [])
+
+  const productivityByName = useMemo(() => {
+    const map: Record<string, 'productive' | 'neutral' | 'distracting'> = {}
+    const assign = (name: string, type: TimelineSession['type']) => {
+      if (!type) return
+      const key = String(name || '')
+        .trim()
+        .toLowerCase()
+      if (!key) return
+      const prev = map[key]
+      if (!prev || (prev === 'neutral' && type !== 'neutral')) {
+        map[key] = type
+      }
+    }
+
+    allAppsRaw.forEach(item => assign(item.app, item.type))
+    allSitesRaw.forEach(item => assign(item.app, item.type))
+    ;(user.topApps || []).forEach(item => assign(item.name, item.productivity))
+    ;(user.topSites || []).forEach(item => assign(item.name, item.productivity))
+    ;(user.currentActivity || []).forEach(item => assign(item.name, item.productivity))
+
+    return map
+  }, [allAppsRaw, allSitesRaw, user.topApps, user.topSites, user.currentActivity])
+
+  const allApps = allAppsRaw.filter(item => Boolean(item.type) && item.type && selectedAppTypes.includes(item.type))
+  const allSites = allSitesRaw.filter(item => Boolean(item.type) && item.type && selectedAppTypes.includes(item.type))
+  const allSessions = [...allApps, ...allSites]
+  const timeRange = allSessions.reduce<{ min: Date | null; max: Date | null }>(
+    (acc, s) => {
+      if (!s.start || !s.end) return acc
+      if (!acc.min || s.start < acc.min) acc.min = s.start
+      if (!acc.max || s.end > acc.max) acc.max = s.end
+      return acc
+    },
+    { min: null, max: null }
   )
-  const allSites = normalizeSessions(user?.sitesActivity || [], 'neutral').filter(item =>
-    selectedAppTypes.includes(item.type)
-  )
+  const windowFrom = timeRange.min || new Date()
+  const windowTo = timeRange.max || new Date()
+
   const durationToMinutes = (value: string) => {
     if (!value) return 60
     const match = String(value).match(/^(\d+)(m|h)$/)
@@ -80,18 +117,6 @@ export default function UserTimeline({ user }: Props) {
     const unit = match[2]
     return unit === 'h' ? num * 60 : num
   }
-
-  const windowMinutes = durationToMinutes(selectedDuration)
-  const allSessions = [...allApps, ...allSites]
-  const latestEnd = allSessions.reduce<Date | null>((acc, s) => {
-    if (!s.end || Number.isNaN(s.end.getTime())) return acc
-    if (!acc || s.end > acc) return s.end
-    return acc
-  }, null)
-  const windowTo = latestEnd || new Date()
-  const windowFrom = new Date(windowTo.getTime() - windowMinutes * 60 * 1000)
-  const stepMinutes = windowMinutes <= 60 ? 15 : windowMinutes <= 180 ? 30 : windowMinutes <= 720 ? 60 : 120
-
   const filterSessionsByWindow = (sessions: TimelineSession[]) => {
     return sessions.filter(s => {
       const start = s.start.getTime()
@@ -105,35 +130,55 @@ export default function UserTimeline({ user }: Props) {
     const siteSessions = filterSessionsByWindow(allSites)
 
     return [
-      { device: t('appLabel') || 'App', sessions: appSessions },
-      { device: t('siteLabel') || 'Site', sessions: siteSessions },
+      { device: t('userTimeline.appLabel') || 'App', sessions: appSessions },
+      { device: t('userTimeline.siteLabel') || 'Site', sessions: siteSessions },
     ].filter(block => block.sessions.length > 0)
   }, [allApps, allSites, windowFrom, windowTo, t])
 
+  const bucketEventsByUser = useMemo(
+    () => ({
+      buckets: bucketData?.buckets || [],
+      eventsByBucket: bucketData?.eventsByBucket || {},
+    }),
+    [bucketData]
+  )
+
   return (
     <section className={styles.container}>
-      <h2 className={styles.title}>{t('title')}</h2>
+      <h2 className={styles.title}>{t('userTimeline.title')}</h2>
 
       <div className={styles.controls}>
         <DurationPicker
           value={selectedDuration}
           onChange={setSelectedDuration}
           options={DURATION_OPTIONS}
-          label={t('selectDuration')}
+          label={t('userTimeline.selectDuration')}
         />
         <AppFilter
           selected={selectedAppTypes}
           onChange={setSelectedAppTypes}
           options={APP_TYPE_OPTIONS}
-          label={t('filterApps')}
+          label={t('userTimeline.filterApps')}
         />
       </div>
 
       <div className={styles.timeline}>
         {deviceActivityData.length === 0 ? (
-          <div className={styles.emptyState}>{t('noData')}</div>
+          <div className={styles.emptyState}>{t('userTimeline.noData')}</div>
         ) : (
-          <TimelineCanvas data={deviceActivityData} from={windowFrom} to={windowTo} stepMinutes={stepMinutes} />
+          <>
+            {bucketEventsByUser.buckets.length > 0 && (
+              <VisTimeline
+                buckets={bucketEventsByUser.buckets}
+                eventsByBucket={bucketEventsByUser.eventsByBucket}
+                from={windowFrom}
+                to={windowTo}
+                stepMinutes={durationToMinutes(selectedDuration)}
+                selectedTypes={selectedAppTypes}
+                productivityByName={productivityByName}
+              />
+            )}
+          </>
         )}
       </div>
     </section>

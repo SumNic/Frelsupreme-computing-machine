@@ -24,6 +24,7 @@ interface TState {
   averageNeutral: number
   workersOnline: number
   users: TWorkerStats[]
+  bucketEventsByUserId: Record<number, { buckets: TBucket[]; eventsByBucket: Record<string, TEventDocument[]> }>
   overviewLoadFailed: boolean
 }
 
@@ -42,6 +43,7 @@ const initialState: TState = {
   averageNeutral: 0,
   workersOnline: 0,
   users: [],
+  bucketEventsByUserId: {},
   overviewLoadFailed: false,
 }
 
@@ -100,6 +102,10 @@ export const useOfficeStore = create(
           }
           let workersOnline: Record<string, 1> = {}
           let users: TWorkerStats[] = []
+          let bucketEventsByUserId: Record<
+            number,
+            { buckets: TBucket[]; eventsByBucket: Record<string, TEventDocument[]> }
+          > = {}
 
           for (const worker of workersDoc) {
             const bucketsRes = await GFPSApiService.getManagerBuckets({ users: [worker.id], team_id })
@@ -110,6 +116,9 @@ export const useOfficeStore = create(
             const eventsDoc = eventsRes.data.data.events
 
             const buckets = getBuckets(bucketsObj)
+
+            const allBuckets = getAllBuckets(bucketsObj)
+            bucketEventsByUserId[worker.id] = { buckets: allBuckets, eventsByBucket: eventsDoc }
 
             // Извлекаем массив категорий из u_details
             const u_details = useUserStore.getState().user?.u_details
@@ -132,55 +141,35 @@ export const useOfficeStore = create(
               }
             }
 
-            const browserRegexes = getBrowserRegexes(details)
+            const { categorisedApps, categorisedSites } = getCategorised({ details, buckets, eventsDoc })
 
-            const categorisedApps = getCategorisedApps({ details, buckets, eventsDoc, browserRegexes })
-            const categorisedSites = getCategorisedSites({ details, buckets, eventsDoc, browserRegexes })
+            const bucketedEvents = buildBucketedEvents(allBuckets, eventsDoc)
+            const webEvents = bucketedEvents.filter(ev => ev._bucketType === 'web.tab.current')
+            const appEvents = bucketedEvents.filter(ev => ev._bucketType === 'currentwindow')
+            const afkEvents = bucketedEvents.filter(ev => ev._bucketType === 'afkstatus')
+            const afkStatusEvents = afkEvents.filter(ev => (ev.data.status || '').toLocaleLowerCase() === 'afk')
+            const effectiveAppEvents = subtractIntervalsFromEvents(appEvents, webEvents)
+            const activeEvents = subtractIntervalsFromEvents([...webEvents, ...effectiveAppEvents], afkStatusEvents)
 
-            let allEvents: TEventDocument[] = []
-
-            buckets.forEach(el => {
-              const events = eventsDoc[el.hash]
-              if (el.type === 'afkstatus') {
-                return
+            activeEvents.forEach(adjustedEvent => {
+              if (isSiteEvent(adjustedEvent)) {
+                calculateTopSites(adjustedEvent, topSites, categorisedSites, productiveTimes, worker.id)
+              } else {
+                calculateTopApps(adjustedEvent, topApps, categorisedApps, productiveTimes, worker.id)
               }
-              events.forEach(ev => {
-                const overlapSeconds = getEventOverlapSeconds(ev)
-                if (overlapSeconds <= 0) return
-                const clippedStartMs = getEventClippedStartMs(ev)
-                const adjustedEvent =
-                  overlapSeconds === ev.duration
-                    ? ev
-                    : { ...ev, duration: overlapSeconds, timestamp: new Date(clippedStartMs).toISOString() }
-                allEvents.push(adjustedEvent)
-                if (isSiteEvent(adjustedEvent, browserRegexes)) {
-                  calculateTopSites(adjustedEvent, topSites, categorisedSites, productiveTimes, worker.id)
-                } else {
-                  calculateTopApps(adjustedEvent, topApps, categorisedApps, productiveTimes, worker.id)
-                }
-                commonTime += secondsToMinutes(adjustedEvent.duration)
-                calculateUsersStats(
-                  users,
-                  workersOnline,
-                  worker,
-                  adjustedEvent,
-                  browserRegexes,
-                  categorisedApps,
-                  categorisedSites
-                )
-              })
+              commonTime += secondsToMinutes(adjustedEvent.duration)
+              calculateUsersStats(users, workersOnline, worker, adjustedEvent, categorisedApps, categorisedSites)
             })
 
             users = users.map(user => {
               if (user.id === worker.id) {
-                const time = calculateActiveTime(allEvents)
-                const lastEvents = getLastActiveAppAndSite(allEvents, browserRegexes)
-                const afk = calculateIdleTimeToday(allEvents)
+                const time = calculateActiveTime(activeEvents)
+                const lastEvents = getLastActiveAppAndSite(activeEvents)
+                const afk = calculateAfkDurationToday(afkEvents)
                 const productivityDuration = getTotalDurationForProductivityToday(
-                  allEvents,
+                  activeEvents,
                   categorisedApps,
                   categorisedSites,
-                  browserRegexes,
                   afk
                 )
                 const totalActiveToday =
@@ -191,40 +180,31 @@ export const useOfficeStore = create(
                 const productivityTodayPercent =
                   totalWithAfk > 0 ? Math.round((productivityDuration.productive.duration / totalWithAfk) * 100) : 0
                 const weeklyActivityOverview = getWeeklyActivityOverview(
-                  allEvents,
+                  activeEvents,
                   categorisedApps,
                   categorisedSites,
-                  browserRegexes,
-                  afk
+                  afkEvents
                 )
-                const activitySummary = getActivitySummary(
-                  allEvents,
-                  categorisedApps,
-                  categorisedSites,
-                  browserRegexes,
-                  afk
-                )
-                const sessions = calculateAppSessions(allEvents, browserRegexes)
+                const activitySummary = getActivitySummary(activeEvents, categorisedApps, categorisedSites, afk)
+                const sessions = calculateAppSessions(activeEvents)
                 const productivityByTimeSlots = getProductivityPercentageByTimeSlots(
-                  allEvents,
+                  activeEvents,
                   categorisedApps,
                   categorisedSites,
-                  browserRegexes,
                   afk
                 )
-                const topAppsAndSites = getTopAppsAndSites(allEvents, categorisedApps, categorisedSites, browserRegexes)
+                const topAppsAndSites = getTopAppsAndSites(activeEvents, categorisedApps, categorisedSites)
                 const totalDurationByProductivityForApps = getTotalDurationByProductivityForApps(
-                  allEvents,
+                  activeEvents,
                   categorisedApps,
-                  categorisedSites,
-                  browserRegexes
+                  categorisedSites
                 )
                 user.activityToday = time.totalDuration
                 user.activeTime = time.totalDuration
                 user.productivePercent = productivityTodayPercent
                 user.sessions = sessions
                 user.status = workersOnline[worker.id] ? 'online' : 'offline'
-                user.activityByWeek = calculateTotalDurationForWeek(allEvents)
+                user.activityByWeek = calculateTotalDurationForWeek(activeEvents)
                 user.afk = afk
                 user.lastActiveApp = lastEvents.lastApp
                 user.lastActiveSite = lastEvents.lastSite
@@ -281,12 +261,16 @@ export const useOfficeStore = create(
             averageNeutral: Math.floor((productiveTimes.neutral / commonTime) * 100),
             workersOnline: Object.keys(workersOnline).length,
             users,
+            bucketEventsByUserId,
           })
         },
       }),
   }))
 )
 
+/**
+ * Запрашивает события по списку бакетов с учетом выбранного диапазона.
+ */
 const queryEvents = async (
   bucketsObj: TGetManagerBucketsResponse['data']['buckets'][number],
   queryEvents: TState['queryEvents']
@@ -304,15 +288,22 @@ const queryEvents = async (
   return GFPSApiService.getManagerBucketsEvents(query)
 }
 
+/**
+ * Возвращает список бакетов, исключая afkstatus.
+ */
 const getBuckets = (bucketsObj: TGetManagerBucketsResponse['data']['buckets'][number]) => {
   const buckets: TBucket[] = []
 
   for (const key in bucketsObj) {
     const bucketEl = bucketsObj[key]
+    if (bucketEl.hostname === 'unknown') {
+      continue
+    }
     if (bucketEl.type !== 'afkstatus') {
       buckets.push({
         type: bucketEl.type,
         hash: key,
+        id: bucketEl.id,
       })
     }
   }
@@ -320,6 +311,30 @@ const getBuckets = (bucketsObj: TGetManagerBucketsResponse['data']['buckets'][nu
   return buckets
 }
 
+/**
+ * Возвращает список всех бакетов без фильтрации.
+ */
+const getAllBuckets = (bucketsObj: TGetManagerBucketsResponse['data']['buckets'][number]) => {
+  const buckets: TBucket[] = []
+
+  for (const key in bucketsObj) {
+    const bucketEl = bucketsObj[key]
+    if (bucketEl.hostname === 'unknown') {
+      continue
+    }
+    buckets.push({
+      type: bucketEl.type,
+      hash: key,
+      id: bucketEl.id,
+    })
+  }
+
+  return buckets
+}
+
+/**
+ * Агрегирует топ приложений и время по продуктивности.
+ */
 const calculateTopApps = (
   ev: TEventDocument,
   topApps: TTopApp[],
@@ -328,9 +343,7 @@ const calculateTopApps = (
   worker_id: number
 ) => {
   if (ev.data.app) {
-    const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-    let productivity = categorisedApps.find(el => el.name === appName)
-    if (!productivity) productivity = categorisedApps.find(el => el.name === ev.data.app)
+    const productivity = getBestAppProductivity(categorisedApps, ev)
     const topAppIndex = topApps.findIndex(el => el.name === (productivity?.name || ev.data.app))
     if (productivity) {
       productiveTimes[productivity.productivity] += secondsToMinutes(ev.duration)
@@ -357,6 +370,9 @@ const calculateTopApps = (
   }
 }
 
+/**
+ * Агрегирует топ сайтов и время по продуктивности.
+ */
 const calculateTopSites = (
   ev: TEventDocument,
   topSites: TTopSite[],
@@ -367,8 +383,7 @@ const calculateTopSites = (
   if (ev.data.title || ev.data.app) {
     const baseName = ev.data.title || ev.data.app || ''
     if (!baseName) return
-    let siteName = ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : baseName
-    let productivity = categorisedSites.find(el => el.name === siteName)
+    const productivity = getBestSiteProductivity(categorisedSites, ev)
     const topSiteIndex = topSites.findIndex(el => el.name === (productivity?.name || baseName))
     if (productivity) {
       productiveTimes[productivity.productivity] += secondsToMinutes(ev.duration)
@@ -396,120 +411,110 @@ const calculateTopSites = (
   }
 }
 
-interface GetCategorisedAppsProps {
+interface GetCategorisedProps {
   details: TUserDetails[] | null
   buckets: TBucket[]
   eventsDoc: { [hash: string]: TEventDocument[] }
-  browserRegexes: RegExp[]
 }
-function getCategorisedApps({ details, buckets, eventsDoc, browserRegexes }: GetCategorisedAppsProps) {
-  const categorisedAppsObj = details?.reduce<Record<string, { name: string; productivity: TUserDetails['eff_typ'] }[]>>(
-    (acc, detail) => {
-      if (isSiteRule(detail)) {
-        return acc
-      }
-      buckets.forEach(el => {
-        const events = eventsDoc[el.hash]
+/**
+ * Возвращает списки приложений и сайтов с продуктивностью.
+ */
+function getCategorised({ details, buckets, eventsDoc }: GetCategorisedProps) {
+  const categorisedAppsObj: Record<string, { name: string; productivity: TUserDetails['eff_typ'] }[]> = {}
+  const categorisedSitesObj: Record<string, { name: string; productivity: TUserDetails['eff_typ'] }[]> = {}
+  const categorisedAppsNames: Record<string, Set<string>> = {}
+  const categorisedSitesNames: Record<string, Set<string>> = {}
 
-        events.forEach(ev => {
-          if (ev.data.app && !isSiteEvent(ev, browserRegexes)) {
-            const reg = new RegExp(detail.rule.regex?.toLocaleLowerCase() || '""')
-            const title = ev.data.title.toLocaleLowerCase()
-            const name = ev.data.app!.toLocaleLowerCase()
-            let productivity = null
-            if (reg.test(title) || reg.test(name)) {
-              productivity = detail.eff_typ
-            }
-            const key = detail.name.join('.')
-            if (!acc[key]) {
-              acc[key] = []
-            }
-            let appName = ev.data.app
-            if (!productivity) {
-              acc[key].push({
-                name: appName,
-                productivity: 'neutral',
-              })
-              return acc
-            }
-            appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-            if (acc[key].find(el => el.name === appName)) {
-              return acc
-            }
-            acc[key].push({
-              name: appName,
-              productivity,
-            })
-          }
-        })
-      })
-      return acc
-    },
-    {}
-  )
+  if (!details) return { categorisedApps: [], categorisedSites: [] }
 
-  return Object.values(categorisedAppsObj || {}).reduce((acc, curr) => acc.concat(curr), [])
-}
+  details.forEach(detail => {
+    const key = detail.name.join('.')
+    const isSite = detail?.data?.sourceType === 'site'
+    const regex = detail.rule?.regex?.toLocaleLowerCase()
+    const reg = new RegExp(regex || '""')
 
-interface GetCategorisedSitesProps {
-  details: TUserDetails[] | null
-  buckets: TBucket[]
-  eventsDoc: { [hash: string]: TEventDocument[] }
-  browserRegexes: RegExp[]
-}
-function getCategorisedSites({ details, buckets, eventsDoc, browserRegexes }: GetCategorisedSitesProps) {
-  const categorisedSitesObj = details?.reduce<
-    Record<string, { name: string; productivity: TUserDetails['eff_typ'] }[]>
-  >((acc, detail) => {
-    if (!isSiteRule(detail)) {
-      return acc
-    }
     buckets.forEach(el => {
-      const events = eventsDoc[el.hash]
+      if (isSite && el.type !== 'web.tab.current') return
+      if (!isSite && el.type !== 'currentwindow') return
+      const events = eventsDoc[el.hash] || []
+
       events.forEach(ev => {
-        if (!isSiteEvent(ev, browserRegexes)) return
-        const reg = new RegExp(detail.rule.regex?.toLocaleLowerCase() || '""')
-        const title = ev.data.title?.toLocaleLowerCase() || ''
-        const appName = ev.data.app?.toLocaleLowerCase() || ''
-        let productivity = null
-        if (reg.test(title) || (appName && reg.test(appName))) {
-          productivity = detail.eff_typ
-        }
-        const key = detail.name.join('.')
-        if (!acc[key]) {
-          acc[key] = []
-        }
-        const baseName = ev.data.title || ev.data.app || ''
-        if (!baseName) return acc
-        if (!productivity) {
-          acc[key].push({
-            name: baseName,
-            productivity: 'neutral',
+        if (isSite) {
+          if (!isSiteEvent(ev)) return
+          const title = ev.data.title?.toLocaleLowerCase() || ''
+          let productivity = null
+          if (reg.test(title)) {
+            productivity = detail.eff_typ
+          }
+          if (!categorisedSitesObj[key]) {
+            categorisedSitesObj[key] = []
+            categorisedSitesNames[key] = new Set()
+          }
+          const siteName = ev.data.title || ''
+          if (!siteName) return
+          if (!productivity) {
+            if (categorisedSitesNames[key]!.has(siteName)) return
+            categorisedSitesNames[key]!.add(siteName)
+            categorisedSitesObj[key].push({
+              name: siteName,
+              productivity: 'neutral',
+            })
+            return
+          }
+          if (categorisedSitesNames[key]!.has(siteName)) return
+          categorisedSitesNames[key]!.add(siteName)
+          categorisedSitesObj[key].push({
+            name: siteName,
+            productivity,
           })
-          return acc
+          return
         }
-        const siteName = ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : baseName
-        if (acc[key].find(el => el.name === siteName)) {
-          return acc
+
+        if (ev.data.app && !isSiteEvent(ev)) {
+          const name = ev.data.app!.toLocaleLowerCase()
+          let productivity = null
+          if (reg.test(name)) {
+            productivity = detail.eff_typ
+          }
+          if (!categorisedAppsObj[key]) {
+            categorisedAppsObj[key] = []
+            categorisedAppsNames[key] = new Set()
+          }
+          let appName = ev.data.app
+          if (!productivity) {
+            if (categorisedAppsNames[key]!.has(appName)) return
+            categorisedAppsNames[key]!.add(appName)
+            categorisedAppsObj[key].push({
+              name: appName,
+              productivity: 'neutral',
+            })
+            return
+          }
+          if (categorisedAppsNames[key]!.has(appName)) return
+          categorisedAppsNames[key]!.add(appName)
+          categorisedAppsObj[key].push({
+            name: appName,
+            productivity,
+          })
         }
-        acc[key].push({
-          name: siteName,
-          productivity,
-        })
       })
     })
-    return acc
-  }, {})
+  })
 
-  return Object.values(categorisedSitesObj || {}).reduce((acc, curr) => acc.concat(curr), [])
+  return {
+    categorisedApps: Object.values(categorisedAppsObj).reduce((acc, curr) => acc.concat(curr), []),
+    categorisedSites: Object.values(categorisedSitesObj).reduce((acc, curr) => acc.concat(curr), []),
+  }
 }
 
+/**
+ * Обновляет агрегированную статистику пользователя по одному событию.
+ */
 const calculateUsersStats = (
   users: TWorkerStats[],
   workersOnline: Record<string, 1>,
   worker: TWorkerDocument,
   ev: TEventDocument,
-  browserRegexes: RegExp[],
   categorisedApps: { name: string; productivity: TUserDetails['eff_typ'] }[],
   categorisedSites: { name: string; productivity: TUserDetails['eff_typ'] }[]
 ) => {
@@ -532,7 +537,7 @@ const calculateUsersStats = (
     let commonTime = Object.values(productiveTimes).reduce((acc, n) => acc + n, 0)
     let productivity = Math.round((productiveTimes.productive / commonTime) * 100)
 
-    if (isSiteEvent(ev, browserRegexes)) {
+    if (isSiteEvent(ev)) {
       calculateTopSites(ev, sites, categorisedSites, productiveTimes, worker.id)
     } else {
       calculateTopApps(ev, apps, categorisedApps, productiveTimes, worker.id)
@@ -558,7 +563,7 @@ const calculateUsersStats = (
   let apps: TTopApp[] = []
   let sites: TTopSite[] = []
 
-  if (isSiteEvent(ev, browserRegexes)) {
+  if (isSiteEvent(ev)) {
     calculateTopSites(ev, sites, categorisedSites, productiveTimes, worker.id)
   } else {
     calculateTopApps(ev, apps, categorisedApps, productiveTimes, worker.id)
@@ -576,6 +581,9 @@ const calculateUsersStats = (
   }
 }
 
+/**
+ * Проверяет, было ли событие в пределах последней минуты.
+ */
 function wasEventInLastMinute(timestamp: string) {
   const eventDate = new Date(timestamp) as any
   const now = new Date() as any
@@ -584,14 +592,20 @@ function wasEventInLastMinute(timestamp: string) {
   return differenceInMinutes <= 1
 }
 
+/**
+ * Переводит секунды в минуты.
+ */
 function secondsToMinutes(seconds: number) {
   return seconds / 60
 }
 
-function calculateAppSessions(events: TEventDocument[], browserRegexes: RegExp[]) {
+/**
+ * Считает количество сессий приложений (без событий сайтов).
+ */
+function calculateAppSessions(events: TEventDocument[]) {
   // Сессия = непрерывное нахождение в приложении (без сайтов/AFK)
   const appEvents = events
-    .filter(ev => ev.data.app && !isSiteEvent(ev, browserRegexes))
+    .filter(ev => ev.data.app && !isSiteEvent(ev))
     .slice()
     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
 
@@ -614,6 +628,123 @@ type TDetailRule = TUserDetails & {
   }
 }
 
+type TBucketedEvent = TEventDocument & {
+  _bucketType?: string
+  _bucketHash?: string
+}
+
+/**
+ * Нормализует события (обрезка по рабочему дню) и добавляет мета-информацию бакета.
+ */
+function buildBucketedEvents(buckets: TBucket[], eventsDoc: { [hash: string]: TEventDocument[] }): TBucketedEvent[] {
+  const bucketedEvents: TBucketedEvent[] = []
+
+  buckets.forEach(bucket => {
+    const events = eventsDoc[bucket.hash] || []
+    events.forEach(ev => {
+      const overlapSeconds = getEventOverlapSeconds(ev)
+      if (overlapSeconds <= 0) return
+      const clippedStartMs = getEventClippedStartMs(ev)
+      const adjustedEvent: TBucketedEvent =
+        overlapSeconds === ev.duration
+          ? { ...ev, _bucketType: bucket.type, _bucketHash: bucket.hash }
+          : {
+              ...ev,
+              duration: overlapSeconds,
+              timestamp: new Date(clippedStartMs).toISOString(),
+              _bucketType: bucket.type,
+              _bucketHash: bucket.hash,
+            }
+      bucketedEvents.push(adjustedEvent)
+    })
+  })
+
+  return bucketedEvents
+}
+
+/**
+ * Возвращает интервал события в миллисекундах.
+ */
+function getEventRangeMs(ev: TEventDocument) {
+  const start = new Date(ev.timestamp).getTime()
+  const end = start + ev.duration * 1000
+  return { start, end }
+}
+
+/**
+ * Объединяет пересекающиеся интервалы времени.
+ */
+function mergeIntervals(intervals: Array<{ start: number; end: number }>) {
+  if (!intervals.length) return []
+  const sorted = intervals.slice().sort((a, b) => a.start - b.start)
+  const merged: Array<{ start: number; end: number }> = [sorted[0]]
+
+  for (let i = 1; i < sorted.length; i += 1) {
+    const last = merged[merged.length - 1]
+    const curr = sorted[i]
+    if (curr.start <= last.end) {
+      last.end = Math.max(last.end, curr.end)
+    } else {
+      merged.push({ ...curr })
+    }
+  }
+
+  return merged
+}
+
+/**
+ * Вычитает интервалы WEB из APP (APP \ WEB), чтобы не было двойного учета времени браузера.
+ */
+function subtractIntervalsFromEvents(appEvents: TBucketedEvent[], webEvents: TBucketedEvent[]) {
+  if (!appEvents.length) return []
+  const webIntervals = mergeIntervals(webEvents.map(ev => getEventRangeMs(ev)))
+  if (!webIntervals.length) return appEvents
+
+  const result: TBucketedEvent[] = []
+
+  appEvents.forEach(ev => {
+    const { start, end } = getEventRangeMs(ev)
+    if (end <= start) return
+    let cursor = start
+
+    for (const interval of webIntervals) {
+      if (interval.end <= cursor) continue
+      if (interval.start >= end) break
+
+      if (interval.start > cursor) {
+        const segEnd = Math.min(interval.start, end)
+        const durationSeconds = (segEnd - cursor) / 1000
+        if (durationSeconds > 0) {
+          result.push({
+            ...ev,
+            duration: durationSeconds,
+            timestamp: new Date(cursor).toISOString(),
+          })
+        }
+      }
+
+      cursor = Math.max(cursor, interval.end)
+      if (cursor >= end) break
+    }
+
+    if (cursor < end) {
+      const durationSeconds = (end - cursor) / 1000
+      if (durationSeconds > 0) {
+        result.push({
+          ...ev,
+          duration: durationSeconds,
+          timestamp: new Date(cursor).toISOString(),
+        })
+      }
+    }
+  })
+
+  return result
+}
+
+/**
+ * Возвращает границы рабочего дня для заданной даты.
+ */
 function getWorkdayRangeMs(timestampMs: number) {
   const d = new Date(timestampMs)
   const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), WORKDAY_START_HOUR).getTime()
@@ -621,6 +752,9 @@ function getWorkdayRangeMs(timestampMs: number) {
   return { start, end }
 }
 
+/**
+ * Считает пересечение события с рабочим днем в секундах.
+ */
 function getEventOverlapSeconds(ev: TEventDocument) {
   const start = new Date(ev.timestamp).getTime()
   const end = start + ev.duration * 1000
@@ -629,6 +763,9 @@ function getEventOverlapSeconds(ev: TEventDocument) {
   return overlapMs > 0 ? overlapMs / 1000 : 0
 }
 
+/**
+ * Ограничивает старт события границами рабочего дня.
+ */
 function getEventClippedStartMs(ev: TEventDocument) {
   const start = new Date(ev.timestamp).getTime()
   const { start: rangeStart, end: rangeEnd } = getWorkdayRangeMs(start)
@@ -637,135 +774,139 @@ function getEventClippedStartMs(ev: TEventDocument) {
   return start
 }
 
-function isSiteRule(detail: TDetailRule) {
-  return detail?.data?.sourceType === 'site'
+/**
+ * Определяет, является ли событие сайтом (WEB) или приложением.
+ */
+function isSiteEvent(ev: TEventDocument) {
+  if (ev.data.url) return true
+  return false
 }
 
-function getBrowserRegexes(details: TUserDetails[] | null): RegExp[] {
-  const regexes: RegExp[] = []
+/**
+ * Выбирает лучшую продуктивность среди записей с одинаковым name.
+ */
+function getBestProductivityByName(items: { name: string; productivity: TUserDetails['eff_typ'] }[], name: string) {
+  let best: { name: string; productivity: TUserDetails['eff_typ'] } | undefined
+  let bestRank = -1
 
-  if (details) {
-    details.forEach(detail => {
-      const ruleName = detail.name?.[detail.name.length - 1]
-      const isBrowserRule = ruleName?.toLowerCase() === 'браузеры'
-      if (!isBrowserRule && !isSiteRule(detail)) return
-      if (detail.rule?.operator !== 'regex' || !detail.rule.regex) return
-      try {
-        regexes.push(new RegExp(detail.rule.regex.toLocaleLowerCase()))
-      } catch {
-        // Ignore invalid user regex so it doesn't break event processing
-      }
-    })
-  }
+  items.forEach(item => {
+    if (item.name !== name) return
+    const rank = item.productivity === 'productive' ? 3 : item.productivity === 'neutral' ? 2 : 1
+    if (rank > bestRank) {
+      best = item
+      bestRank = rank
+    }
+  })
 
-  return regexes
+  return best
 }
 
-function isSiteEvent(ev: TEventDocument, browserRegexes: RegExp[]) {
-  const appName = ev.data.app?.toLocaleLowerCase()
-  if (!appName) return false
-  return browserRegexes.some(reg => reg.test(appName))
+function getBestAppProductivity(
+  categorisedApps: { name: string; productivity: TUserDetails['eff_typ'] }[],
+  ev: TEventDocument
+) {
+  if (!ev.data.app) return undefined
+  const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
+  return getBestProductivityByName(categorisedApps, appName) || getBestProductivityByName(categorisedApps, ev.data.app)
 }
 
+function getBestSiteProductivity(
+  categorisedSites: { name: string; productivity: TUserDetails['eff_typ'] }[],
+  ev: TEventDocument
+) {
+  const baseName = ev.data.title || ev.data.app || ''
+  if (!baseName) return undefined
+  const siteName = ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : baseName
+  return getBestProductivityByName(categorisedSites, siteName) || getBestProductivityByName(categorisedSites, baseName)
+}
+
+/**
+ * Суммирует активное время за текущий день.
+ */
 function calculateActiveTime(events: TEventDocument[]) {
   const today = new Date()
   const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), WORKDAY_START_HOUR).getTime()
   const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), WORKDAY_END_HOUR).getTime()
-  let totalDuration = 0
+  let totalDurationMs = 0
 
   events.forEach(event => {
-    const eventTime = new Date(event.timestamp).getTime()
-
-    if (eventTime >= startOfDay && eventTime < endOfDay) {
-      totalDuration += secondsToMinutes(event.duration)
-    }
+    const eventStart = new Date(event.timestamp).getTime()
+    const eventEnd = eventStart + event.duration * 1000
+    const overlapMs = Math.min(eventEnd, endOfDay) - Math.max(eventStart, startOfDay)
+    if (overlapMs > 0) totalDurationMs += overlapMs
   })
 
   return {
-    totalDuration: Math.round(totalDuration),
+    totalDuration: Math.round(totalDurationMs / (1000 * 60)),
   }
 }
 
+/**
+ * Суммирует активное время за текущую неделю.
+ */
 const calculateTotalDurationForWeek = (events: TEventDocument[]): number => {
   const today = new Date()
+  const dayOfWeek = today.getDay()
+  const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1
   const startOfWeek = new Date(today)
-  startOfWeek.setDate(today.getDate() - today.getDay()) // Начало недели (пн)
-  const endOfWeek = new Date(today)
-  endOfWeek.setDate(startOfWeek.getDate() + 7) // Конец недели (вс)
+  startOfWeek.setDate(today.getDate() - diffToMonday)
+  startOfWeek.setHours(0, 0, 0, 0) // Начало недели: 00:00:00 понедельника
+  const endOfWeek = new Date(startOfWeek)
+  endOfWeek.setDate(startOfWeek.getDate() + 5) // Конец недели: 00:00:00 субботы
 
-  let totalDuration = 0
+  let totalDurationMs = 0
 
   events.forEach(event => {
-    const eventTime = new Date(event.timestamp).getTime()
-    if (eventTime >= startOfWeek.getTime() && eventTime < endOfWeek.getTime()) {
-      totalDuration += secondsToMinutes(event.duration)
-    }
+    const eventStart = new Date(event.timestamp).getTime()
+    const eventEnd = eventStart + event.duration * 1000
+    const overlapMs = Math.min(eventEnd, endOfWeek.getTime()) - Math.max(eventStart, startOfWeek.getTime())
+    if (overlapMs > 0) totalDurationMs += overlapMs
   })
 
-  return Math.round(totalDuration)
+  return Math.round(totalDurationMs / (1000 * 60))
 }
 
-function getIdleGapMs() {
-  if (typeof window === 'undefined') return 10 * 60 * 1000
-  const raw = localStorage.getItem('office_settings_idleTimeout')
-  const minutes = raw != null && raw !== '' ? Number(raw) : NaN
-  if (!Number.isFinite(minutes) || minutes <= 0) return 10 * 60 * 1000
-  return minutes * 60 * 1000
-}
-
-function calculateIdleTimeForRange(events: TEventDocument[], rangeStartMs: number, rangeEndMs: number) {
-  const idleGapMs = getIdleGapMs()
-
-  const rangeEvents = events
-    .filter(event => {
-      const ts = new Date(event.timestamp).getTime()
-      return ts >= rangeStartMs && ts < rangeEndMs
-    })
-    .slice()
-    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
-
-  let idleMs = 0
-  let prevEnd: number | null = null
-
-  rangeEvents.forEach(event => {
+/**
+ * Суммирует длительность событий в заданном диапазоне (в минутах).
+ */
+function sumDurationMinutesForRange(events: TEventDocument[], rangeStartMs: number, rangeEndMs: number) {
+  let totalMs = 0
+  events.forEach(event => {
     const start = new Date(event.timestamp).getTime()
     const end = start + event.duration * 1000
-
-    if (prevEnd !== null) {
-      const gap = start - prevEnd
-      if (gap > idleGapMs) {
-        idleMs += gap
-      }
-    }
-
-    prevEnd = Math.max(prevEnd ?? end, end)
+    const overlapMs = Math.min(end, rangeEndMs) - Math.max(start, rangeStartMs)
+    if (overlapMs > 0) totalMs += overlapMs
   })
-
-  return Math.round(idleMs / (1000 * 60))
+  return Math.round(totalMs / (1000 * 60))
 }
 
-function calculateIdleTimeToday(events: TEventDocument[]) {
+/**
+ * Считает AFK длительность за текущий день.
+ */
+function calculateAfkDurationToday(events: TEventDocument[]) {
   const today = new Date()
   const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), WORKDAY_START_HOUR).getTime()
   const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), WORKDAY_END_HOUR).getTime()
-  return calculateIdleTimeForRange(events, startOfDay, endOfDay)
+  return sumDurationMinutesForRange(events, startOfDay, endOfDay)
 }
 
+/**
+ * Возвращает последние активные приложение и сайт.
+ */
 const getLastActiveAppAndSite = (
-  events: TEventDocument[],
-  browserRegexes: RegExp[]
+  events: TEventDocument[]
 ): { lastApp: string | undefined; lastSite: string | undefined } => {
   let lastApp: { timestamp: number; app: string | undefined } = { timestamp: 0, app: '' }
   let lastSite: { timestamp: number; name: string | undefined } = { timestamp: 0, name: '' }
 
   events.forEach(event => {
     const eventTime = new Date(event.timestamp).getTime()
-    if (!isSiteEvent(event, browserRegexes) && event.data.app) {
+    if (!isSiteEvent(event) && event.data.app) {
       if (lastApp.app === '' || eventTime > lastApp.timestamp) {
         lastApp = { timestamp: eventTime, app: event.data.title }
       }
     }
-    if (isSiteEvent(event, browserRegexes)) {
+    if (isSiteEvent(event)) {
       if (lastSite.name === '' || eventTime > lastSite.timestamp) {
         lastSite = { timestamp: eventTime, name: event.data.title || event.data.app }
       }
@@ -778,11 +919,13 @@ const getLastActiveAppAndSite = (
   }
 }
 
+/**
+ * Считает длительность по продуктивности за текущий день.
+ */
 const getTotalDurationForProductivityToday = (
   events: TEventDocument[],
   categorisedApps: { name: string; productivity: TUserDetails['eff_typ'] }[],
   categorisedSites: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[],
   afkDuration: number
 ) => {
   const today = new Date()
@@ -800,17 +943,13 @@ const getTotalDurationForProductivityToday = (
     if (eventTime >= startOfDay && eventTime < endOfDay) {
       let productivityLevel = null
 
-      if (isSiteEvent(ev, browserRegexes)) {
-        const siteName =
-          ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : ev.data.title || ev.data.app || ''
-        let siteInfo = categorisedSites.find(el => el.name === siteName)
+      if (isSiteEvent(ev)) {
+        const siteInfo = getBestSiteProductivity(categorisedSites, ev)
         if (siteInfo) {
           productivityLevel = siteInfo.productivity
         }
       } else if (ev.data.app) {
-        const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-        let appInfo = categorisedApps.find(el => el.name === appName)
-        if (!appInfo) appInfo = categorisedApps.find(el => el.name === ev.data.app)
+        const appInfo = getBestAppProductivity(categorisedApps, ev)
         if (appInfo) {
           productivityLevel = appInfo.productivity
         }
@@ -846,12 +985,14 @@ const getTotalDurationForProductivityToday = (
   }
 }
 
+/**
+ * Формирует недельный обзор активности и продуктивности.
+ */
 const getWeeklyActivityOverview = (
   events: TEventDocument[],
   categorisedAppsObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
   categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[],
-  afkDuration: number
+  afkEvents: TEventDocument[]
 ): Array<{
   timestamp: Date
   duration: number
@@ -894,11 +1035,11 @@ const getWeeklyActivityOverview = (
 
       currentDay.activeDuration += durationMinutes
 
-      if (isSiteEvent(ev, browserRegexes)) {
+      if (isSiteEvent(ev)) {
         const baseName =
           ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : ev.data.title || ev.data.app || ''
         if (!baseName) return
-        let siteInfo = categorisedSitesObj.find(el => el.name === baseName)
+        const siteInfo = getBestSiteProductivity(categorisedSitesObj, ev)
         if (siteInfo) {
           currentDay.productivityDuration[siteInfo.productivity] += durationMinutes
           currentDay.sites.set(siteInfo.name, (currentDay.sites.get(siteInfo.name) || 0) + durationMinutes)
@@ -907,9 +1048,7 @@ const getWeeklyActivityOverview = (
           currentDay.sites.set(baseName, (currentDay.sites.get(baseName) || 0) + durationMinutes)
         }
       } else if (ev.data.app) {
-        const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-        let appInfo = categorisedAppsObj.find(el => el.name === appName)
-        if (!appInfo) appInfo = categorisedAppsObj.find(el => el.name === ev.data.app)
+        const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
         if (appInfo) {
           currentDay.productivityDuration[appInfo.productivity] += durationMinutes
           currentDay.apps.set(appInfo.name, (currentDay.apps.get(appInfo.name) || 0) + durationMinutes)
@@ -934,7 +1073,7 @@ const getWeeklyActivityOverview = (
       day.timestamp.getDate(),
       WORKDAY_END_HOUR
     ).getTime()
-    day.afkDuration = calculateIdleTimeForRange(events, dayStart, dayEnd)
+    day.afkDuration = sumDurationMinutesForRange(afkEvents, dayStart, dayEnd)
   })
 
   return weeklyActivity.map(day => {
@@ -956,11 +1095,13 @@ const getWeeklyActivityOverview = (
   })
 }
 
+/**
+ * Формирует сводку активности по приложениям и сайтам.
+ */
 const getActivitySummary = (
   events: TEventDocument[],
   categorisedAppsObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
   categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[],
   afkDuration: number
 ): { appsActivity: TActivitySummary[]; sitesActivity: TActivitySummary[] } => {
   const appsActivityMap = new Map<string, TActivitySummary>()
@@ -975,18 +1116,14 @@ const getActivitySummary = (
     const duration = secondsToMinutes(ev.duration)
 
     let productivityLevel = null
-    const isSite = isSiteEvent(ev, browserRegexes)
+    const isSite = isSiteEvent(ev)
 
     if (isSite) {
-      const siteName =
-        ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : ev.data.title || ev.data.app || ''
-      let siteInfo = categorisedSitesObj.find(el => el.name === siteName)
+      const siteInfo = getBestSiteProductivity(categorisedSitesObj, ev)
       productivityLevel = siteInfo?.productivity || null
     } else if (ev.data.app) {
-      const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-      let appInfo = categorisedAppsObj.find(el => el.name === appName)
-      if (!appInfo) appInfo = categorisedAppsObj.find(el => el.name === ev.data.app)
-      if (appInfo?.productivity === 'productive') console.log(appInfo)
+      const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
+      // if (appInfo?.productivity === 'productive') console.log(appInfo)
       productivityLevel = appInfo?.productivity || null
     }
 
@@ -1044,11 +1181,13 @@ const getActivitySummary = (
   }
 }
 
+/**
+ * Считает проценты продуктивности по временным слотам.
+ */
 const getProductivityPercentageByTimeSlots = (
   events: TEventDocument[],
   categorisedAppsObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
   categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[],
   afkDuration: number
 ): {
   timeSlot: string
@@ -1085,17 +1224,13 @@ const getProductivityPercentageByTimeSlots = (
       if (hours >= slot.start && hours < slot.end) {
         let productivityLevel = null
 
-        if (isSiteEvent(ev, browserRegexes)) {
-          const siteName =
-            ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : ev.data.title || ev.data.app || ''
-          let siteInfo = categorisedSitesObj.find(el => el.name === siteName)
+        if (isSiteEvent(ev)) {
+          const siteInfo = getBestSiteProductivity(categorisedSitesObj, ev)
           if (siteInfo) {
             productivityLevel = siteInfo.productivity
           }
         } else if (ev.data.app) {
-          const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-          let appInfo = categorisedAppsObj.find(el => el.name === appName)
-          if (!appInfo) appInfo = categorisedAppsObj.find(el => el.name === ev.data.app)
+          const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
           if (appInfo) {
             productivityLevel = appInfo.productivity
           }
@@ -1122,11 +1257,13 @@ const getProductivityPercentageByTimeSlots = (
   return productivityData
 }
 
+/**
+ * Собирает топ приложений и сайтов за период.
+ */
 const getTopAppsAndSites = (
   events: TEventDocument[],
   categorisedAppsObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[]
+  categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[]
 ): { topApps: TWorkerTopApp[]; topSites: TWorkerTopApp[] } => {
   const appMetrics: Map<string, TWorkerTopApp> = new Map()
   const siteMetrics: Map<string, TWorkerTopApp> = new Map()
@@ -1134,11 +1271,10 @@ const getTopAppsAndSites = (
   events.forEach(ev => {
     const duration = secondsToMinutes(ev.duration)
 
-    if (isSiteEvent(ev, browserRegexes)) {
-      const baseName =
-        ev.data.app && ev.data.title ? `${ev.data.app} - ${ev.data.title}` : ev.data.title || ev.data.app || ''
+    if (isSiteEvent(ev)) {
+      const baseName = ev.data.title || ''
       if (!baseName) return
-      let siteInfo = categorisedSitesObj.find(el => el.name === baseName)
+      const siteInfo = getBestSiteProductivity(categorisedSitesObj, ev)
       if (siteInfo) {
         const key = baseName
         if (!siteMetrics.has(key)) {
@@ -1152,9 +1288,7 @@ const getTopAppsAndSites = (
         topSite.duration += duration
       }
     } else if (ev.data.app) {
-      const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-      let appInfo = categorisedAppsObj.find(el => el.name === appName)
-      if (!appInfo) appInfo = categorisedAppsObj.find(el => el.name === ev.data.app)
+      const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
       if (appInfo) {
         const key = ev.data.app!
         if (key && !appMetrics.has(key || '')) {
@@ -1176,11 +1310,13 @@ const getTopAppsAndSites = (
   }
 }
 
+/**
+ * Суммирует длительность по продуктивности для приложений.
+ */
 const getTotalDurationByProductivityForApps = (
   events: TEventDocument[],
   categorisedAppsObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  browserRegexes: RegExp[]
+  categorisedSitesObj: { name: string; productivity: TUserDetails['eff_typ'] }[]
 ): {
   productive: number
   neutral: number
@@ -1193,11 +1329,9 @@ const getTotalDurationByProductivityForApps = (
   }
 
   events.forEach(ev => {
-    if (isSiteEvent(ev, browserRegexes)) return
+    if (isSiteEvent(ev)) return
     if (ev.data.app) {
-      const appName = ev.data.title ? ev.data.app + ' - ' + ev.data.title : ev.data.app
-      let appInfo = categorisedAppsObj.find(el => el.name === appName)
-      if (!appInfo) appInfo = categorisedAppsObj.find(el => el.name === ev.data.app)
+      const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
       if (appInfo) {
         const duration = secondsToMinutes(ev.duration)
         switch (appInfo.productivity) {

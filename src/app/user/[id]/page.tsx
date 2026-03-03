@@ -16,6 +16,7 @@ import { useTeamStore } from '@/shared/store/team.store'
 import { useUserStore } from '@/shared/store/user.store'
 import { TWorkerStats } from '@/shared/types/office.types'
 import { TTeamMember } from '@/shared/types/team.types'
+import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/config/office.config'
 
 /** Минимальный TWorkerStats для участника без данных GFPS (например из Ibronevik) */
 function memberToWorkerStats(m: TTeamMember): TWorkerStats {
@@ -164,6 +165,30 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
         .finally(() => setIsRangeLoading(false))
     } else {
       setIsRangeLoading(false)
+    }
+  }, [currentTeam?.c_id, dateRange.from, dateRange.to, getOverviewData])
+
+  useEffect(() => {
+    if (!currentTeam?.c_id) return
+    if (!((dateRange.from && dateRange.to) || (!dateRange.from && !dateRange.to))) return
+    let isActive = true
+    let inFlight = false
+
+    const tick = () => {
+      if (!isActive || inFlight) return
+      inFlight = true
+      getOverviewData()
+        .catch(() => {})
+        .finally(() => {
+          inFlight = false
+        })
+    }
+
+    tick()
+    const id = setInterval(tick, OVERVIEW_POLL_INTERVAL_MS)
+    return () => {
+      isActive = false
+      clearInterval(id)
     }
   }, [currentTeam?.c_id, dateRange.from, dateRange.to, getOverviewData])
 

@@ -273,7 +273,7 @@ class ApiService {
     }
     if (u_id) data.u_id = u_id
     if (subs_id) data.subs_id = subs_id
-    
+
     return checkError(await $api.post<TGetUserSubscriptionResponse>('/subscription/get', data))
   }
 
@@ -287,12 +287,12 @@ class ApiService {
     )
   }
 
-  async updateUserSubscription(subs_id: string, end_date: string) {   
+  async updateUserSubscription(subs_id: string, end_date: string) {
     const data: any = {
-      "{$subs_id}": subs_id,
-      "{$end_date}": end_date
+      '{$subs_id}': subs_id,
+      '{$end_date}': end_date,
     }
-     
+
     return checkError(
       await $api.post<TGetUserSubscriptionResponse>('/query/template/2', {
         data: JSON.stringify(data),
@@ -304,7 +304,7 @@ class ApiService {
 
   async deleteSubscriptionBySubsId(subs_id: string) {
     const data: any = {
-      "{$subs_id}": subs_id,
+      '{$subs_id}': subs_id,
     }
 
     return checkError(
