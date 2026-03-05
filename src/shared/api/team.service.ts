@@ -101,12 +101,12 @@ class TeamService {
    * Получение списка команд пользователя.
    * Form-urlencoded — CORS бэкенда не разрешает Content-Type: application/json.
    */
-  async getUserTeams() {
+  async getUserTeams(user_id: string) {
     const auth = getAuthParams()
     if (!auth.token || !auth.u_hash) {
       throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
     }
-    return checkError<TGetUserTeamsResponse>(await $api.post('/car', toFormBody(auth)))
+    return checkError<TGetUserTeamsResponse>(await $api.post(`/user/${user_id}/car`, toFormBody(auth)))
   }
 
   /**

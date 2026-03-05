@@ -75,6 +75,7 @@ interface TState {
   teamSubscription: TSubscription | null
   teamSubscriptions: TSubscription[]
   subscriptionLoading: boolean
+  subscriptionLoaded: boolean
   subscriptionCheckedTeamId: string | null
   teamMembers: TTeamMember[]
   teamMembersLoading: boolean
@@ -121,6 +122,7 @@ const initialState: TState = {
   teamSubscription: null,
   teamSubscriptions: [],
   subscriptionLoading: false,
+  subscriptionLoaded: false,
   subscriptionCheckedTeamId: null,
   teamMembers: [],
   teamMembersLoading: false,
@@ -259,7 +261,10 @@ export const useTeamStore = create(
             callback: async () => {
               set({ isLoading: true })
 
-              const { data } = await teamService.getUserTeams()
+              // Получаем ID текущего пользователя
+              const currentUserId = localStorage.getItem('u_id')
+              if (!currentUserId) return
+              const { data } = await teamService.getUserTeams(currentUserId)
 
               // API возвращает объект car: { "36": {...}, "117": {...} }
               // Конвертируем в массив команд
@@ -273,9 +278,6 @@ export const useTeamStore = create(
                 const carsObj = carData as unknown as Record<string, TTeam>
                 allCars = Object.values(carsObj)
               }
-
-              // Получаем ID текущего пользователя
-              const currentUserId = localStorage.getItem('u_id')
 
               // Фильтруем: только команды где текущий пользователь в массиве u_id (если есть)
               const teams: TTeam[] = currentUserId
@@ -458,58 +460,49 @@ export const useTeamStore = create(
             callback: async () => {
               // Проверяем, не идет ли уже загрузка для этой команды
               const currentLoading = get().subscriptionLoading
-              const currentTeam = get().currentTeam
               const checkedTeamId = get().subscriptionCheckedTeamId
 
               // Если уже идет загрузка или подписка уже загружена для этой команды, пропускаем
               if (currentLoading) {
-                console.log('[checkTeamSubscription] Загрузка уже идет, пропускаем')
                 return
               }
 
               // Если подписка уже загружена для текущей команды, пропускаем
               if (!force && checkedTeamId && String(checkedTeamId) === String(c_id)) {
-                console.log('[checkTeamSubscription] Подписка уже загружена для этой команды, пропускаем')
                 return
               }
 
-              console.log('[checkTeamSubscription] Начало загрузки подписки для команды c_id:', c_id)
+              // Начало загрузки подписки для команды c_id
               set({ subscriptionLoading: true, subscriptionCheckedTeamId: null })
 
-              // 1. Получить команду
+              // 1. Получить команду: Команда из teams или currentTeam
               let team = get().teams.find(t => String(t.c_id) === String(c_id)) || get().currentTeam
-              console.log('[checkTeamSubscription] Команда из teams или currentTeam:', team)
 
               if (!team || String(team.c_id) !== String(c_id)) {
-                console.log('[checkTeamSubscription] Команда не найдена, загружаем с сервера')
+                // Команда не найдена, загружаем с сервера
                 // Если команды нет в списке, загружаем её
                 await get().getTeam(c_id)
                 team = get().teams.find(t => String(t.c_id) === String(c_id)) || get().currentTeam
-                console.log('[checkTeamSubscription] Команда после загрузки:', team)
               }
 
               if (!team || String(team.c_id) !== String(c_id)) {
-                console.error('[checkTeamSubscription] Команда не найдена после загрузки')
+                // Команда не найдена после загрузки
                 throw { status: 'error', message: 'Team not found' }
               }
 
               // 2. Определить администратора
-              console.log('[checkTeamSubscription] Определяем администратора команды')
+              // Определяем администратора команды
               const adminId = get().getTeamAdminId(team)
-              console.log('[checkTeamSubscription] Полученный adminId:', adminId)
 
               if (!adminId || adminId === '') {
-                console.error('[checkTeamSubscription] Admin ID не найден или пустой')
+                // Admin ID не найден или пустой
                 throw { status: 'error', message: 'Admin ID not found' }
               }
 
               // 3. Получить подписку администратора
-              console.log('[checkTeamSubscription] Запрос подписки администратора, adminId:', adminId)
+              // Запрос подписки администратора, adminId
               try {
                 const response = await ApiService.getUserSubscription(adminId)
-                console.log('[checkTeamSubscription] Полный ответ от API:', response)
-                console.log('[checkTeamSubscription] response.data:', response.data)
-                console.log('[checkTeamSubscription] Структура ответа:', JSON.stringify(response, null, 2))
 
                 // Проверяем разные варианты структуры ответа
                 const data = response.data || response
@@ -517,26 +510,20 @@ export const useTeamStore = create(
                   (data as any)?.subscription ||
                   (response.data as any)?.subscription ||
                   []) as TSubscription[]
-                console.log('[checkTeamSubscription] Массив подписок:', subscriptions)
-                console.log(
-                  '[checkTeamSubscription] Тип subscriptions:',
-                  Array.isArray(subscriptions) ? 'массив' : typeof subscriptions
-                )
-                console.log('[checkTeamSubscription] Количество подписок:', subscriptions?.length || 0)
 
                 if (!subscriptions || subscriptions.length === 0) {
-                  console.log('[checkTeamSubscription] Подписок не найдено, устанавливаем null')
+                  // Подписок не найдено, устанавливаем null
                   set({
                     teamSubscription: null,
                     teamSubscriptions: [],
                     subscriptionLoading: false,
+                    subscriptionLoaded: true,
                     subscriptionCheckedTeamId: String(c_id),
                   })
                   return
                 }
 
                 // 4. Найти активную подписку (или просто взять первую, если активной нет)
-                // Показываем все подписки, не только активные
                 const activeSubscription = subscriptions.find(sub => {
                   if (!sub.end_date || !sub.paid) return false
                   const numericValue = Number(sub.end_date)
@@ -557,6 +544,7 @@ export const useTeamStore = create(
                   teamSubscription: subscriptionToShow || null,
                   teamSubscriptions: subscriptions,
                   subscriptionLoading: false,
+                  subscriptionLoaded: true,
                   subscriptionCheckedTeamId: String(c_id),
                 })
                 console.log('[checkTeamSubscription] Подписка сохранена в store')
@@ -841,11 +829,34 @@ export const useTeamStore = create(
               const { tariffs, tariff_duration_classes } = useStaticStore.getState()
               const durationClass = tariffs?.[payload.tariff]?.duration_class
 
-              const list = get().teamSubscriptions?.length
-                ? get().teamSubscriptions
-                : get().teamSubscription
-                  ? [get().teamSubscription]
-                  : []
+              // Обновляем данные подписки с сервера, чтобы расчет опирался на актуальный end_date
+              let list: TSubscription[] = []
+              try {
+                const currentTeam = get().currentTeam
+                const adminId = currentTeam ? get().getTeamAdminId(currentTeam) : ''
+                if (adminId) {
+                  const response = await ApiService.getUserSubscription(adminId)
+                  const data = response.data || response
+                  const subscriptions = (data?.data?.subscription ||
+                    (data as any)?.subscription ||
+                    (response.data as any)?.subscription ||
+                    []) as TSubscription[]
+                  if (Array.isArray(subscriptions)) {
+                    list = subscriptions
+                  }
+                }
+              } catch (err) {
+                console.error('[editSubscription] Не удалось загрузить подписки с сервера:', err)
+              }
+
+              if (!list.length) {
+                const localList = get().teamSubscriptions?.length
+                  ? get().teamSubscriptions
+                  : get().teamSubscription
+                    ? [get().teamSubscription]
+                    : []
+                list = localList.filter((sub): sub is TSubscription => !!sub)
+              }
               const latestSubscription = [...list]
                 .filter(sub => !!sub?.end_date)
                 .sort((a, b) => (parseApiTimestamp(b?.end_date) || 0) - (parseApiTimestamp(a?.end_date) || 0))[0]

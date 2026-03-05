@@ -291,6 +291,7 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
   const subscription_statuses = useStaticStore(state => state.subscription_statuses)
   const tariffs = useStaticStore(state => state.tariffs)
   const tariff_duration_classes = useStaticStore(state => state.tariff_duration_classes)
+  const subscriptionLoaded = useTeamStore(state => state.subscriptionLoaded)
 
   const t = useTranslations() as any
 
@@ -298,6 +299,21 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
   console.log('[Subscription Component] subscription prop:', subscription)
   console.log('[Subscription Component] subscription?.tariff:', subscription?.tariff)
   console.log('[Subscription Component] tariffs:', tariffs)
+
+  if (!subscriptionLoaded) {
+    return (
+      <div className={styles.subscriptionCard}>
+        <div className={styles.cardHeader}>
+          <div className={styles.cardTitle}>{t('profileSubscription.currentSubscription')}</div>
+        </div>
+        <div className={styles.cardBody}>
+          <div className={styles.loadingRow}>
+            <span className={styles.spinner} aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   // Если подписки нет, показываем интерфейс для создания подписки
   if (!subscription) {
