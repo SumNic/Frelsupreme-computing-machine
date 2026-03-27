@@ -1,10 +1,10 @@
 import OfficeSettings from '@/components/Office/settings/OfficeSettings'
-import styles from './SettingsPage.module.css' // создаёшь рядом
+import styles from './SettingsPage.module.css'
 
 export default function SettingsPage() {
   return (
-    <main className={styles.main}>
+    <div className={styles.mainContent}>
       <OfficeSettings />
-    </main>
+    </div>
   )
 }

@@ -20,6 +20,7 @@
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .inviteCode {
@@ -46,6 +47,7 @@
   font-weight: 500;
   transition: background 0.2s;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .copyButton:hover {
@@ -136,4 +138,73 @@
   background: var(--bg-secondary, #f9f9f9);
   border-radius: 6px;
   border-left: 3px solid var(--primary-color, #007bff);
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .inviteCodeContainer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+
+  .inviteCodeLabel {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .inviteCodeWrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inviteCode {
+    font-size: 13px;
+    padding: 8px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .copyButton {
+    width: 100%;
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  .noCodeMessage {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 480px) {
+  .inviteCodeContainer {
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .inviteCode {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .copyButton {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .teamMemberRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .teamMemberEmail {
+    font-size: 13px;
+  }
+
+  .teamMemberRole {
+    font-size: 11px;
+  }
 }

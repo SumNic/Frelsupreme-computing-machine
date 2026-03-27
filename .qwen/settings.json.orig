@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//home/sumnic/projects/val/v0-AW-landing-page-main/components/**)"
+    ]
+  }
+}

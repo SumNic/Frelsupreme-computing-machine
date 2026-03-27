@@ -1,4 +1,5 @@
 // src/app/layout.js
+import { GeistSans } from 'geist/font/sans'
 import { NextIntlClientProvider } from 'next-intl'
 import { headers } from 'next/headers'
 import { Alert } from '@/components/common/Alert'
@@ -7,8 +8,8 @@ import { AuthWrapper } from '../components/Auth/AuthWrapper'
 import './globals.css'
 
 export const metadata = {
-  title: 'Monitoring Panel',
-  description: 'Modern analytics dashboard solution',
+  title: 'CtrlDesk — Мониторинг рабочего времени для команд',
+  description: 'Автоматический учет активности за ПК, прозрачные отчеты по проектам и контроль оплачиваемых часов. Запуск за несколько минут.',
 }
 
 export default async function RootLayout({ children }) {
@@ -25,8 +26,8 @@ export default async function RootLayout({ children }) {
   }
 
   return (
-    <html lang={locale}>
-      <body>
+    <html lang={locale} className={GeistSans.variable}>
+      <body className={GeistSans.className}>
         <AuthWrapper>
           <NextIntlClientProvider locale={locale} messages={messages}>
             {children}

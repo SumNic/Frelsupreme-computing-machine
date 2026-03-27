@@ -31,7 +31,6 @@ export default function OverviewContent() {
   const topApps = useOfficeStore(state => state.topApps)
   const topSites = useOfficeStore(state => state.topSites)
   const workersOnline = useOfficeStore(state => state.workersOnline)
-  const overviewLoadFailed = useOfficeStore(state => state.overviewLoadFailed)
   const currentTeam = useTeamStore(state => state.currentTeam)
   const getOverviewData = useOfficeStore(state => state.getOverviewData)
 
@@ -65,16 +64,6 @@ export default function OverviewContent() {
       clearInterval(id)
     }
   }, [currentTeam?.c_id, getOverviewData])
-
-  //useEffect(() => {
-  //  if (!currentTeam?.c_id) return
-  //  useOfficeStore.getState().getOverviewData().catch((error) => {
-  //    const msg = error && typeof error === 'object' && 'message' in error ? (error as { message?: string }).message : String(error)
-  //    if (msg && msg !== '{}' && msg !== '[object Object]' && !String(msg).toLowerCase().includes('unauthorized')) {
-  //      console.error('[OverviewContent] Ошибка при загрузке данных обзора:', msg)
-  //    }
-  //  })
-  //}, [currentTeam?.c_id])
 
   const cards: Card[] = [
     {

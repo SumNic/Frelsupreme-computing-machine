@@ -1,7 +1,7 @@
 .CommonHeader {
   background: #fff;
   border-bottom: 1px solid #e2e8f0;
-  padding: 1rem 0;
+  padding: 15px 0;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -40,7 +40,24 @@
 .logoSection {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  width: fit-content;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+}
+
+.logoWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.logoImage {
+  height: 60px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .logoIcon {
@@ -64,7 +81,7 @@
 .headerActions {
   display: flex;
   gap: 1rem;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .btn {
@@ -123,6 +140,11 @@
 
   .btnPrimary {
     display: none;
+  }
+
+  .logoImage {
+    width: 60px;
+    height: auto;
   }
 }
 

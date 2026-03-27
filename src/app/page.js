@@ -1,27 +1,39 @@
-'use client'
-
-import LandingHeader from '@/components/Landing/LandingHeader'
-import HeroSection from '@/components/Landing/HeroSection/HeroSection'
-import FeaturesSection from '@/components/Landing/FeaturesSection/FeaturesSection'
-import BenefitsSection from '@/components/Landing/BenefitsSection/BenefitsSection'
-import HowItWorksSection from '@/components/Landing/HowItWorksSection/HowItWorksSection'
-import CTASection from '@/components/Landing/CTASection/CTASection'
+import Header from '@/components/Landing/NewLanding/Header'
+import Hero from '@/components/Landing/NewLanding/Hero'
+import Audience from '@/components/Landing/NewLanding/Audience'
+import Problems from '@/components/Landing/NewLanding/Problems'
+import Timeline from '@/components/Landing/NewLanding/Timeline'
+import Features from '@/components/Landing/NewLanding/Features'
+import Screenshots from '@/components/Landing/NewLanding/Screenshots'
+import Privacy from '@/components/Landing/NewLanding/Privacy'
+import SocialProof from '@/components/Landing/NewLanding/SocialProof'
+import Differentiation from '@/components/Landing/NewLanding/Differentiation'
+import WhyCtrlDesk from '@/components/Landing/NewLanding/WhyCtrlDesk'
+import Testimonials from '@/components/Landing/NewLanding/Testimonials'
+import Pricing from '@/components/Landing/NewLanding/Pricing'
+import FAQ from '@/components/Landing/NewLanding/FAQ'
+import CTA from '@/components/Landing/NewLanding/CTA'
 import Footer from '@/components/common/Footer'
-
-import styles from './page.module.css'
 
 export default function Home() {
   return (
-    <div className={styles.landingPage}>
-      <LandingHeader />
-      <main>
-        <HeroSection />
-        <FeaturesSection />
-        <BenefitsSection />
-        <HowItWorksSection />
-        <CTASection />
-      </main>
+    <main className="min-h-screen bg-white">
+      <Header />
+      <Hero />
+      <Audience />
+      <Problems />
+      <Timeline />
+      <Features />
+      <Screenshots />
+      <Privacy />
+      <SocialProof />
+      <Differentiation />
+      <WhyCtrlDesk />
+      <Testimonials />
+      <Pricing />
+      <FAQ />
+      <CTA />
       <Footer />
-    </div>
+    </main>
   )
 }

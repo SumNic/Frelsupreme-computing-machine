@@ -31,119 +31,6 @@
       "11": "December"
     }
   },
-  "landing": {
-    "header": {
-      "logo": "Monitoring",
-      "login": "Log in",
-      "signup": "Start for free",
-      "language": "Language"
-    },
-    "hero": {
-      "title": "Boost Your Productivity with Smart Analytics",
-      "description": "Automatically track your work time, analyze activity, and improve efficiency with our intelligent monitoring system.",
-      "tryFree": "Try for free",
-      "seeDemo": "View demo",
-      "stats": {
-        "rating": "4.9/5 Rating",
-        "users": "10,000+ users"
-      },
-      "dashboardTitle": "Dashboard",
-      "stat1": "8h 32m",
-      "stat2": "85%",
-      "label1": "Today",
-      "label2": "Productivity"
-    },
-    "features": {
-      "title": "Powerful Features for Maximum Efficiency",
-      "description": "All tools needed for monitoring and productivity enhancement",
-      "feature1": {
-        "title": "Automatic Time Tracking",
-        "description": "Track time across apps and websites without manual input."
-      },
-      "feature2": {
-        "title": "Detailed Analytics",
-        "description": "In-depth reports with charts and graphs for work habit analysis."
-      },
-      "feature3": {
-        "title": "Team Management",
-        "description": "Monitor employee activity and optimize workflows."
-      },
-      "feature4": {
-        "title": "Data Security",
-        "description": "Your data protected with modern encryption methods."
-      }
-    },
-    "benefits": {
-      "title": "Why Choose Us",
-      "description": "Our platform helps thousands optimize workflows and achieve results",
-      "benefit1": "30% Productivity Increase",
-      "benefit2": "Automated Time Tracking",
-      "benefit3": "Detailed Activity Analytics",
-      "benefit4": "Team Project Management",
-      "benefit5": "Secure Data Storage",
-      "benefit6": "Tool Integrations",
-      "stats": {
-        "users": "Active Users",
-        "companies": "Trusting Companies",
-        "uptime": "Uptime",
-        "support": "Support"
-      }
-    },
-    "howItWorks": {
-      "title": "How It Works",
-      "description": "Simple 3-step setup process",
-      "step1": {
-        "title": "Sign Up",
-        "description": "Create account in 30 seconds and get access."
-      },
-      "step2": {
-        "title": "Setup",
-        "description": "Install app and configure settings."
-      },
-      "step3": {
-        "title": "Analyze",
-        "description": "Get reports and boost productivity."
-      }
-    },
-    "cta": {
-      "title": "Ready to Boost Productivity?",
-      "description": "Join thousands of users",
-      "button": "Start free"
-    },
-    "Footer": {
-      "brand": {
-        "title": "Monitoring Panel",
-        "description": "Intelligent monitoring system for teams"
-      },
-      "links": {
-        "product": {
-          "title": "Product",
-          "items": {
-            "features": "Features",
-            "pricing": "Pricing",
-            "security": "Security"
-          }
-        },
-        "support": {
-          "title": "Support",
-          "items": {
-            "docs": "Documentation",
-            "help": "Help",
-            "contacts": "Contacts"
-          }
-        },
-        "company": {
-          "title": "Company",
-          "items": {
-            "about": "About",
-            "blog": "Blog",
-            "careers": "Careers"
-          }
-        }
-      },
-      "copyright": "All rights reserved"
-    }
-  },
   "subscription": {
     "expiringWarning": "Your subscription expires in {days} days. Renew to keep access.",
     "trialExpiringWarning": "Your free trial ends in {days} days. Activate a subscription to keep access.",
@@ -771,5 +658,323 @@
     "copy": "Copy",
     "emptyTitle": "No active invite codes",
     "emptyHint": "Create a code to invite users to the team"
+  },
+  "landing": {
+    "header": {
+      "logo": "Monitoring",
+      "login": "Log in",
+      "signup": "Sing up",
+      "language": "Language"
+    },
+    "hero": {
+      "title": "Transparent work time tracking and team workload",
+      "subtitle": "Objective data on billable hours, projects, and employee workload — without hidden surveillance or complex deployment.",
+      "cta": {
+        "primary": "Start for free",
+        "secondary": "Request a demo"
+      },
+      "note": "Free trial period. Setup in 2–3 minutes.",
+      "demo": {
+        "team": "Team — this week",
+        "realtime": "Data updates in real-time",
+        "hours": "h",
+        "person1": {
+          "name": "Alexey P.",
+          "project": "Project A"
+        },
+        "person2": {
+          "name": "Maria K.",
+          "project": "Project B"
+        },
+        "person3": {
+          "name": "Sergey V.",
+          "project": "Project A"
+        },
+        "stats": {
+          "total": "Total hours",
+          "projects": "Projects",
+          "billable": "Billable"
+        },
+        "note": "Example weekly report for a team of 3 employees."
+      }
+    },
+    "audience": {
+      "title": "For whom",
+      "smb": {
+        "title": "Small and medium business",
+        "desc": "Control workload for teams of 5–50 employees and transparent billable hours tracking."
+      },
+      "outsource": {
+        "title": "Outsourcing companies",
+        "desc": "Clear time distribution across client projects and profitability control."
+      },
+      "digital": {
+        "title": "Digital agencies",
+        "desc": "Manage specialist workload and analyze time by projects."
+      },
+      "remote": {
+        "title": "Remote teams",
+        "desc": "Transparent distributed team work without micromanagement."
+      }
+    },
+    "problems": {
+      "title": "What problems it solves",
+      "noData": "No objective workload data",
+      "manualCheck": "Manager has to manually check employee workload",
+      "noTracking": "No transparent time distribution by projects",
+      "noControl": "Impossible to control billable hours without additional systems",
+      "freelanceControl": "Difficult to control freelancers' billable hours",
+      "conclusion": "Manager receives objective data and makes decisions based on facts, not verbal reports."
+    },
+    "timeline": {
+      "title": "How it works",
+      "step1": {
+        "title": "Registration",
+        "desc": "Create organization and add employees"
+      },
+      "step2": {
+        "title": "Agent installation",
+        "desc": "Install on employee devices without complex setup."
+      },
+      "step3": {
+        "title": "View reports",
+        "desc": "Get analytics on workload and billable hours"
+      }
+    },
+    "features": {
+      "title": "Features",
+      "tracking": {
+        "title": "Time tracking",
+        "hourly": "Hourly tracking",
+        "reports": "Employee reports",
+        "projects": "Project separation"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "days": "Daily and weekly data",
+        "apps": "App usage statistics",
+        "categories": "Work time categories"
+      },
+      "management": {
+        "title": "Management",
+        "history": "Employee load history",
+        "export": "CSV export",
+        "api": "API integration"
+      }
+    },
+    "screenshots": {
+      "title": "How CtrlDesk looks",
+      "placeholder": "Screenshot placeholder",
+      "teamReport": {
+        "title": "Team summary report",
+        "desc": "Shows activity, work hours, and time distribution."
+      },
+      "projects": {
+        "title": "Project report",
+        "desc": "See how much time the team spends on each project."
+      },
+      "activity": {
+        "title": "Activity details",
+        "desc": "Shows apps and websites used during work time."
+      },
+      "distribution": {
+        "title": "Task time distribution",
+        "desc": "Understand where the workday goes."
+      }
+    },
+    "privacy": {
+      "title": "Privacy and data control",
+      "noScreenshots": "No hidden screenshots",
+      "noFiles": "No access to personal files",
+      "onlyActivity": "Only app and website activity tracked without content recording",
+      "ownership": "Data belongs to your company",
+      "https": "Data transmitted via secure HTTPS connection",
+      "roles": "Report access limited by organization roles",
+      "conclusion": "Service focused on transparent work time tracking, not hidden surveillance."
+    },
+    "socialProof": {
+      "quote": "\"CtrlDesk allowed us to get transparent data on team workload without complex deployment. In the first week we got a complete picture of hours distribution across projects and reduced unjustified overtime.\"",
+      "author": "Alexey K., project manager, digital agency"
+    },
+    "differentiation": {
+      "title": "How CtrlDesk differs",
+      "noHidden": {
+        "title": "No hidden surveillance",
+        "desc": "No screen recording, keystroke logging, or access to personal data."
+      },
+      "fast": {
+        "title": "Fast deployment",
+        "desc": "Agent installation takes 2–3 minutes. Reports available on day one."
+      }
+    },
+    "whyCtrldesk": {
+      "title": "Why CtrlDesk",
+      "p1": "CtrlDesk is built on the open-source ActivityWatch project.",
+      "p2": "We redesigned the system architecture and added features needed for team work: centralized management, manager reports, and role-based access.",
+      "p3": "Service focused on managerial work time tracking, not total employee surveillance."
+    },
+    "testimonials": {
+      "title": "User testimonials",
+      "ivan": {
+        "name": "Ivan Petrov",
+        "position": "Digital studio manager",
+        "company": "Digital Pro Agency",
+        "text": "CtrlDesk helped us understand where team work time actually goes. Now we see employee workload and can estimate projects more accurately."
+      },
+      "maria": {
+        "name": "Maria Sidorova",
+        "position": "HR manager",
+        "company": "TechCorp Solutions",
+        "text": "The system is very easy to use. Employees accepted the deployment without issues, and data management became much more convenient."
+      },
+      "sergey": {
+        "name": "Sergey Ivanov",
+        "position": "CFO",
+        "company": "Consulting Plus",
+        "text": "We used to spend hours calculating billable hours for clients. Now CtrlDesk does it automatically and accurately."
+      }
+    },
+    "pricing": {
+      "title": "Pricing",
+      "subtitle": "Price shown for team. Per-employee cost decreases as company grows.",
+      "period": {
+        "month": "/ month"
+      },
+      "monthly": "Monthly",
+      "yearly": "Annual billing — save 15%",
+      "recommended": "Recommended",
+      "select": "Select",
+      "trial": "Start with a free trial.",
+      "start": {
+        "name": "Start",
+        "subtitle": "for 1–5 employees",
+        "limit": "Up to 5 employees included",
+        "note": "Suitable for testing and small teams.",
+        "features": {
+          "analytics": "Basic analytics",
+          "reports": "Reports",
+          "history": "Activity history"
+        }
+      },
+      "team": {
+        "name": "Team",
+        "subtitle": "for 5–50 employees",
+        "limit": "Up to 50 employees included",
+        "note": "Optimal choice for most companies.",
+        "features": {
+          "allStart": "Everything from Start",
+          "projects": "Project separation",
+          "csv": "CSV export",
+          "support": "Priority support"
+        }
+      },
+      "business": {
+        "name": "Business",
+        "subtitle": "for 50+ employees",
+        "limit": "From 50 employees",
+        "features": {
+          "allTeam": "Everything from Team",
+          "api": "API integration",
+          "custom": "Custom reports",
+          "manager": "Dedicated account manager"
+        }
+      },
+      "enterprise": {
+        "name": "Enterprise (On-premise)",
+        "subtitle": "",
+        "description": "For companies with high security and data hosting requirements.",
+        "price": "On request",
+        "button": "Contact for quote",
+        "note": "Suitable for 50+ employees. Cost depends on team size and infrastructure requirements.",
+        "features": {
+          "onprem": "On-premise deployment option",
+          "setup": "Initial setup assistance",
+          "nda": "NDA signing on request",
+          "custom": "Full customization",
+          "support": "Technical support",
+          "sla": "SLA guarantee"
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": {
+        "question": "Does CtrlDesk spy on employees?",
+        "answer": "No. CtrlDesk doesn't take hidden screenshots, record keystrokes, or track personal files. The system only records apps and websites used during work time to generate work hour reports."
+      },
+      "q2": {
+        "question": "What data does the system collect?",
+        "answer": "The system tracks active applications, visited websites, and activity duration. This data is used only for generating work time reports."
+      },
+      "q3": {
+        "question": "How long does deployment take?",
+        "answer": "Agent installation takes about 2–3 minutes. After installation, the system automatically starts generating work time reports."
+      },
+      "q4": {
+        "question": "Can I exclude personal apps and websites?",
+        "answer": "Yes. Administrator can configure exclusion lists for apps and websites that shouldn't be tracked in reports."
+      },
+      "q5": {
+        "question": "Is CtrlDesk suitable for remote teams?",
+        "answer": "Yes. The system works the same for office and remote employees."
+      },
+      "q6": {
+        "question": "How does deployment work?",
+        "answer": "After registration, organization workspace is created. Manager invites employees to the system. Desktop agent installation takes about 2–3 minutes. Reports start generating automatically on the first work day."
+      },
+      "q7": {
+        "question": "Who has access to company data?",
+        "answer": "Data is accessible only to your organization administrators. Service doesn't share information with third parties."
+      },
+      "q8": {
+        "question": "Can I install on my own server?",
+        "answer": "Yes! Enterprise clients can get a version for self-hosted deployment. This provides maximum data control and complete confidentiality."
+      },
+      "q9": {
+        "question": "Is the product based on open-source technology?",
+        "answer": "Yes, CtrlDesk uses the proven ActivityWatch open-source engine for activity tracking. We added a convenient management interface and advanced analytics features."
+      }
+    },
+    "cta": {
+      "title": "Ready to start work time tracking?",
+      "button": "Start for free",
+      "note": "Setup takes 2–3 minutes."
+    },
+    "Footer": {
+      "brand": {
+        "title": "CtrlDesk",
+        "description": "Work time monitoring system for modern teams."
+      },
+      "product": {
+        "title": "Product",
+        "features": "Features",
+        "pricing": "Pricing",
+        "demo": "Demo"
+      },
+      "company": {
+        "title": "Company",
+        "about": "About",
+        "blog": "Blog",
+        "contacts": "Contacts"
+      },
+      "contacts": {
+        "title": "Contacts",
+        "email": "support@ctrldesk.ru",
+        "terms": "Terms of Use",
+        "privacy": "Privacy Policy"
+      },
+      "legal": {
+        "inn": "INN: 7712345678",
+        "ogrn": "OGRN: 1167746123456",
+        "contract": "We work by contract"
+      },
+      "copyright": "© CtrlDesk. Cloud-based work time monitoring service.",
+      "rights": "All rights reserved",
+      "social": {
+        "twitter": "Twitter",
+        "linkedin": "LinkedIn",
+        "github": "GitHub"
+      }
+    }
   }
 }

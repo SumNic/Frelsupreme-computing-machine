@@ -216,6 +216,7 @@
   font-family: monospace;
   color: #2d3748;
   letter-spacing: 0.1em;
+  word-break: break-all;
 }
 
 .copyButton {
@@ -230,6 +231,8 @@
   color: #4a5568;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .copyButton:hover {
@@ -267,4 +270,77 @@
   font-size: 0.8rem;
   color: #718096;
   margin: 0.25rem 0 0;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .inviteCodeContainer {
+    padding: 0.875rem;
+  }
+
+  .inviteCode {
+    flex-wrap: wrap;
+  }
+
+  .inviteCodeValue {
+    font-size: 1.125rem;
+    flex: 1 1 100%;
+    text-align: center;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .copyButton {
+    width: 100%;
+    justify-content: center;
+    padding: 0.625rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .inviteCodeContainer {
+    padding: 0.75rem;
+  }
+
+  .inviteCode {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inviteCodeValue {
+    font-size: 1rem;
+    text-align: center;
+    padding: 0.5rem;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px dashed #e2e8f0;
+  }
+
+  .copyButton {
+    justify-content: center;
+    padding: 0.625rem 1rem;
+    width: 100%;
+  }
+
+  .choiceButton {
+    padding: 1rem;
+  }
+
+  .iconWrapper {
+    width: 40px;
+    height: 40px;
+  }
+
+  .choiceTitle {
+    font-size: 0.9375rem;
+  }
+
+  .choiceDescription {
+    font-size: 0.8125rem;
+  }
+
+  .submitButton,
+  .continueButton {
+    padding: 0.875rem 1rem;
+  }
 }

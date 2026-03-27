@@ -78,12 +78,12 @@ export default function AuthForm({ type = 'login', onSubmit }: AuthFormProps) {
       ) : !isForgot ? (
         <Checkbox
           label={
-            <>
+            <div>
               {t('auth.register.agree')}{' '}
               <Link className={styles.link} href={`/terms`}>
                 {t('auth.register.terms')}
               </Link>
-            </>
+            </div>
           }
           name={EFormFields.terms}
         />

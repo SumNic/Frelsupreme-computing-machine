@@ -5,9 +5,10 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { useUserStore } from '@/shared/store/user.store'
 import { useStaticStore } from '@/shared/store/static.store'
 import { getFormData, showAlert } from '@/shared/utils'
-
-import styles from './ProfileOverview.module.css'
 import { TUser } from '@/shared/types/user.types'
+
+import Image from 'next/image'
+import styles from './ProfileOverview.module.css'
 
 const FORM_FILEDS = {
   fullName: 'fullName',
@@ -454,7 +455,13 @@ export default function ProfileOverview() {
         <div className={styles.cardBody}>
           <div className={styles.profileContent}>
             <div className={styles.avatarSection}>
-              <div className={styles.avatar}>АС</div>
+              <div className={styles.avatar}>
+                {userStore?.u_photo ? (
+                  <Image src={userStore.u_photo} alt="avatar" />
+                ) : (
+                  (userStore?.u_name?.trim()?.[0] || '').toUpperCase()
+                )}
+              </div>
             </div>
 
             <div className={styles.infoGrid}>

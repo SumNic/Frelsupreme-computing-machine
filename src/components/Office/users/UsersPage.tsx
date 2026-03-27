@@ -118,7 +118,7 @@ export default function UsersPage() {
   }
 
   return (
-    <main>
+    <div className="mainContent">
       <SectionContainer titleKey="sectionSystemUsers">
         {currentTeam && isAdmin && (
           <div className={styles.inviteCodeContainer}>
@@ -163,6 +163,6 @@ export default function UsersPage() {
           <UsersTable searchQuery={searchQuery} filters={filters} users={usersForTable} />
         )}
       </SectionContainer>
-    </main>
+    </div>
   )
 }
