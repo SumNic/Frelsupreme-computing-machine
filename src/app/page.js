@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import UnifiedHeader from '@/components/common/UnifiedHeader'
 import Hero from '@/components/Landing/NewLanding/Hero'
 import Audience from '@/components/Landing/NewLanding/Audience'
@@ -14,12 +17,23 @@ import Pricing from '@/components/Landing/NewLanding/Pricing'
 import FAQ from '@/components/Landing/NewLanding/FAQ'
 import CTA from '@/components/Landing/NewLanding/CTA'
 import Footer from '@/components/common/Footer'
+import DemoRequestModal from '@/components/Landing/DemoRequestModal'
 
 export default function Home() {
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false)
+
+  const handleDemoRequest = () => {
+    setIsDemoModalOpen(true)
+  }
+
+  const handleCloseDemoModal = () => {
+    setIsDemoModalOpen(false)
+  }
+
   return (
     <main className="min-h-screen bg-white">
       <UnifiedHeader variant="landing" />
-      <Hero />
+      <Hero onDemoRequest={handleDemoRequest} />
       <Audience />
       <Problems />
       <Timeline />
@@ -33,7 +47,8 @@ export default function Home() {
       <Pricing />
       <FAQ />
       <CTA />
-      <Footer />
+      <Footer onDemoRequest={handleDemoRequest} />
+      {isDemoModalOpen && <DemoRequestModal onClose={handleCloseDemoModal} />}
     </main>
   )
 }

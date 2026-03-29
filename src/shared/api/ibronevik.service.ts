@@ -319,6 +319,23 @@ class ApiService {
       })
     )
   }
+
+  /**
+   * Отправка заявки на демонстрацию
+   * @param mailId - ID почты
+   * @param subject - Тема письма
+   * @param body - Текст письма
+   */
+  async sendDemoEmail(mailId: string, subject: string, body: string) {
+    return checkError(
+      await $api.post(`/mail/${mailId}/send`, {
+        token: localStorage.getItem('token'),
+        u_hash: localStorage.getItem('u_hash'),
+        subject,
+        body,
+      })
+    )
+  }
 }
 
 const Servise = new ApiService()

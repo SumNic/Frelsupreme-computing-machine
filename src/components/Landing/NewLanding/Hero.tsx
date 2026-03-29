@@ -1,10 +1,13 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
-export default function Hero() {
+interface HeroProps {
+  onDemoRequest?: () => void
+}
+
+export default function Hero({ onDemoRequest }: HeroProps) {
   const t = useTranslations('landing')
 
   return (
@@ -20,14 +23,17 @@ export default function Hero() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button asChild size="lg" className="rounded-full">
-                <Link href="/registration">
+                <a href="/registration">
                   {t('hero.cta.primary')}
-                </Link>
+                </a>
               </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full">
-                <Link href="#demo">
-                  {t('hero.cta.secondary')}
-                </Link>
+              <Button
+                variant="outline"
+                size="lg"
+                className="rounded-full"
+                onClick={onDemoRequest}
+              >
+                {t('hero.cta.secondary')}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">

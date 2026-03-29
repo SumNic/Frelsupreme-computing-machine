@@ -6,12 +6,12 @@ export default function Privacy() {
   const t = useTranslations('landing')
 
   const privacyPoints = [
-    'privacy.noScreenshots',
-    'privacy.noFiles',
-    'privacy.onlyActivity',
-    'privacy.ownership',
-    'privacy.https',
-    'privacy.roles',
+    'privacySection.noScreenshots',
+    'privacySection.noFiles',
+    'privacySection.onlyActivity',
+    'privacySection.ownership',
+    'privacySection.https',
+    'privacySection.roles',
   ]
 
   return (
@@ -33,7 +33,7 @@ export default function Privacy() {
               />
             </svg>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-              {t('privacy.title')}
+              {t('privacySection.title')}
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -46,7 +46,7 @@ export default function Privacy() {
           </div>
         </div>
         <p className="text-center text-sm text-muted-foreground mt-8 pt-8 border-t border-blue-200">
-          {t('privacy.conclusion')}
+          {t('privacySection.conclusion')}
         </p>
       </div>
     </section>
