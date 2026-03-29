@@ -54,10 +54,16 @@
 }
 
 .logoImage {
-  height: 60px;
+  height: 48px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .logoImage {
+    height: 56px;
+  }
 }
 
 .logoIcon {
@@ -143,8 +149,8 @@
   }
 
   .logoImage {
-    width: 60px;
-    height: auto;
+    height: 48px;
+    width: auto;
   }
 }
 

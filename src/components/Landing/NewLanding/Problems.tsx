@@ -8,7 +8,6 @@ export default function Problems() {
   const problems = [
     'problems.noData',
     'problems.manualCheck',
-    'problems.noTracking',
     'problems.noControl',
     'problems.freelanceControl',
   ]
@@ -26,7 +25,7 @@ export default function Problems() {
               className="flex items-center gap-4 p-4 bg-white rounded-lg border border-border"
             >
               <svg
-                className="w-6 h-6 text-primary flex-shrink-0"
+                className="w-6 h-6 text-primary shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

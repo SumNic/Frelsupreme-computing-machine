@@ -34,9 +34,6 @@ const AuthWrapper = ({ children }: { children: ReactNode }) => {
               if (teams.length === 0) {
                 // Команд нет - редиректим на team-setup
                 router.push('/team-setup')
-              } else {
-                // ПРОВЕРКА ПОДПИСКИ ОТКЛЮЧЕНА - всегда редиректим в офис
-                router.push('/office')
               }
             } catch {
               // При ошибке загрузки команд редиректим на team-setup

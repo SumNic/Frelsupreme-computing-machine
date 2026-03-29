@@ -49,18 +49,10 @@ export const useAuthStore = create(
     login: formData =>
       tryCatch({
         callback: async () => {
-          console.log('[login] Начало процесса логина')
-
           // ВАЖНО: Сначала очищаем старые токены и состояние, чтобы избежать конфликтов
-          console.log('[login] Очистка старых токенов...')
           const oldToken = localStorage.getItem('token')
           const oldHash = localStorage.getItem('u_hash')
           const oldUid = localStorage.getItem('u_id')
-          console.log('[login] Старые значения:', {
-            token: oldToken ? 'есть' : 'нет',
-            hash: oldHash ? 'есть' : 'нет',
-            uid: oldUid || 'нет',
-          })
 
           localStorage.removeItem('token')
           localStorage.removeItem('u_hash')
@@ -74,10 +66,6 @@ export const useAuthStore = create(
             // Пытаемся очистить еще раз
             localStorage.clear()
           }
-          console.log('[login] Токены очищены, проверка:', {
-            token: localStorage.getItem('token'),
-            hash: localStorage.getItem('u_hash'),
-          })
 
           // Очищаем состояние пользователя перед новым логином
           useUserStore.getState().saveUserData({
@@ -94,9 +82,7 @@ export const useAuthStore = create(
           })
 
           try {
-            console.log('[login] Отправка запроса на /auth...')
             const { data } = await ApiService.login(formData)
-            console.log('[login] Ответ от /auth:', { hasAuthHash: !!data.auth_hash, hasAuthUser: !!data.auth_user })
 
             if (!data.auth_hash) {
               throw new Error('auth_hash не получен от сервера')
@@ -104,23 +90,15 @@ export const useAuthStore = create(
 
             // ВАЖНО: auth_hash должен быть использован в течение 10 секунд
             // Отправляем запрос сразу после получения auth_hash
-            console.log('[login] Отправка запроса на /token/authorized с auth_hash...')
-            console.log('[login] Время получения auth_hash:', new Date().toISOString())
             const startTime = Date.now()
             const res = await ApiService.token(data.auth_hash)
             const elapsedTime = Date.now() - startTime
-            console.log('[login] Запрос /token/authorized выполнен за', elapsedTime, 'мс')
-            console.log('[login] Ответ от /token/authorized:', {
-              hasToken: !!res.data.data.token,
-              hasHash: !!res.data.data.u_hash,
-            })
 
             if (!res.data.data.token || !res.data.data.u_hash) {
               throw new Error('Токены не получены от сервера')
             }
 
             // Сохраняем новые токены
-            console.log('[login] Сохранение новых токенов...')
             localStorage.setItem('token', res.data.data.token)
             localStorage.setItem('u_hash', res.data.data.u_hash)
 
@@ -131,10 +109,8 @@ export const useAuthStore = create(
             }
             localStorage.setItem('u_id', u_id)
 
-            console.log('[login] Токены сохранены, загрузка профиля пользователя...')
             // Загружаем полный профиль через getUser(), который использует /user/{u_id} и содержит u_city
             await useUserStore.getState().getUser()
-            console.log('[login] Логин успешно завершен')
           } catch (error: any) {
             console.error('[login] Ошибка при логине:', error)
 

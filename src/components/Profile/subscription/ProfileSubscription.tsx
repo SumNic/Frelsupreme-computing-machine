@@ -4,15 +4,17 @@ import { useTranslations } from 'next-intl'
 import styles from './ProfileSubscription.module.css'
 import RenewSubscriptionModal from './RenewSubscriptionModal'
 import ChangePlanModal from './ChangePlanModal'
-import { useState, useEffect, useRef } from 'react'
+import Pricing from '@/components/Landing/NewLanding/Pricing'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useUserStore } from '@/shared/store/user.store'
 import { useTeamStore } from '@/shared/store/team.store'
-import { TSubscription } from '@/shared/types/user.types'
+import { TSubscription } from '@/shared/types/team.types'
 import { useStaticStore } from '@/shared/store/static.store'
 import { TSubscriptionStatuses } from '@/shared/types/static.types'
 import ApiService from '@/shared/api/ibronevik.service'
 import { TPayment } from '@/shared/types/api.types'
+import { useTeamSubscription } from '@/shared/hooks/useTeamSubscription'
 
 function formatSubscriptionDate(rawValue?: string | null) {
   if (!rawValue) return '-'
@@ -40,8 +42,14 @@ export default function ProfileSubscription() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
+  // Состояния для управления модалками
+  const [showChangePlanModal, setShowChangePlanModal] = useState(false)
+  const [selectedTariffForChange, setSelectedTariffForChange] = useState<string | null>(null)
+  const [showChange, setShowChange] = useState(false)
+
   // Получаем подписку команды (подписку администратора), а не текущего пользователя
   const teamSubscription = useTeamStore(state => state.teamSubscription)
+  const teamSubscriptions = useTeamStore(state => state.teamSubscriptions)
   const subscriptionLoading = useTeamStore(state => state.subscriptionLoading)
   const checkTeamSubscription = useTeamStore(state => state.checkTeamSubscription)
   const checkPaymentStatus = useTeamStore(state => state.checkPaymentStatus)
@@ -49,15 +57,6 @@ export default function ProfileSubscription() {
   const currentTeam = useTeamStore(state => state.currentTeam)
   const hasLoadedRef = useRef(false)
   const paymentHandledRef = useRef(false)
-
-  // Логирование данных для отладки
-  console.log('[ProfileSubscription] Компонент отрендерен')
-  console.log('[ProfileSubscription] teamSubscription из team.store:', teamSubscription)
-  console.log('[ProfileSubscription] subscriptionLoading:', subscriptionLoading)
-  console.log('[ProfileSubscription] user:', user)
-  console.log('[ProfileSubscription] currentTeam:', currentTeam)
-  console.log('[ProfileSubscription] currentTeam.admin_id:', currentTeam?.admin_id)
-  console.log('[ProfileSubscription] user.u_id:', user?.u_id)
 
   // Проверяем, является ли текущий пользователь администратором команды
   // Используем функцию из store, которая правильно обрабатывает все случаи
@@ -79,19 +78,11 @@ export default function ProfileSubscription() {
     return false
   })()
 
-  console.log('[ProfileSubscription] adminId команды:', adminId)
-  console.log('[ProfileSubscription] user.u_role:', user?.u_role)
-  console.log('[ProfileSubscription] isTeamAdmin:', isTeamAdmin)
-
   // Загружаем подписку команды, если она еще не загружена
   useEffect(() => {
     if (!hasLoadedRef.current && currentTeam?.c_id && !subscriptionLoading && !teamSubscription) {
       hasLoadedRef.current = true
-      console.log('[ProfileSubscription] Загружаем подписку команды, c_id:', currentTeam.c_id)
       checkTeamSubscription(String(currentTeam.c_id))
-        .then(() => {
-          console.log('[ProfileSubscription] Подписка команды загружена')
-        })
         .catch(err => {
           console.error('[ProfileSubscription] Ошибка загрузки подписки:', err)
           hasLoadedRef.current = false // Позволяем повторить попытку
@@ -101,15 +92,27 @@ export default function ProfileSubscription() {
 
   // Преобразуем teamSubscription в массив для совместимости с компонентом
   const subscription = teamSubscription ? [teamSubscription] : []
-  console.log('[ProfileSubscription] subscription массив для компонента:', subscription)
+
+  // Используем хук для получения статуса подписки и триала
+  const { daysLeft: trialDaysLeft, isTrial, isActive } = useTeamSubscription()
 
   const [showRenew, setShowRenew] = useState(false)
-  const [showChange, setShowChange] = useState(false)
   const [paymentCheckState, setPaymentCheckState] = useState<'idle' | 'checking' | 'success' | 'failed'>(() => {
     const hasPId =
       !!searchParams.get('p_id') || (typeof window !== 'undefined' && !!sessionStorage.getItem('pendingPaymentId'))
     return hasPId ? 'checking' : 'idle'
   })
+
+  // Проверяем, есть ли параметр changePlan в URL или selectedTariff в sessionStorage (после гидратации)
+  useEffect(() => {
+    // Не открываем Pricing во время проверки оплаты/возврата из платежа
+    if (paymentCheckState !== 'idle') return
+    const hasChangePlan = !!searchParams.get('changePlan')
+    const hasSelectedTariff = typeof window !== 'undefined' && !!sessionStorage.getItem('selectedTariff')
+    if (hasChangePlan || hasSelectedTariff) {
+      setShowChange(true)
+    }
+  }, [searchParams, paymentCheckState])
 
   const [payments, setPayments] = useState<TPayment[]>([])
   const [paymentsLoading, setPaymentsLoading] = useState(false)
@@ -137,6 +140,9 @@ export default function ProfileSubscription() {
         setPaymentCheckState(isSucceeded ? 'success' : 'failed')
         if (isSucceeded) {
           await checkTeamSubscription(String(currentTeam.c_id), true)
+          // Сбрасываем showChange после успешной оплаты
+          setShowChange(false)
+          setShowChangePlanModal(false)
         }
       })
       .catch(() => {
@@ -145,11 +151,18 @@ export default function ProfileSubscription() {
       .finally(() => {
         clearReturnQuery()
       })
-  }, [searchParams, router, currentTeam?.c_id, checkTeamSubscription])
+  }, [searchParams, router, currentTeam?.c_id, checkTeamSubscription, checkPaymentStatus])
 
   useEffect(() => {
-    const rawIds = teamSubscription?.p_id
-    const ids = Array.isArray(rawIds) ? rawIds.map(id => String(id)).filter(Boolean) : rawIds ? [String(rawIds)] : []
+    // Собираем все payment ID из всех подписок в teamSubscriptions
+    const rawIds = teamSubscriptions.flatMap(subscription => {
+      const pId = subscription?.p_id
+      if (Array.isArray(pId)) return pId
+      if (pId != null) return [pId]
+      return []
+    })
+
+    const ids = rawIds.map(id => String(id)).filter(Boolean)
 
     if (ids.length === 0) {
       setPayments([])
@@ -166,6 +179,7 @@ export default function ProfileSubscription() {
           if (result.status !== 'fulfilled') return []
           return result.value?.data?.data?.payment || []
         })
+        
         const unique = new Map<string, TPayment>()
         items.forEach(item => {
           if (item?.p_id != null) unique.set(String(item.p_id), item)
@@ -186,7 +200,21 @@ export default function ProfileSubscription() {
     return () => {
       isActive = false
     }
-  }, [teamSubscription?.p_id])
+  }, [teamSubscriptions])
+
+  // Очищаем sessionStorage после открытия модального окна
+  useEffect(() => {
+    if (showChange) {
+      sessionStorage.removeItem('selectedTariff')
+      // Также очищаем параметр changePlan из URL
+      const params = new URLSearchParams(searchParams.toString())
+      if (params.has('changePlan')) {
+        params.delete('changePlan')
+        const query = params.toString()
+        router.replace(`/profile?${query}`, { scroll: false })
+      }
+    }
+  }, [showChange])
 
   return (
     <div className={styles.container}>
@@ -239,7 +267,9 @@ export default function ProfileSubscription() {
           setShowRenew={setShowRenew}
           setShowChange={setShowChange}
           isAdmin={isTeamAdmin}
-        />
+          trialDaysLeft={trialDaysLeft}
+          isTrial={isTrial}
+        />        
 
         {/* <div className={styles.usageCard}>
                   <div className={styles.usageCardHeader}>
@@ -270,13 +300,45 @@ export default function ProfileSubscription() {
 
       <PaymentsList
         payments={payments}
-        subscription={subscription[0]}
+        subscriptions={teamSubscriptions}
         isLoading={subscriptionLoading || paymentsLoading}
       />
 
       {showRenew && <RenewSubscriptionModal subscription={subscription[0]} onClose={() => setShowRenew(false)} />}
 
-      {showChange && <ChangePlanModal onClose={() => setShowChange(false)} />}
+      {showChange && (
+        <div className={styles.pricingOverlay} onClick={() => setShowChange(false)}>
+          <div className={styles.pricingContent} onClick={e => e.stopPropagation()}>
+            <button className={styles.pricingClose} onClick={() => setShowChange(false)}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+            <Pricing
+              onSelectPlan={planId => {
+                // Сохраняем выбранный тариф и открываем ChangePlanModal для оплаты
+                sessionStorage.setItem('selectedTariff', planId)
+                setShowChange(false)
+                setShowChangePlanModal(true)
+                setSelectedTariffForChange(planId)
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ChangePlanModal открывается после выбора тарифа в Pricing */}
+      {showChangePlanModal && (
+        <ChangePlanModal
+          preSelectedTariff={selectedTariffForChange || undefined}
+          payments={payments}
+          onClose={() => {
+            setShowChangePlanModal(false)
+            setSelectedTariffForChange(null)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -286,19 +348,16 @@ interface SubscriptionProps {
   setShowRenew: React.Dispatch<React.SetStateAction<boolean>>
   setShowChange: React.Dispatch<React.SetStateAction<boolean>>
   isAdmin: boolean
+  trialDaysLeft: number
+  isTrial: boolean
 }
-const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: SubscriptionProps) => {
+const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin, trialDaysLeft, isTrial }: SubscriptionProps) => {
   const subscription_statuses = useStaticStore(state => state.subscription_statuses)
   const tariffs = useStaticStore(state => state.tariffs)
   const tariff_duration_classes = useStaticStore(state => state.tariff_duration_classes)
   const subscriptionLoaded = useTeamStore(state => state.subscriptionLoaded)
 
   const t = useTranslations() as any
-
-  // Логирование для отладки
-  console.log('[Subscription Component] subscription prop:', subscription)
-  console.log('[Subscription Component] subscription?.tariff:', subscription?.tariff)
-  console.log('[Subscription Component] tariffs:', tariffs)
 
   if (!subscriptionLoaded) {
     return (
@@ -317,7 +376,6 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
 
   // Если подписки нет, показываем интерфейс для создания подписки
   if (!subscription) {
-    console.log('[Subscription Component] Подписки нет, показываем интерфейс создания')
     return (
       <div className={styles.subscriptionCard}>
         <div className={styles.cardHeader}>
@@ -342,17 +400,54 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
         <div className={styles.cardBody}>
           <div className={styles.subscriptionInfo}>
             <div>
-              <p className={styles.noSubscriptionText}>
-                {isAdmin
-                  ? t('profileSubscription.noSubscriptionAdminText')
-                  : t('profileSubscription.noSubscriptionManagerText')}
-              </p>
+              {isTrial && trialDaysLeft > 0 ? (
+                <>
+                  <p className={styles.trialInfo}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className={styles.trialIcon}
+                    >
+                      <path d="M12 2v4" />
+                      <path d="m16.2 7.8 2.9-2.9" />
+                      <path d="M18 12h4" />
+                      <path d="m16.2 16.2 2.9 2.9" />
+                      <path d="M12 18v4" />
+                      <path d="m4.9 19.1 2.9-2.9" />
+                      <path d="M2 12h4" />
+                      <path d="m4.9 4.9 2.9 2.9" />
+                    </svg>
+                    <span>
+                      {t('profileSubscription.trialActive', {
+                        days: String(trialDaysLeft),
+                        day: trialDaysLeft === 1 ? 'день' : trialDaysLeft >= 2 && trialDaysLeft <= 4 ? 'дня' : 'дней'
+                      })}
+                    </span>
+                  </p>
+                  <p className={styles.trialSubtext}>{t('profileSubscription.trialSubtext')}</p>
+                </>
+              ) : (
+                <p className={styles.noSubscriptionText}>
+                  {isAdmin
+                    ? t('profileSubscription.noSubscriptionAdminText')
+                    : t('profileSubscription.noSubscriptionManagerText')}
+                </p>
+              )}
             </div>
           </div>
           <div className={styles.actions}>
             {isAdmin && (
               <button onClick={() => setShowChange(true)} className={styles.primaryButton}>
-                {t('profileSubscription.createSubscription')}
+                {isTrial && trialDaysLeft > 0
+                  ? t('profileSubscription.activateSubscription')
+                  : t('profileSubscription.createSubscription')}
               </button>
             )}
           </div>
@@ -362,8 +457,6 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
   }
 
   const tariff = tariffs[subscription?.tariff || '0']
-  console.log('[Subscription Component] tariff:', tariff)
-  console.log('[Subscription Component] tariff существует?', !!tariff)
 
   if (!tariff) {
     console.log('[Subscription Component] ТАРИФ НЕ НАЙДЕН! Возвращаем пустую карточку')
@@ -463,18 +556,14 @@ const Subscription = ({ subscription, setShowRenew, setShowChange, isAdmin }: Su
 
 interface PaymentsListProps {
   payments: TPayment[]
-  subscription?: TSubscription
+  subscriptions?: TSubscription[]
   isLoading?: boolean
 }
-const PaymentsList = ({ payments, subscription, isLoading = false }: PaymentsListProps) => {
+const PaymentsList = ({ payments, subscriptions, isLoading = false }: PaymentsListProps) => {
   const tariffs = useStaticStore(state => state.tariffs)
   const subscription_statuses = useStaticStore(state => state.subscription_statuses)
 
   const t = useTranslations()
-
-  console.log('[PaymentsList] payments prop:', payments)
-  console.log('[PaymentsList] payments length:', payments?.length || 0)
-  console.log('[PaymentsList] isLoading:', isLoading)
 
   if (isLoading) {
     return (
@@ -490,28 +579,38 @@ const PaymentsList = ({ payments, subscription, isLoading = false }: PaymentsLis
       </div>
     )
   }
+  
+  // Сначала собираем все платежи с данными
+  const paymentsWithData = payments.map(payment => {
+    const tariffId = subscriptions?.find(sub => sub.subs_id === payment.subs_id)?.tariff
+    const tariff = tariffs[tariffId || '0']
+    const isSucceeded = (payment as any)?.json?.status_str === 'Оплачен' || String(payment?.payment_status) === '6'
+    return {
+      payment,
+      plan: tariff?.ru || 'Платеж',
+      period: formatSubscriptionDate((payment as any)?.timestamp_created) || 'Не указано',
+      amount: payment?.sum ? `${Math.round(+payment.sum)} ${payment.currency || 'RUB'}` : 'Не указано',
+      status: isSucceeded ? 'Succeeded' : 'Pending',
+    }
+  })
 
-  const tariff = tariffs[subscription?.tariff || '0']
-  const paymentsArr = payments.reduce<{ plan: string; period: string; amount: string; status: string }[]>(
-    (acc, payment, index) => {
-      console.log(`[PaymentsList] Обработка платежа ${index}:`, payment)
-      const statusStr =
-        (payment as any)?.json?.status_str ||
-        (String(payment?.payment_status) === '6' ? 'Оплачен' : String(payment?.payment_status || 'Неизвестно'))
-      const paymentData = {
-        plan: tariff?.ru || 'Платеж',
-        period: formatSubscriptionDate((payment as any)?.timestamp_created) || 'Не указано',
-        amount: payment?.sum ? `${Math.round(+payment.sum)} ${payment.currency || 'RUB'}` : 'Не указано',
-        status: statusStr || getSubscriptionStatus(subscription || null, subscription_statuses),
-      }
-      console.log(`[PaymentsList] Данные платежа ${index}:`, paymentData)
-      acc.push(paymentData)
-      return acc
-    },
-    []
-  )
-
-  console.log('[PaymentsList] Итоговый массив платежей:', paymentsArr)
+  // Фильтруем: показываем Pending только если до него не было Succeeded для той же подписки
+  const paymentsArr = paymentsWithData.filter((item, index) => {
+    if (item.status === 'Succeeded') return true
+    
+    // Для Pending проверяем, был ли до него Succeeded с тем же subs_id
+    const hasEarlierSucceeded = paymentsWithData.some((earlierItem, earlierIndex) => {
+      return earlierIndex < index && 
+             earlierItem.status === 'Succeeded'
+    })
+    
+    return !hasEarlierSucceeded
+  }).map(item => ({
+    plan: item.plan,
+    period: item.period,
+    amount: item.amount,
+    status: item.status,
+  }))
 
   return (
     <div className={styles.cardFull}>
@@ -529,7 +628,7 @@ const PaymentsList = ({ payments, subscription, isLoading = false }: PaymentsLis
                 </div>
                 <div className={styles.paymentRight}>
                   <p className={styles.paymentAmount}>{payment.amount}</p>
-                  <div className={styles.paymentStatus}>{payment.status}</div>
+                  <div className={styles.paymentStatus} data-status={payment.status}>{payment.status}</div>
                 </div>
               </div>
             ))}

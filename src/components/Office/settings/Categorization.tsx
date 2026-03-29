@@ -163,7 +163,6 @@ export default function Categorization() {
   useEffect(() => {
     // Загружаем данные с сервера при монтировании компонента
     if (!userStore?.u_id) {
-      console.log('[Categorization] u_id отсутствует, загружаем пользователя...')
       getUser().catch(err => {
         console.error('[Categorization] Ошибка при загрузке пользователя:', err)
       })
@@ -173,12 +172,10 @@ export default function Categorization() {
     if (userDetails && userDetails.length > 0) {
       let newRules = convertDetailsToRules(userDetails)
 
-      console.log('[Categorization] Загружены правила из userDetails (с сервера):', newRules.length)
       setRules(newRules)
       setHasChanges(false) // Сбрасываем флаг изменений при загрузке из API
     } else {
       // Если категорий нет, очищаем правила
-      console.log('[Categorization] Категории отсутствуют, очищаем правила')
       setRules([])
       setHasChanges(false)
     }
@@ -189,8 +186,6 @@ export default function Categorization() {
     setIsSaving(true)
     try {
       const details = convertRulesToDetails(rules)
-      console.log('[Categorization] Конвертированные детали:', details)
-      console.log('[Categorization] Количество деталей:', details.length)
 
       if (details.length === 0) {
         showAlert({ text: ['Нет правил для сохранения. Добавьте хотя бы одно правило.'], textBtn: 'OK' }, 3000)

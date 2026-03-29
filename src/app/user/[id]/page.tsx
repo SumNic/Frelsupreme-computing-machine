@@ -16,7 +16,7 @@ import { useTeamStore } from '@/shared/store/team.store'
 import { useUserStore } from '@/shared/store/user.store'
 import { TWorkerStats } from '@/shared/types/office.types'
 import { TTeamMember } from '@/shared/types/team.types'
-import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/config/office.config'
+import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/constants'
 
 /** Минимальный TWorkerStats для участника без данных GFPS (например из Ibronevik) */
 function memberToWorkerStats(m: TTeamMember): TWorkerStats {

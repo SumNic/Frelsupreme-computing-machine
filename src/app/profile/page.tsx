@@ -24,20 +24,14 @@ export default function ProfilePage() {
   const currentTeam = useTeamStore(state => state.currentTeam)
   const user = useUserStore(state => state.user)
 
-  console.log('[ProfilePage] Компонент отрендерен')
-  console.log('[ProfilePage] currentTeam:', currentTeam)
-  console.log('[ProfilePage] user:', user)
-
   // Загружаем пользователя при открытии страницы
   useEffect(() => {
     if (!hasUserLoadedRef.current && (!user || !user.u_id)) {
       hasUserLoadedRef.current = true
-      console.log('[ProfilePage] Загружаем данные пользователя с API')
       useUserStore
         .getState()
         .getUser()
         .then(() => {
-          console.log('[ProfilePage] Данные пользователя успешно загружены')
         })
         .catch(err => {
           console.error('[ProfilePage] Ошибка при загрузке данных пользователя:', err)
@@ -47,32 +41,22 @@ export default function ProfilePage() {
   }, [user])
 
   useEffect(() => {
-    console.log('[ProfilePage] useEffect вызван, hasLoadedRef.current:', hasLoadedRef.current)
-    console.log('[ProfilePage] currentTeam?.c_id:', currentTeam?.c_id)
-
     // Загружаем подписку команды (подписку администратора) только один раз при монтировании
     if (!hasLoadedRef.current) {
       if (currentTeam?.c_id) {
         hasLoadedRef.current = true
-        console.log('[ProfilePage] Начинаем загрузку подписки команды с API, c_id:', currentTeam.c_id)
 
         // Загружаем подписку администратора команды
         useTeamStore
           .getState()
           .checkTeamSubscription(String(currentTeam.c_id))
           .then(() => {
-            console.log('[ProfilePage] Подписка команды успешно загружена с API')
             const teamSubscription = useTeamStore.getState().teamSubscription
-            console.log('[ProfilePage] Данные подписки команды:', teamSubscription)
           })
           .catch(err => {
             console.error('[ProfilePage] Ошибка при загрузке подписки команды:', err)
           })
-      } else {
-        console.log('[ProfilePage] currentTeam или c_id отсутствует, ждем загрузки команды')
       }
-    } else {
-      console.log('[ProfilePage] Подписка уже загружалась, пропускаем')
     }
   }, [currentTeam?.c_id])
 

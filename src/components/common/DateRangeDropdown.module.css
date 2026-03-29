@@ -132,7 +132,7 @@
 }
 
 /* === Responsive === */
-@media (max-width: 768px) {
+@media (max-width: 885px) {
   .dateBtn {
     padding: 0.375rem 0.5rem;
     font-size: 0.8125rem;

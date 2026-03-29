@@ -36,15 +36,3 @@ export type TUserDetails = {
   eff_typ: 'productive' | 'neutral' | 'distracting'
 }
 
-export type TSubscription = {
-  u_id: string
-  auto_renew: string
-  cancellation_date: string
-  end_date: string
-  p_id: string | null
-  paid: boolean
-  start_date: string
-  subs_id: string
-  subs_status: string | null
-  tariff: string
-}

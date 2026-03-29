@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTeamStore } from '../store/team.store'
 import { useUserStore } from '../store/user.store'
-import { TSubscription } from '../types/user.types'
+import { TSubscription } from '../types/team.types'
 import { TTeam } from '../types/team.types'
-import { FREE_TRIAL_DAYS } from '../config/subscription.config'
+import { FREE_TRIAL_DAYS } from '../constants'
 
 export interface TeamSubscriptionStatus {
   subscription: TSubscription | null
@@ -86,17 +86,19 @@ function canManageSubscription(user: { u_id: string; u_role: string } | null, te
 function getTeamStartDate(team: TTeam | null): Date | null {
   if (!team) return null
 
-  const candidates: unknown[] = [
-    team.created_at,
-    (team as unknown as { timestamp_created?: string | number }).timestamp_created,
-    (team as unknown as { c_created_at?: string | number }).c_created_at,
-    (team.c_details as { created_at?: string | number } | undefined)?.created_at,
-    (team.c_details as { timestamp_created?: string | number } | undefined)?.timestamp_created,
-  ]
-
-  for (const value of candidates) {
-    const parsed = parseSubscriptionDate(value ? String(value) : undefined)
-    if (parsed) return parsed
+  // Извлекаем дату создания из registration_plate (формат: TEAM-XXXXX)
+  if (team.registration_plate) {
+    const match = team.registration_plate.match(/^TEAM-([A-Z0-9]+)$/i)
+    if (match && match[1]) {
+      try {
+        const timestamp = parseInt(match[1], 36)
+        if (Number.isFinite(timestamp) && timestamp > 0) {
+          return new Date(timestamp)
+        }
+      } catch (e) {
+        // Игнорируем ошибку, пробуем другие методы
+      }
+    }
   }
 
   if (typeof window === 'undefined' || !team.c_id) return null
@@ -128,11 +130,6 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
 
   // Проверяем подписку при изменении команды
   useEffect(() => {
-    // Не проверяем подписку на странице профиля - там своя логика
-    if (pathname?.startsWith('/profile')) {
-      return
-    }
-
     if (!currentTeam?.c_id) {
       lastCheckedTeamId.current = null
       return

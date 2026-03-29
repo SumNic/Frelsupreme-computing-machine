@@ -52,8 +52,17 @@ export default function RegistrationPage() {
 
         try {
           await useAuthStore.getState().login(loginData)
-          // После авторизации перенаправляем на настройку команды
-          router.push('/team-setup')
+          
+          // Проверяем, есть ли выбранный тариф в sessionStorage
+          const selectedTariff = typeof window !== 'undefined' ? sessionStorage.getItem('selectedTariff') : null
+          
+          if (selectedTariff) {
+            // Если есть выбранный тариф, перенаправляем на профиль с открытым модальным окном
+            router.push('/profile?tab=subscription&changePlan=true')
+          } else {
+            // Иначе перенаправляем на настройку команды
+            router.push('/team-setup')
+          }
         } catch (loginErr) {
           // Если авторизация не удалась, всё равно перенаправляем на team-setup
           // Пользователь сможет авторизоваться вручную

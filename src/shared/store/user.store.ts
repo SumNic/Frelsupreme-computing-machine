@@ -93,12 +93,6 @@ export const useUserStore = create(
               // Затем получаем полный профиль через /user/{u_id}, где есть u_city
               const { data } = await ApiService.getUser(authUser.u_id)
 
-              console.log('[getUser] Полный ответ от API /user/{u_id}:', data)
-              console.log('[getUser] data.data:', (data as any).data)
-              console.log('[getUser] data.user:', data.user)
-              console.log('[getUser] data.auth_user:', data.auth_user)
-              console.log('[getUser] JSON всего ответа:', JSON.stringify(data, null, 2))
-
               // В ответе /user/{u_id} данные могут быть в:
               // - data.data.user[u_id] (полный профиль)
               // - data.user[u_id]
@@ -109,29 +103,16 @@ export const useUserStore = create(
               if (dataAny.data && dataAny.data.user && dataAny.data.user[authUser.u_id]) {
                 // Если данные в data.data.user[u_id] - это полный профиль с u_city
                 fullUser = dataAny.data.user[authUser.u_id]
-                console.log('[getUser] Используем данные из data.data.user[u_id]')
               } else if (data.user && data.user[authUser.u_id]) {
                 // Если данные в data.user[u_id]
                 fullUser = data.user[authUser.u_id]
-                console.log('[getUser] Используем данные из data.user[u_id]')
               } else if (data.auth_user) {
                 // Если данные в data.auth_user
                 fullUser = data.auth_user
-                console.log('[getUser] Используем данные из data.auth_user')
               } else {
                 // Fallback на auth_user из первого запроса
                 fullUser = authUser
-                console.log('[getUser] Используем данные из auth_user (fallback)')
               }
-
-              console.log('[getUser] fullUser.u_city:', fullUser.u_city)
-              console.log('[getUser] Все поля fullUser:', Object.keys(fullUser))
-              console.log('[getUser] fullUser.u_details:', fullUser.u_details)
-              console.log(
-                '[getUser] Тип fullUser.u_details:',
-                typeof fullUser.u_details,
-                Array.isArray(fullUser.u_details) ? 'массив' : 'не массив'
-              )
 
               // API возвращает u_details как объект с полем categories: { categories: [...] }
               // или как массив операций: [["=", ["categories"], [категории]]]
@@ -146,22 +127,11 @@ export const useUserStore = create(
                   !Array.isArray(fullUser.u_details) &&
                   'categories' in fullUser.u_details
                 ) {
-                  console.log('[getUser] u_details - объект с categories, извлекаем категории')
-                  console.log(
-                    '[getUser] Тип u_details.categories:',
-                    typeof fullUser.u_details.categories,
-                    Array.isArray(fullUser.u_details.categories) ? 'массив' : 'объект'
-                  )
-
                   // API может вернуть categories как объект с числовыми ключами { "0": {...}, "1": {...} }
                   // или как массив [...]
                   if (Array.isArray(fullUser.u_details.categories)) {
                     // Это массив - используем как есть, даже если пустой
                     userDetails = fullUser.u_details.categories as TUserDetails[]
-                    console.log('[getUser] Извлечено категорий из u_details.categories (массив):', userDetails.length)
-                    if (userDetails.length === 0) {
-                      console.log('[getUser] u_details.categories пустой массив - категории были очищены')
-                    }
                   } else if (typeof fullUser.u_details.categories === 'object') {
                     // Это объект с числовыми ключами - конвертируем в массив
                     const categoriesObj = fullUser.u_details.categories as Record<string, TUserDetails>
@@ -172,15 +142,7 @@ export const useUserStore = create(
 
                     // Используем массив как есть, даже если пустой
                     userDetails = categoriesArray as TUserDetails[]
-                    console.log(
-                      '[getUser] Извлечено категорий из u_details.categories (объект->массив):',
-                      userDetails.length
-                    )
-                    if (userDetails.length === 0) {
-                      console.log('[getUser] u_details.categories объект пустой - категории были очищены')
-                    }
                   } else {
-                    console.log('[getUser] u_details.categories не массив и не объект, используем дефолтные DETAILS')
                     userDetails = DETAILS
                   }
                 }
@@ -194,8 +156,6 @@ export const useUserStore = create(
                     firstElement.length >= 3 &&
                     (firstElement[0] === '=' || firstElement[0] === '+' || firstElement[0] === '-')
                   ) {
-                    console.log('[getUser] u_details в формате операций, извлекаем категории')
-
                     // Ищем операцию "=" с путем ["categories"]
                     const categoriesOp = fullUser.u_details.find(
                       (op: any) =>
@@ -208,35 +168,20 @@ export const useUserStore = create(
 
                     if (categoriesOp && Array.isArray(categoriesOp[2])) {
                       userDetails = categoriesOp[2] as TUserDetails[]
-                      console.log('[getUser] Извлечено категорий из операций:', userDetails.length)
-                      if (userDetails.length === 0) {
-                        console.log('[getUser] Операция с categories вернула пустой массив - категории были очищены')
-                      }
                     } else {
-                      console.log('[getUser] Операция с categories не найдена, используем дефолтные DETAILS')
                       userDetails = DETAILS
                     }
                   }
                   // Если это массив категорий напрямую (старый формат для обратной совместимости)
                   else if (typeof firstElement === 'object' && 'name' in firstElement && 'rule' in firstElement) {
-                    console.log('[getUser] u_details в старом формате (массив категорий), используем как есть')
                     userDetails = fullUser.u_details as TUserDetails[]
-                    console.log('[getUser] Категорий в старом формате:', userDetails.length)
-                    if (userDetails.length === 0) {
-                      console.log('[getUser] u_details в старом формате пустой - категории были очищены')
-                    }
                   } else {
-                    console.log('[getUser] Неизвестный формат u_details массива, используем дефолтные DETAILS')
                     userDetails = DETAILS
                   }
                 } else {
-                  console.log(
-                    '[getUser] u_details не является объектом с categories и не массив, используем дефолтные DETAILS'
-                  )
                   userDetails = DETAILS
                 }
               } else {
-                console.log('[getUser] u_details отсутствует, используем дефолтные DETAILS')
                 userDetails = DETAILS
               }
 
@@ -246,11 +191,8 @@ export const useUserStore = create(
               }
 
               if (!userDetails || userDetails.length === 0) {
-                console.log('[getUser] Сохраненные категории отсутствуют, используем classes.json')
                 userDetails = DETAILS
               }
-
-              console.log('[getUser] Финальные userDetails для сохранения в стор:', userDetails.length, 'категорий')
 
               // Сохраняем текущий u_city из стора, если API его не вернул
               const currentUser = get().user
@@ -269,7 +211,6 @@ export const useUserStore = create(
                 if ('department' in details) {
                   department = details.department || null
                 }
-                console.log('[getUser] Извлечены position и department из u_details:', { position, department })
               }
 
               // Формируем u_details как объект с categories, position и department
@@ -292,11 +233,7 @@ export const useUserStore = create(
               // ВАЖНО: Если API не вернул u_city, но он был сохранен локально, сохраняем его
               if (!user.u_city && savedCity) {
                 user.u_city = savedCity
-                console.log('[getUser] u_city не вернулся из API, используем сохраненное значение:', savedCity)
               }
-
-              console.log('[getUser] Финальный user объект:', user)
-              console.log('[getUser] user.u_city:', user.u_city)
 
               set({ user })
             },
@@ -308,18 +245,13 @@ export const useUserStore = create(
         editUser: (sendData, u_id) =>
           tryCatch({
             callback: async () => {
-              console.log('[editUser] Отправка данных на сервер:', sendData, 'u_id:', u_id)
-
               // Отправляем данные на сервер
-              console.log('[editUser] Отправляем данные:', JSON.stringify(sendData, null, 2))
-
               // Обрабатываем u_details: если это массив операций, оставляем как есть
               // Если это объект, преобразуем в операции
               const dataToSend = { ...sendData }
               if (dataToSend.u_details) {
                 // Если u_details - это массив операций, оставляем как есть
                 if (Array.isArray(dataToSend.u_details)) {
-                  console.log('[editUser] u_details уже в формате операций, оставляем как есть')
                 }
                 // Если это объект, преобразуем в операции
                 else if (typeof dataToSend.u_details === 'object') {
@@ -343,21 +275,13 @@ export const useUserStore = create(
 
                   if (operations.length > 0) {
                     dataToSend.u_details = operations
-                    console.log('[editUser] Преобразован u_details из объекта в операции:', operations)
                   } else {
                     delete dataToSend.u_details
-                    console.log('[editUser] Удален u_details, так как нет данных для сохранения')
                   }
                 }
               }
 
-              console.log('[editUser] Финальные данные для отправки:', JSON.stringify(dataToSend, null, 2))
-              console.log('[editUser] Тип u_city:', typeof dataToSend.u_city, 'Значение:', dataToSend.u_city)
-
               const editResponse = await ApiService.editUser(dataToSend, u_id)
-              console.log('[editUser] Ответ от API editUser:', editResponse)
-              console.log('[editUser] Статус ответа:', editResponse?.status)
-              console.log('[editUser] Данные ответа:', editResponse?.data)
 
               // Проверяем, успешно ли сохранение
               // Парсим ответ, если это строка с JSON
@@ -385,20 +309,13 @@ export const useUserStore = create(
               // Ждем немного, чтобы сервер успел обработать изменения
               await new Promise(resolve => setTimeout(resolve, 1000))
 
-              console.log('[editUser] Перезагружаем полный профиль с сервера через /user/{u_id}')
-
               // Перезагружаем полный профиль через /user/{u_id}, чтобы получить u_city
               if (!u_id) {
                 throw new Error('User ID is required')
               }
 
               const { data } = await ApiService.getUser(u_id)
-              console.log('[editUser] Ответ от API getUser после редактирования:', data)
               const dataAny = data as any
-              console.log('[editUser] data.data:', dataAny.data)
-              console.log('[editUser] data.user:', data.user)
-              console.log('[editUser] data.auth_user:', data.auth_user)
-              console.log('[editUser] JSON всего ответа:', JSON.stringify(data, null, 2))
 
               // В ответе /user/{u_id} данные могут быть в:
               // - data.data.user[u_id] (полный профиль)
@@ -409,29 +326,22 @@ export const useUserStore = create(
               if (dataAny.data && dataAny.data.user && dataAny.data.user[u_id]) {
                 // Если данные в data.data.user[u_id] - это полный профиль с u_city
                 fullUser = dataAny.data.user[u_id]
-                console.log('[editUser] Используем данные из data.data.user[u_id]')
               } else if (data.user && data.user[u_id]) {
                 // Если данные в data.user[u_id] - это полный профиль с u_city
                 fullUser = data.user[u_id]
-                console.log('[editUser] Используем данные из data.user[u_id]')
               } else if (data.auth_user) {
                 // Если данные в data.auth_user
                 fullUser = data.auth_user
-                console.log('[editUser] Используем данные из data.auth_user')
               } else {
                 // Fallback - используем текущего пользователя из стора и обновляем только отправленные поля
                 const currentUser = get().user
                 fullUser = currentUser ? { ...currentUser } : null
-                console.log('[editUser] Используем текущего пользователя из стора (fallback)')
               }
 
               if (!fullUser) {
                 console.error('[editUser] Не удалось получить данные пользователя')
                 throw new Error('Failed to get user data')
               }
-
-              console.log('[editUser] fullUser.u_city:', fullUser.u_city)
-              console.log('[editUser] Все поля fullUser:', Object.keys(fullUser))
 
               // Получаем текущие категории из стора для fallback
               const currentUser = get().user
@@ -457,25 +367,12 @@ export const useUserStore = create(
                   !Array.isArray(fullUser.u_details) &&
                   fullUser.u_details.categories
                 ) {
-                  console.log('[editUser] u_details - объект с categories, извлекаем категории')
-                  console.log(
-                    '[editUser] Тип u_details.categories:',
-                    typeof fullUser.u_details.categories,
-                    Array.isArray(fullUser.u_details.categories) ? 'массив' : 'объект'
-                  )
-
                   // API может вернуть categories как объект с числовыми ключами { "0": {...}, "1": {...} }
                   // или как массив [...]
                   if (Array.isArray(fullUser.u_details.categories)) {
                     // Это массив
                     if (fullUser.u_details.categories.length > 0) {
                       userDetails = fullUser.u_details.categories as TUserDetails[]
-                      console.log(
-                        '[editUser] Извлечено категорий из u_details.categories (массив):',
-                        userDetails.length
-                      )
-                    } else {
-                      console.log('[editUser] u_details.categories пустой массив, используем сохраненные категории')
                     }
                   } else if (typeof fullUser.u_details.categories === 'object') {
                     // Это объект с числовыми ключами - конвертируем в массив
@@ -487,19 +384,7 @@ export const useUserStore = create(
 
                     if (categoriesArray.length > 0) {
                       userDetails = categoriesArray as TUserDetails[]
-                      console.log(
-                        '[editUser] Извлечено категорий из u_details.categories (объект->массив):',
-                        userDetails.length
-                      )
-                    } else {
-                      console.log(
-                        '[editUser] u_details.categories объект пустой или невалидный, используем сохраненные категории'
-                      )
                     }
-                  } else {
-                    console.log(
-                      '[editUser] u_details.categories не массив и не объект, используем сохраненные категории'
-                    )
                   }
                 }
                 // Если это массив операций: [["=", ["categories"], [категории]]]
@@ -512,8 +397,6 @@ export const useUserStore = create(
                     firstElement.length >= 3 &&
                     (firstElement[0] === '=' || firstElement[0] === '+' || firstElement[0] === '-')
                   ) {
-                    console.log('[editUser] u_details в формате операций, извлекаем категории')
-
                     // Ищем операцию "=" с путем ["categories"]
                     const categoriesOp = fullUser.u_details.find(
                       (op: any) =>
@@ -526,29 +409,14 @@ export const useUserStore = create(
 
                     if (categoriesOp && Array.isArray(categoriesOp[2])) {
                       userDetails = categoriesOp[2] as TUserDetails[]
-                      console.log('[editUser] Извлечено категорий из операций:', userDetails.length)
-                    } else {
-                      console.log('[editUser] Операция с categories не найдена, используем сохраненные категории')
                     }
                   }
                   // Если это массив категорий напрямую (старый формат)
                   else if (typeof firstElement === 'object' && 'name' in firstElement && 'rule' in firstElement) {
-                    console.log('[editUser] u_details в старом формате (массив категорий), используем как есть')
                     userDetails = fullUser.u_details as TUserDetails[]
-                    console.log('[editUser] Категорий в старом формате:', userDetails.length)
-                  } else {
-                    console.log('[editUser] Неизвестный формат u_details массива, используем сохраненные категории')
                   }
-                } else {
-                  console.log(
-                    '[editUser] u_details не является объектом с categories и не массив, используем сохраненные категории'
-                  )
                 }
-              } else {
-                console.log('[editUser] u_details отсутствует, используем сохраненные категории')
               }
-
-              console.log('[editUser] Финальные userDetails для сохранения в стор:', userDetails.length, 'категорий')
 
               // Извлекаем position и department из u_details, если они есть
               let position: string | null = null
@@ -562,7 +430,6 @@ export const useUserStore = create(
                 if ('department' in details) {
                   department = details.department || null
                 }
-                console.log('[editUser] Извлечены position и department из u_details:', { position, department })
               }
 
               // Формируем u_details как объект с categories, position и department
@@ -585,20 +452,10 @@ export const useUserStore = create(
               // ВАЖНО: Если API не вернул u_city, но мы его отправляли, сохраняем локально
               if (sendData.u_city !== undefined && !updatedUser.u_city) {
                 updatedUser.u_city = sendData.u_city as string | null
-                console.log('[editUser] u_city не возвращается API, сохраняем локально:', sendData.u_city)
               } else if (sendData.u_city !== undefined && updatedUser.u_city !== sendData.u_city) {
                 // Если API вернул другое значение, используем отправленное (так как мы только что его сохранили)
                 updatedUser.u_city = sendData.u_city as string | null
-                console.log(
-                  '[editUser] u_city из API не совпадает с отправленным, используем отправленное:',
-                  sendData.u_city
-                )
               }
-
-              console.log('[editUser] Обновленные данные пользователя после перезагрузки:', updatedUser)
-              console.log('[editUser] u_phone после перезагрузки:', updatedUser.u_phone, 'ожидалось:', sendData.u_phone)
-              console.log('[editUser] u_city после перезагрузки:', updatedUser.u_city, 'ожидалось:', sendData.u_city)
-              console.log('[editUser] u_details после перезагрузки:', updatedUser.u_details)
 
               // Проверяем, сохранились ли данные
               if (sendData.u_phone && updatedUser.u_phone !== sendData.u_phone) {
@@ -634,11 +491,6 @@ export const useUserStore = create(
               if (!user?.u_id) {
                 throw new Error('User ID not found')
               }
-
-              console.log('[saveCategories] Сохраняем категории:', categories)
-              console.log('[saveCategories] Тип categories:', Array.isArray(categories) ? 'массив' : typeof categories)
-              console.log('[saveCategories] Количество категорий:', Array.isArray(categories) ? categories.length : 0)
-              console.log('[saveCategories] JSON categories:', JSON.stringify(categories, null, 2))
 
               // Проверяем, что categories - это массив
               if (!Array.isArray(categories)) {
@@ -716,9 +568,6 @@ export const useUserStore = create(
                 })
                 .filter(cat => cat !== null)
 
-              console.log('[saveCategories] Валидных категорий после нормализации:', validCategories.length)
-              console.log('[saveCategories] Нормализованные категории:', JSON.stringify(validCategories, null, 2))
-
               // Проверяем, что есть хотя бы одна валидная категория
               if (validCategories.length === 0) {
                 console.warn('[saveCategories] Нет валидных категорий для сохранения')
@@ -731,22 +580,8 @@ export const useUserStore = create(
               const u_detailsOperations = [['=', ['categories'], validCategories]]
 
               try {
-                console.log('[saveCategories] Отправка на API /user/{u_id}:')
-                console.log('[saveCategories] u_id:', user.u_id)
-                console.log('[saveCategories] Операции u_details:', JSON.stringify(u_detailsOperations, null, 2))
-                console.log(
-                  '[saveCategories] Данные для отправки:',
-                  JSON.stringify({ u_details: u_detailsOperations }, null, 2)
-                )
-
                 await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
-
-                // ВАЖНО: Перезагружаем данные с сервера, а не обновляем локально
-                // Ждем немного, чтобы сервер успел обработать изменения
-                await new Promise(resolve => setTimeout(resolve, 1000))
-                console.log('[saveCategories] Перезагружаем данные пользователя с сервера...')
                 await get().getUser()
-                console.log('[saveCategories] Данные пользователя успешно перезагружены с сервера')
               } catch (error: any) {
                 console.error('[saveCategories] Ошибка при сохранении категорий:', error)
                 // Парсим ошибку для более понятного сообщения
@@ -764,10 +599,6 @@ export const useUserStore = create(
               if (!user?.u_id) {
                 throw new Error('User ID not found')
               }
-
-              console.log('[deleteCategory] Удаление категории. Payload:', payload)
-              console.log('[deleteCategory] Текущие userDetails:', user.u_details)
-
               // Извлекаем категории из u_details (может быть объектом с полем categories или массивом)
               let currentCategories: TUserDetails[] = []
 
@@ -791,8 +622,6 @@ export const useUserStore = create(
                   currentCategories = user.u_details
                 }
               }
-
-              console.log('[deleteCategory] Извлечено категорий:', currentCategories.length)
 
               let index = -1
 
@@ -822,24 +651,11 @@ export const useUserStore = create(
               // Используем операцию "=" для перезаписи всего массива категорий без удаленного элемента
               const updatedCategories = currentCategories.filter((_, i) => i !== index)
 
-              console.log(
-                '[deleteCategory] Обновленный массив категорий (без удаленного элемента):',
-                updatedCategories.length
-              )
-
               // Отправляем операцию перезаписи: ["=", ["categories"], updatedCategories]
               const u_detailsOperations = [['=', ['categories'], updatedCategories]]
 
-              console.log('[deleteCategory] Операции u_details:', JSON.stringify(u_detailsOperations, null, 2))
-
               await ApiService.editUser({ u_details: u_detailsOperations }, user.u_id)
-
-              // ВАЖНО: Перезагружаем данные с сервера, а не обновляем локально
-              console.log('[deleteCategory] Обновляем данные пользователя из API')
-              await new Promise(resolve => setTimeout(resolve, 1000)) // Задержка для обработки на сервере
               await get().getUser()
-
-              console.log('[deleteCategory] Категория успешно удалена')
             },
             onError: error => {
               console.error('[deleteCategory] Ошибка при удалении категории:', error)
@@ -856,8 +672,6 @@ export const useUserStore = create(
                 throw new Error('User ID not found')
               }
 
-              console.log('[clearCategories] Очистка всех категорий')
-
               // Получаем текущие категории
               const currentCategories =
                 user.u_details && 'categories' in user.u_details && Array.isArray(user.u_details.categories)
@@ -868,16 +682,12 @@ export const useUserStore = create(
 
               // Если категорий нет, просто обновляем локальное состояние
               if (currentCategories.length === 0) {
-                console.log('[clearCategories] Категорий уже нет, обновляем только локальное состояние')
                 set({ user: { ...user, u_details: { categories: [] } } })
                 return
               }
 
               // Удаляем категории по одной, начиная с конца (чтобы индексы не сбивались)
               // Каждая категория удаляется через API - deleteCategory вызывает ApiService.editUser
-              console.log('[clearCategories] Удаляем', currentCategories.length, 'категорий по одной через API')
-
-              // Удаляем по одной, начиная с конца
               for (let i = currentCategories.length - 1; i >= 0; i--) {
                 try {
                   // Получаем актуальные категории перед удалением (после предыдущих удалений)
@@ -899,10 +709,6 @@ export const useUserStore = create(
                     const updatedCategories = currentCats.filter((_, idx) => idx !== indexToDelete)
                     const u_detailsOperations = [['=', ['categories'], updatedCategories]]
 
-                    console.log(
-                      `[clearCategories] Удаляем категорию ${indexToDelete} через API (осталось ${updatedCategories.length})`
-                    )
-
                     // ОТПРАВЛЯЕМ НА БЭКЕНД - категория удаляется на сервере
                     await ApiService.editUser({ u_details: u_detailsOperations as any }, user.u_id)
 
@@ -921,11 +727,7 @@ export const useUserStore = create(
               }
 
               // Обновляем данные из API после очистки, чтобы убедиться что все удалено на бэкенде
-              console.log('[clearCategories] Обновляем данные пользователя из API для проверки')
-              await new Promise(resolve => setTimeout(resolve, 500))
               await get().getUser()
-
-              console.log('[clearCategories] Все категории успешно очищены на бэкенде')
             },
             onError: error => {
               console.error('[clearCategories] Ошибка при очистке категорий:', error)

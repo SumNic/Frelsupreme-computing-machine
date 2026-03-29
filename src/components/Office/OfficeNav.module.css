@@ -50,7 +50,7 @@
 /* Mobile responsive styles */
 @media (max-width: 768px) {
   .wrapper {
-    padding: 0 1rem;
+    padding: 0 0.5rem;
   }
 
   .tabsRow {
@@ -59,7 +59,7 @@
 
   .tab {
     flex: 0 0 auto;
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 0.75rem;
     font-size: 0.8125rem;
     border-bottom-width: 3px;
   }
@@ -67,11 +67,11 @@
 
 @media (max-width: 480px) {
   .wrapper {
-    padding: 0 0.75rem;
+    padding: 0 0.25rem;
   }
 
   .tab {
-    padding: 0.625rem 0.75rem;
+    padding: 0.625rem 0.5rem;
     font-size: 0.75rem;
   }
 }

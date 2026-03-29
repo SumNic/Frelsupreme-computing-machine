@@ -1,69 +1,193 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useStaticStore } from '@/shared/store/static.store'
+import { YEARLY_DISCOUNT } from '@/shared/constants'
+import { useUserStore } from '@/shared/store/user.store'
+import { useRouter } from 'next/navigation'
 
-export default function Pricing() {
+interface PricingProps {
+  onSelectPlan?: (planId: string) => void
+}
+
+export default function Pricing({ onSelectPlan }: PricingProps) {
   const t = useTranslations('landing')
+  const tariffs = useStaticStore(state => state.tariffs)
+  const tariffDurationClasses = useStaticStore(state => state.tariff_duration_classes)
+  const user = useUserStore(state => state.user)
+  const router = useRouter()
 
-  const plans = [
-    {
-      nameKey: 'pricing.start.name',
-      subtitleKey: 'pricing.start.subtitle',
-      price: '2 990 ₽',
-      period: t('pricing.period.month'),
-      limitKey: 'pricing.start.limit',
-      planNoteKey: 'pricing.start.note',
-      featuresKeys: ['pricing.start.features.analytics', 'pricing.start.features.reports', 'pricing.start.features.history'],
-      highlighted: false,
-    },
-    {
-      nameKey: 'pricing.team.name',
-      subtitleKey: 'pricing.team.subtitle',
-      price: '4 990 ₽',
-      period: t('pricing.period.month'),
-      limitKey: 'pricing.team.limit',
-      planNoteKey: 'pricing.team.note',
-      featuresKeys: [
-        'pricing.team.features.allStart',
-        'pricing.team.features.projects',
-        'pricing.team.features.csv',
-        'pricing.team.features.support',
-      ],
-      highlighted: true,
-    },
-    {
-      nameKey: 'pricing.business.name',
-      subtitleKey: 'pricing.business.subtitle',
-      price: '9 990 ₽',
-      period: t('pricing.period.month'),
-      limitKey: 'pricing.business.limit',
-      featuresKeys: [
-        'pricing.business.features.allTeam',
-        'pricing.business.features.api',
-        'pricing.business.features.custom',
-        'pricing.business.features.manager',
-      ],
-      highlighted: false,
-    },
-    {
-      nameKey: 'pricing.enterprise.name',
-      subtitleKey: 'pricing.enterprise.subtitle',
-      descriptionKey: 'pricing.enterprise.description',
-      price: t('pricing.enterprise.price'),
-      period: '',
-      limitKey: '',
-      buttonTextKey: 'pricing.enterprise.button',
-      featuresKeys: [
-        'pricing.enterprise.features.onprem',
-        'pricing.enterprise.features.setup',
-        'pricing.enterprise.features.nda',
-        'pricing.enterprise.features.custom',
-        'pricing.enterprise.features.support',
-        'pricing.enterprise.features.sla',
-      ],
-      highlighted: false,
-    },
-  ]
+  const [isYearly, setIsYearly] = useState(false)
+
+  // Получаем тарифы: id 1-3 для месячных, 4-6 для годовых
+  const getTariffsForPeriod = () => {
+    const tariffIds = isYearly ? ['4', '5', '6'] : ['1', '2', '3']
+    return tariffIds
+      .filter(id => tariffs[id])
+      .map(id => ({
+        id,
+        ...tariffs[id],
+        durationClass: tariffDurationClasses[tariffs[id].duration_class],
+      }))
+  }
+
+  const plans = getTariffsForPeriod()
+  
+  // Enterprise план показываем только после загрузки обычных тарифов
+  const enterprisePlan = plans.length > 0 ? {
+    id: 'enterprise',
+    isEnterprise: true,
+  } : null
+
+  // Определяем названия и описания для тарифов на основе ID
+  const getPlanConfig = (id: string) => {
+    const configs: Record<string, {
+      nameKey: string
+      subtitleKey: string
+      limitKey: string
+      planNoteKey?: string
+      descriptionKey?: string
+      price?: string
+      period?: string
+      buttonTextKey?: string
+      featuresKeys: string[]
+      highlighted?: boolean
+    }> = {
+      '1': {
+        nameKey: 'pricing.start.name',
+        subtitleKey: 'pricing.start.subtitle',
+        limitKey: 'pricing.start.limit',
+        planNoteKey: 'pricing.start.note',
+        featuresKeys: ['pricing.start.features.analytics', 'pricing.start.features.reports', 'pricing.start.features.history'],
+        highlighted: false,
+      },
+      '2': {
+        nameKey: 'pricing.team.name',
+        subtitleKey: 'pricing.team.subtitle',
+        limitKey: 'pricing.team.limit',
+        planNoteKey: 'pricing.team.note',
+        featuresKeys: [
+          'pricing.team.features.allStart',
+          'pricing.team.features.csv',
+          'pricing.team.features.support',
+        ],
+        highlighted: true,
+      },
+      '3': {
+        nameKey: 'pricing.business.name',
+        subtitleKey: 'pricing.business.subtitle',
+        limitKey: 'pricing.business.limit',
+        featuresKeys: [
+          'pricing.business.features.allTeam',
+          'pricing.business.features.api',
+          'pricing.business.features.custom',
+          'pricing.business.features.manager',
+        ],
+        highlighted: false,
+      },
+      '4': {
+        nameKey: 'pricing.start.name',
+        subtitleKey: 'pricing.start.subtitle',
+        limitKey: 'pricing.start.limit',
+        planNoteKey: 'pricing.start.note',
+        featuresKeys: ['pricing.start.features.analytics', 'pricing.start.features.reports', 'pricing.start.features.history'],
+        highlighted: false,
+      },
+      '5': {
+        nameKey: 'pricing.team.name',
+        subtitleKey: 'pricing.team.subtitle',
+        limitKey: 'pricing.team.limit',
+        planNoteKey: 'pricing.team.note',
+        featuresKeys: [
+          'pricing.team.features.allStart',
+          'pricing.team.features.csv',
+          'pricing.team.features.support',
+        ],
+        highlighted: true,
+      },
+      '6': {
+        nameKey: 'pricing.business.name',
+        subtitleKey: 'pricing.business.subtitle',
+        limitKey: 'pricing.business.limit',
+        featuresKeys: [
+          'pricing.business.features.allTeam',
+          'pricing.business.features.api',
+          'pricing.business.features.custom',
+          'pricing.business.features.manager',
+        ],
+        highlighted: false,
+      },
+      'enterprise': {
+        nameKey: 'pricing.enterprise.name',
+        subtitleKey: 'pricing.enterprise.subtitle',
+        descriptionKey: 'pricing.enterprise.description',
+        price: t('pricing.enterprise.price'),
+        period: '',
+        limitKey: '',
+        buttonTextKey: 'pricing.enterprise.button',
+        featuresKeys: [
+          'pricing.enterprise.features.onprem',
+          'pricing.enterprise.features.setup',
+          'pricing.enterprise.features.nda',
+          'pricing.enterprise.features.custom',
+          'pricing.enterprise.features.support',
+          'pricing.enterprise.features.sla',
+        ],
+        highlighted: false,
+      },
+    }
+    return configs[id] || configs['1']
+  }
+
+  // Функция для расчёта периода отображения
+  const formatPeriod = (durationSec: string) => {
+    const seconds = Number(durationSec)
+    if (!seconds || seconds < 3600) return ''
+    
+    const hours = Math.round(seconds / 3600)
+    const days = Math.round(seconds / 86400)
+    
+    // Если меньше дня, но кратно часу — показываем часы
+    if (seconds < 86400) {
+      // Для русского языка: 1 час, 2-4 часа, 5+ часов
+      const hourKey = hours === 1 ? 'hour' : 'hours'
+      return `/${hours} ${t(`pricing.period.${hourKey}`)}`
+    }
+    
+    // Если кратно 30 дням, переводим в месяцы
+    if (days % 30 === 0) {
+      const months = days / 30
+      if (months === 12) {
+        return `/${t('pricing.period.year')}`
+      }
+      // Для русского языка: 1 месяц, 2-4 месяца, 5+ месяцев
+      const monthKey = months === 1 ? 'month' : 'months'
+      return `/${months} ${t(`pricing.period.${monthKey}`)}`
+    }
+    
+    return `/${days} ${t('pricing.period.days')}`
+  }
+
+  // Обработчик выбора тарифа
+  const handleSelectPlan = (planId: string) => {
+    // Если передан внешний обработчик (например, из профиля), используем его
+    if (onSelectPlan) {
+      onSelectPlan(planId)
+      return
+    }
+
+    // Сохраняем выбранный тариф в sessionStorage
+    sessionStorage.setItem('selectedTariff', planId)
+
+    if (!user || !user.u_id) {
+      // Пользователь не авторизован - редирект на регистрацию
+      router.push('/registration')
+    } else {
+      // Пользователь авторизован - редирект на профиль с открытым модальным окном
+      router.push('/profile?tab=subscription&changePlan=true')
+    }
+  }
 
   return (
     <section className="py-12 md:py-24 bg-muted/40">
@@ -75,81 +199,113 @@ export default function Pricing() {
           {t('pricing.subtitle')}
         </p>
         <div className="flex items-center justify-center gap-4 mb-12">
-          <span className="text-sm font-medium text-foreground">{t('pricing.monthly')}</span>
-          <button className="relative inline-flex h-8 w-14 items-center rounded-full bg-primary/30">
-            <span className="inline-block h-6 w-6 transform rounded-full bg-primary transition"></span>
+          <span className={`text-sm font-medium ${!isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+            {t('pricing.monthly')}
+          </span>
+          <button
+            className="relative inline-flex h-8 w-14 items-center rounded-full bg-primary/30 cursor-pointer transition-colors hover:bg-primary/40"
+            onClick={() => setIsYearly(!isYearly)}
+          >
+            <span
+              className={`inline-block h-6 w-6 transform rounded-full bg-primary transition-transform ${
+                isYearly ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            ></span>
           </button>
-          <span className="text-sm text-muted-foreground">{t('pricing.yearly')}</span>
+          <span className={`text-sm font-medium ${isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+            {t('pricing.yearly')}
+          </span>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {plans.map((plan, index) => (
-            <div
-              key={index}
-              className={`rounded-xl border p-6 transition-all ${
-                plan.highlighted
-                  ? 'bg-white border-primary shadow-lg md:scale-105 md:z-10'
-                  : 'bg-white border-border hover:border-primary/50'
-              }`}
-            >
-              {plan.highlighted && (
-                <div className="mb-4 inline-block bg-primary text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  {t('pricing.recommended')}
-                </div>
-              )}
-              <h3 className="text-xl font-semibold text-foreground mb-1">{t(plan.nameKey)}</h3>
-              <p className="text-sm text-muted-foreground mb-4">{t(plan.subtitleKey)}</p>
-              {plan.descriptionKey && (
-                <p className="text-xs text-muted-foreground mb-4">{t(plan.descriptionKey)}</p>
-              )}
-              <div className="mb-2">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-foreground">{plan.price}</span>
-                  <span className="text-sm text-muted-foreground">{plan.period}</span>
-                </div>
-                {plan.limitKey && (
-                  <p className="text-xs text-muted-foreground mt-1">{t(plan.limitKey)}</p>
-                )}
-              </div>
-              <a
-                href="/registration"
-                className={`w-full mb-6 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  plan.highlighted
-                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                    : 'border border-border text-foreground hover:bg-muted'
+          {[...plans, ...(enterprisePlan ? [enterprisePlan] : [])].map((plan) => {
+            const config = getPlanConfig(plan.id)
+            const isEnterprise = plan.id === 'enterprise'
+            const isYearlyTariff = isYearly && !isEnterprise
+            
+            // Вычисляем цену с учётом скидки для годовых тарифов
+            const basePrice = Number((plan as any).price)
+            const finalPrice = isYearlyTariff ? basePrice * (1 - YEARLY_DISCOUNT) : basePrice
+            const price = isEnterprise ? config.price : `${Math.round(finalPrice)} ${(plan as any).currency}`
+            const period = isEnterprise ? config.period : formatPeriod((plan as any).durationClass?.duration_sec)
+            
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-xl border p-6 transition-all ${
+                  config.highlighted
+                    ? 'bg-white border-primary shadow-lg md:scale-105 md:z-10'
+                    : 'bg-white border-border hover:border-primary/50'
                 }`}
               >
-                {plan.buttonTextKey ? t(plan.buttonTextKey) : t('pricing.select')}
-              </a>
-              {plan.planNoteKey && (
-                <p className="text-xs text-muted-foreground mb-4 text-center">{t(plan.planNoteKey)}</p>
-              )}
-              {plan.nameKey === 'pricing.enterprise.name' && (
-                <p className="text-xs text-muted-foreground mb-4 text-center">
-                  {t('pricing.enterprise.note')}
-                </p>
-              )}
-              <div className="space-y-3">
-                {plan.featuresKeys.map((featureKey, fIndex) => (
-                  <div key={fIndex} className="flex items-center gap-2">
-                    <svg
-                      className="w-4 h-4 text-primary flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span className="text-sm text-foreground">{t(featureKey)}</span>
+                {config.highlighted && (
+                  <div className="mb-4 inline-block bg-primary text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    {t('pricing.recommended')}
                   </div>
-                ))}
+                )}
+                <h3 className="text-xl font-semibold text-foreground mb-1">{t(config.nameKey)}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{t(config.subtitleKey)}</p>
+                {config.descriptionKey && (
+                  <p className="text-xs text-muted-foreground mb-4">{t(config.descriptionKey)}</p>
+                )}
+                <div className="mb-2">
+                  <div className="flex flex-wrap items-baseline gap-x-1 gap-y-1">
+                    <span className="text-2xl sm:text-3xl font-bold text-foreground">{price}</span>
+                    {!isEnterprise && (
+                      <>
+                        <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">{period}</span>
+                        {isYearlyTariff && (
+                          <span className="text-xs sm:text-sm text-green-600 font-medium whitespace-nowrap">
+                            -{Math.round(YEARLY_DISCOUNT * 100)}%
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  {config.limitKey && (
+                    <p className="text-xs text-muted-foreground mt-1">{t(config.limitKey)}</p>
+                  )}
+                </div>
+                <a
+                  onClick={() => handleSelectPlan(plan.id)}
+                  className={`w-full mb-6 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
+                    config.highlighted
+                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                      : 'border border-border text-foreground hover:bg-muted'
+                  }`}
+                >
+                  {config.buttonTextKey ? t(config.buttonTextKey) : t('pricing.select')}
+                </a>
+                {config.planNoteKey && (
+                  <p className="text-xs text-muted-foreground mb-4 text-center">{t(config.planNoteKey)}</p>
+                )}
+                {isEnterprise && (
+                  <p className="text-xs text-muted-foreground mb-4 text-center">
+                    {t('pricing.enterprise.note')}
+                  </p>
+                )}
+                <div className="space-y-3">
+                  {config.featuresKeys.map((featureKey, fIndex) => (
+                    <div key={fIndex} className="flex items-center gap-2">
+                      <svg
+                        className="w-4 h-4 text-primary shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="text-sm text-foreground">{t(featureKey)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
         <p className="text-center text-sm text-muted-foreground mt-12">
           {t('pricing.trial')}

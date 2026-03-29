@@ -11,9 +11,12 @@ import {
   TGenerateCarInviteCodeRequest,
   TJoinByCarCodeRequest,
 } from '../types/team.types'
-import { TSubscription } from '../types/user.types'
+import { TSubscription } from '../types/team.types'
+import { TPayment } from '../types/api.types'
 import ApiService from '../api/ibronevik.service'
 import { useStaticStore } from './static.store'
+import { calculateTariffChange, isYearlyTariff } from '../utils/tariffChange'
+import { SUMM_FOR_CHANGE_TARIF, YEARLY_DISCOUNT } from '../constants'
 
 function parseApiTimestamp(value?: string | number | null): number | null {
   if (value === null || value === undefined) return null
@@ -88,7 +91,6 @@ interface TStore extends TState {
   getUserTeams: () => Promise<void>
   getTeam: (c_id: string) => Promise<void>
   setCurrentTeam: (team: TTeam | null) => void
-  generateInviteCode: (c_id: string) => Promise<string | undefined>
   clearTeamState: () => void
   checkTeamSubscription: (c_id: string, force?: boolean) => Promise<void>
   getTeamAdminId: (team: TTeam) => string
@@ -108,8 +110,12 @@ interface TStore extends TState {
     payment_service?: string
     tariff?: string
   }) => Promise<string>
-  editSubscription: (payload: { subs_id: string | number; tariff: string }) => Promise<void>
-  deleteSubscription: (subs_id: string | number) => Promise<void>
+  changeSubscription: (payload: {
+    newTariff: string
+    isImmediate: boolean
+    amountToPay?: number
+    currency?: string
+  }) => Promise<string | null>
   checkPaymentStatus: (p_id: string | number) => Promise<boolean>
 }
 
@@ -269,6 +275,7 @@ export const useTeamStore = create(
               // API возвращает объект car: { "36": {...}, "117": {...} }
               // Конвертируем в массив команд
               const carData = data.data?.car
+              
               let allCars: TTeam[] = []
 
               if (Array.isArray(carData)) {
@@ -405,37 +412,6 @@ export const useTeamStore = create(
         },
 
         /**
-         * Получение кода приглашения с бэкенда
-         * Код должен быть в c_details.group_invite_code (или другом поле, нужно уточнить у бэка)
-         */
-        generateInviteCode: c_id =>
-          tryCatch({
-            callback: async () => {
-              const { data } = await teamService.generateInviteCode(c_id)
-
-              // Обновляем данные команды
-              await get().getTeam(c_id)
-
-              // Возвращаем group_invite_code из обновленной команды
-              // Приоритет: сначала details.group_invite_code (как в реальном API), потом c_details.group_invite_code
-              // НЕ используем ref_code пользователя - это реферальный код, не код команды
-              const updatedTeam = get().currentTeam
-              const updatedTeamAny = updatedTeam as any
-              const codeFromTeam =
-                updatedTeamAny?.details?.group_invite_code ||
-                updatedTeam?.c_details?.group_invite_code ||
-                (typeof data.invite_code === 'string' ? data.invite_code : undefined)
-
-              if (codeFromTeam && typeof codeFromTeam === 'string') {
-                set({ inviteCode: codeFromTeam })
-                return codeFromTeam
-              }
-
-              return undefined
-            },
-          }),
-
-        /**
          * Очистка состояния (при выходе из системы)
          */
         clearTeamState: () => {
@@ -523,21 +499,8 @@ export const useTeamStore = create(
                   return
                 }
 
-                // 4. Найти активную подписку (или просто взять первую, если активной нет)
-                const activeSubscription = subscriptions.find(sub => {
-                  if (!sub.end_date || !sub.paid) return false
-                  const numericValue = Number(sub.end_date)
-                  const parsedDate =
-                    !Number.isNaN(numericValue) && Number.isFinite(numericValue)
-                      ? new Date(numericValue < 1_000_000_000_000 ? numericValue * 1000 : numericValue)
-                      : new Date(sub.end_date)
-                  if (Number.isNaN(parsedDate.getTime())) return false
-                  const now = new Date()
-                  return parsedDate > now
-                })
-                // Если активной нет, берем последнюю подписку
-                const subscriptionToShow = activeSubscription || subscriptions[subscriptions.length - 1]
-                console.log('[checkTeamSubscription] Выбранная подписка для отображения:', subscriptionToShow)
+                // 4. Найти активную подписку
+                const subscriptionToShow = subscriptions?.find(sub => sub.paid)
 
                 // 5. Сохранить в store
                 set({
@@ -547,7 +510,6 @@ export const useTeamStore = create(
                   subscriptionLoaded: true,
                   subscriptionCheckedTeamId: String(c_id),
                 })
-                console.log('[checkTeamSubscription] Подписка сохранена в store')
               } catch (apiError) {
                 console.error('[checkTeamSubscription] Ошибка при запросе к API:', apiError)
                 throw apiError
@@ -559,7 +521,6 @@ export const useTeamStore = create(
               set({ subscriptionCheckedTeamId: String(c_id) })
             },
             onFinally: () => {
-              console.log('[checkTeamSubscription] onFinally вызван')
               set({ subscriptionLoading: false })
             },
           }),
@@ -587,7 +548,7 @@ export const useTeamStore = create(
               return undefined
             },
             onError: err => {
-              console.error(err, 'err 5')
+              console.error(err, 'err generateCarInviteCode')
               // set({ error: err.message || 'Ошибка генерации кода' })
             },
             onFinally: () => set({ isLoading: false }),
@@ -600,8 +561,6 @@ export const useTeamStore = create(
           tryCatch({
             callback: async () => {
               set({ isLoading: true })
-              console.log('[joinByCarCode store] Вход: c_id=', data.c_id, 'code=', data.code)
-
               const response = await teamService.joinByCarCode(data)
 
               const responseData = response.data as any
@@ -614,21 +573,7 @@ export const useTeamStore = create(
               // Основной API может вернуть 200 с телом [] — считаем успехом
               const success = explicitSuccess || (httpOk && responseData?.status !== 'error')
 
-              console.log(
-                '[joinByCarCode store] Ответ API: HTTP',
-                response.status,
-                'data=',
-                responseData,
-                'affected_rows=',
-                affected,
-                'explicitSuccess=',
-                explicitSuccess,
-                'success=',
-                success
-              )
-
               if (success) {
-                console.log('[joinByCarCode store] Успех — загружаем getTeam(', data.c_id, ')')
                 const { data: teamData } = await teamService.getTeam(data.c_id)
                 const rawCar = teamData?.data?.car
                 let joinedTeam: TTeam
@@ -643,11 +588,6 @@ export const useTeamStore = create(
                 if (joinedTeam && !joinedTeam.c_details && teamAny?.details) {
                   joinedTeam = { ...joinedTeam, c_details: teamAny.details as TTeamDetails }
                 }
-
-                console.log(
-                  '[joinByCarCode store] Команда добавлена в стор, currentTeam=',
-                  joinedTeam?.c_id ?? joinedTeam
-                )
                 set({
                   currentTeam: joinedTeam,
                   teams: [...get().teams, joinedTeam],
@@ -724,15 +664,6 @@ export const useTeamStore = create(
                     joined_at: u?.joined_at,
                   }))
                 }
-                if (list.length > 0) {
-                  console.log(
-                    '[fetchTeamMembers] getTeamMembers вернул участников:',
-                    list.length,
-                    list.map(m => m.u_id)
-                  )
-                } else {
-                  console.log('[fetchTeamMembers] getTeamMembers пустой или неожиданный формат, raw=', raw)
-                }
               } catch (e) {
                 console.warn('[fetchTeamMembers] getTeamMembers ошибка:', e)
                 list = []
@@ -755,7 +686,6 @@ export const useTeamStore = create(
                     u_role: '',
                     joined_at: undefined,
                   }))
-                  console.log('[fetchTeamMembers] fallback из getTeam car.u_id:', uIds.length, uIds)
                 } catch {
                   list = []
                 }
@@ -823,74 +753,134 @@ export const useTeamStore = create(
             },
           }),
 
-        editSubscription: payload =>
+        changeSubscription: payload =>
           tryCatch({
             callback: async () => {
+              const { newTariff, isImmediate, amountToPay = 0, currency = 'RUB' } = payload
               const { tariffs, tariff_duration_classes } = useStaticStore.getState()
-              const durationClass = tariffs?.[payload.tariff]?.duration_class
 
-              // Обновляем данные подписки с сервера, чтобы расчет опирался на актуальный end_date
-              let list: TSubscription[] = []
-              try {
-                const currentTeam = get().currentTeam
-                const adminId = currentTeam ? get().getTeamAdminId(currentTeam) : ''
-                if (adminId) {
-                  const response = await ApiService.getUserSubscription(adminId)
-                  const data = response.data || response
-                  const subscriptions = (data?.data?.subscription ||
-                    (data as any)?.subscription ||
-                    (response.data as any)?.subscription ||
-                    []) as TSubscription[]
-                  if (Array.isArray(subscriptions)) {
-                    list = subscriptions
+              // Создаём новую подписку с новым тарифом
+              const res = await ApiService.createSubscription({
+                tariff: newTariff,
+              })
+
+              const loadPaymentsForSubscriptions = async (): Promise<TPayment[]> => {
+                const rawIds = get().teamSubscriptions.flatMap(subscription => {
+                  const pId = subscription?.p_id
+                  if (Array.isArray(pId)) return pId
+                  if (pId != null) return [pId]
+                  return []
+                })
+
+                const ids = rawIds.map(id => String(id)).filter(Boolean)
+                if (ids.length === 0) return []
+
+                const results = await Promise.allSettled(ids.map(id => ApiService.getPayments(id)))
+                const items = results.flatMap(result => {
+                  if (result.status !== 'fulfilled') return []
+                  return result.value?.data?.data?.payment || []
+                })
+
+                const unique = new Map<string, TPayment>()
+                items.forEach(item => {
+                  if (item?.p_id != null) unique.set(String(item.p_id), item)
+                })
+                return Array.from(unique.values())
+              }
+
+              let recalculatedAmountToPay = amountToPay
+              let recalculatedCurrency = currency
+              let overpaymentAmount = 0
+              let recalculatedEndDate: number | null = null
+
+              if (isImmediate) {
+                try {
+                  const currentSubscription = get().teamSubscription
+                  const payments = await loadPaymentsForSubscriptions()
+                  const calculation = calculateTariffChange(
+                    currentSubscription,
+                    newTariff,
+                    tariffs,
+                    tariff_duration_classes,
+                    payments
+                  )
+
+                  if (calculation) {
+                    recalculatedAmountToPay = calculation.amountToPay ?? amountToPay
+                    recalculatedCurrency = calculation.currency || currency
+                    recalculatedEndDate = calculation.newEndDate ?? null
+
+                    const newTariffMeta = tariffs?.[newTariff]
+                    if (newTariffMeta) {
+                      let newPrice = Number(newTariffMeta.price)
+                      if (isYearlyTariff(newTariff)) {
+                        newPrice = newPrice * (1 - YEARLY_DISCOUNT)
+                      }
+                      overpaymentAmount = Math.max(0, Math.round((calculation.creditAmount || 0) - newPrice))
+                    }
                   }
+                } catch (err) {
+                  console.error('[changeSubscription] Ошибка пересчёта переплаты:', err)
                 }
-              } catch (err) {
-                console.error('[editSubscription] Не удалось загрузить подписки с сервера:', err)
               }
 
-              if (!list.length) {
-                const localList = get().teamSubscriptions?.length
-                  ? get().teamSubscriptions
-                  : get().teamSubscription
-                    ? [get().teamSubscription]
-                    : []
-                list = localList.filter((sub): sub is TSubscription => !!sub)
+              // Если мгновенная смена и требуется доплата, создаём платёж
+              if (isImmediate && recalculatedAmountToPay > 0) {
+                const returnUrl =
+                  typeof window !== 'undefined'
+                    ? `${window.location.origin}/profile?tab=subscription&payment_return=1`
+                    : undefined
+
+                const paymentResponse = await ApiService.createPayment({
+                  subs_id: res.data.data.subs_id,
+                  sum: String(recalculatedAmountToPay),
+                  currency: recalculatedCurrency,
+                  payment_service: '1',
+                  appUrl: returnUrl,
+                })
+
+                if (typeof window !== 'undefined') {
+                  sessionStorage.setItem('pendingPaymentId', String(paymentResponse.data.data.p_id))
+                  sessionStorage.setItem('pendingPaymentTariff', String(newTariff))                  
+                }
+
+                return paymentResponse.data.data.confirmation_url
               }
-              const latestSubscription = [...list]
-                .filter(sub => !!sub?.end_date)
-                .sort((a, b) => (parseApiTimestamp(b?.end_date) || 0) - (parseApiTimestamp(a?.end_date) || 0))[0]
 
-              const now = new Date()
-              const latestEndDateMs = parseApiTimestamp(latestSubscription?.end_date)
-              const latestStartDateMs = parseApiTimestamp(latestSubscription?.start_date)
-              const hasEndDate = latestEndDateMs && Number(latestSubscription?.end_date) !== 0
-              const baseDate = hasEndDate
-                ? new Date(latestEndDateMs)
-                : latestStartDateMs
-                  ? new Date(latestStartDateMs)
-                  : now
-              const calculatedEndDate = addDurationByClass(baseDate, durationClass, tariff_duration_classes)
-              const endDateUnix = Math.floor(calculatedEndDate.getTime() / 1000)
+              // Если мгновенная смена без доплаты, но есть переплата — учитываем её сразу
+              if (isImmediate && overpaymentAmount > 0 && recalculatedEndDate) {
+                const returnUrl =
+                  typeof window !== 'undefined'
+                    ? `${window.location.origin}/profile?tab=subscription&payment_return=1`
+                    : undefined
 
-              await ApiService.updateUserSubscription(String(payload.subs_id), String(endDateUnix))
+                const paymentResponse = await ApiService.createPayment({
+                  subs_id: res.data.data.subs_id,
+                  sum: String(SUMM_FOR_CHANGE_TARIF),
+                  currency: recalculatedCurrency,
+                  payment_service: '1',
+                  appUrl: returnUrl,
+                })
 
+                if (typeof window !== 'undefined') {
+                  sessionStorage.setItem('pendingPaymentId', String(paymentResponse.data.data.p_id))
+                  sessionStorage.setItem('pendingPaymentTariff', String(newTariff))
+                  sessionStorage.setItem('pendingPaymentEndDate', String(recalculatedEndDate))
+                }
+
+                return paymentResponse.data.data.confirmation_url
+
+                // await ApiService.updateUserSubscription(String(res.data.data.subs_id), String(recalculatedEndDate))
+                
+              }
+
+              // Если отложенная смена или доплата не требуется, обновляем подписку
               const c_id = get().currentTeam?.c_id
               if (c_id) {
                 await get().checkTeamSubscription(String(c_id), true)
               }
-            },
-          }),
 
-        deleteSubscription: subs_id =>
-          tryCatch({
-            callback: async () => {
-              await ApiService.deleteSubscriptionBySubsId(String(subs_id))
-
-              const c_id = get().currentTeam?.c_id
-              if (c_id) {
-                await get().checkTeamSubscription(String(c_id), true)
-              }
+              return null
             },
           }),
 
@@ -912,20 +902,99 @@ export const useTeamStore = create(
                   const tariff = pendingTariff || get().teamSubscription?.tariff
                   const subs_id =
                     payment?.subs_id || get().teamSubscription?.subs_id || get().teamSubscriptions?.[0]?.subs_id
-                  if (tariff) {
+
+                  if (tariff && subs_id) {
                     try {
-                      if (subs_id) {
-                        await get().editSubscription({ subs_id, tariff })
+                      // Получаем длительность тарифа для расчёта end_date
+                      const { tariffs, tariff_duration_classes } = useStaticStore.getState()
+                      const durationClass = tariffs?.[tariff]?.duration_class
+
+                      // Загружаем актуальные данные подписки с сервера
+                      let list: TSubscription[] = []
+                      try {
+                        const currentTeam = get().currentTeam
+                        const adminId = currentTeam ? get().getTeamAdminId(currentTeam) : ''
+                        if (adminId) {
+                          const response = await ApiService.getUserSubscription(adminId)
+                          const data = response.data || response
+                          const subscriptions = (data?.data?.subscription ||
+                            (data as any)?.subscription ||
+                            (response.data as any)?.subscription ||
+                            []) as TSubscription[]
+                          if (Array.isArray(subscriptions)) {
+                            list = subscriptions
+                          }
+                        }
+                      } catch (err) {
+                        console.error('[checkPaymentStatus] Не удалось загрузить подписки с сервера:', err)
+                      }
+
+                      if (!list.length) {
+                        const localList = get().teamSubscriptions?.length
+                          ? get().teamSubscriptions
+                          : get().teamSubscription
+                            ? [get().teamSubscription]
+                            : []
+                        list = localList.filter((sub): sub is TSubscription => !!sub)
+                      }
+
+                      // Ищем подписку, для которой обновляем end_date
+                      // Приоритет 1: подписка с тем же subs_id, что и в платеже
+                      // Приоритет 2: подписка с последним end_date (для продления)
+                      const targetSubscription = list.find(sub => String(sub.subs_id) === String(subs_id)) ||
+                        [...list]
+                          .filter(sub => !!sub?.end_date && Number(sub.end_date) !== 0)
+                          .sort((a, b) => (parseApiTimestamp(b?.end_date) || 0) - (parseApiTimestamp(a?.end_date) || 0))[0]
+
+                      // Определяем базовую дату для расчёта end_date
+                      const now = new Date()
+                      const latestEndDateMs = targetSubscription ? parseApiTimestamp(targetSubscription.end_date) : null
+                      const latestStartDateMs = targetSubscription ? parseApiTimestamp(targetSubscription.start_date) : null
+                      
+                      // Проверяем, является ли это продлением (подписка с тем же subs_id и end_date в будущем)
+                      const isRenewal = targetSubscription && 
+                        String(targetSubscription.subs_id) === String(subs_id) &&
+                        latestEndDateMs && 
+                        Number(targetSubscription.end_date) !== 0 &&
+                        latestEndDateMs > Date.now()
+
+                      // Для продления: от текущего end_date
+                      // Для новой подписки (смена тарифа): от start_date
+                      // Для истёкшей: от текущей даты
+                      const baseDate = isRenewal
+                        ? new Date(latestEndDateMs)
+                        : latestStartDateMs
+                          ? new Date(latestStartDateMs)
+                          : now
+
+                      // Рассчитываем новую end_date
+                      const calculatedEndDate = addDurationByClass(baseDate, durationClass, tariff_duration_classes)
+                      const endDateUnix = Math.floor(calculatedEndDate.getTime() / 1000)
+
+                      // Обновляем дату окончания подписки
+                      const paymentSum = Number(payment?.sum)
+                      const paymentCurrency = String(payment?.currency || '').toUpperCase()
+                      const isOneRubPayment = paymentSum === 1 && (!paymentCurrency || paymentCurrency === 'RUB')
+                      const pendingEndDate =
+                        typeof window !== 'undefined' ? sessionStorage.getItem('pendingPaymentEndDate') : null
+
+                      if (isOneRubPayment && pendingEndDate) {
+                        const targetSubsId = payment?.subs_id || subs_id
+                        await ApiService.updateUserSubscription(String(targetSubsId), String(pendingEndDate))
+                      } else {
+                        await ApiService.updateUserSubscription(String(subs_id), String(endDateUnix))
                       }
                     } catch (editError) {
                       console.error('[checkPaymentStatus] Ошибка при обновлении подписки:', editError)
                     }
                   }
                   sessionStorage.removeItem('pendingPaymentTariff')
+                  sessionStorage.removeItem('pendingPaymentEndDate')
                 }
 
                 const c_id = get().currentTeam?.c_id
                 if (c_id) {
+                  // Перезагружаем подписку с сервера
                   await get().checkTeamSubscription(String(c_id), true)
                 }
               }

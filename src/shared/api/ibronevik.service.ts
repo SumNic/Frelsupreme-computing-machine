@@ -18,6 +18,7 @@ import {
   TTokenResponse,
 } from '../types/api.types'
 import { TUser } from '../types/user.types'
+import { SubscriptionStatus } from '@/shared/types/team.types'
 
 const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
 
@@ -90,9 +91,6 @@ class ApiService {
   }
 
   async login(formData: TLoginRequest) {
-    console.log('[ApiService.login] Отправка запроса на /auth')
-    console.log('[ApiService.login] formData:', formData)
-
     // Проверяем, что токены не используются (они не должны быть в запросе логина)
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
@@ -106,7 +104,6 @@ class ApiService {
     try {
       // /auth может работать без withCredentials, сессия создается на сервере
       const response = await $api.post('/auth', formData)
-      console.log('[ApiService.login] Ответ от /auth:', response.data)
       return checkError<TLoginResponse>(response)
     } catch (error: any) {
       console.error('[ApiService.login] Ошибка при логине:', error)
@@ -122,10 +119,6 @@ class ApiService {
    * auth_hash передается как query параметр
    */
   async token(auth_hash: string) {
-    console.log('[ApiService.token] Отправка запроса на GET /token/authorized')
-    console.log('[ApiService.token] auth_hash:', auth_hash)
-    console.log('[ApiService.token] Длина auth_hash:', auth_hash?.length)
-
     if (!auth_hash || auth_hash.trim() === '') {
       throw new Error('auth_hash не может быть пустым')
     }
@@ -141,21 +134,13 @@ class ApiService {
           },
           withCredentials: true, // Требуется для работы сессии между /auth и /token/authorized
         })
-        console.log('[ApiService.token] GET /token/authorized успешен')
       } catch (getError: any) {
         // Если GET не работает из-за CORS, пробуем POST /token (без сессии)
         console.warn('[ApiService.token] GET /token/authorized не работает, пробуем POST /token:', getError?.message)
         const formData = new FormData()
         formData.set('auth_hash', auth_hash)
         response = await $api.post('/token', formData)
-        console.log('[ApiService.token] POST /token успешен')
       }
-
-      console.log('[ApiService.token] Полный URL запроса:', response.config.url)
-      console.log('[ApiService.token] Параметры запроса:', response.config.params)
-      console.log('[ApiService.token] Статус ответа:', response.status)
-      console.log('[ApiService.token] Заголовки ответа:', response.headers)
-      console.log('[ApiService.token] Полный ответ:', JSON.stringify(response.data, null, 2))
 
       // Проверяем ответ перед вызовом checkError
       if (response.data?.status === 'error') {
@@ -199,7 +184,13 @@ class ApiService {
   }
 
   async getSiteStatic() {
-    return checkError(await $api.get('/data'))
+    return checkError(
+      await $api.get(`/data`, {
+        params: {
+          _: Date.now(),
+        },
+      })
+    )
   }
 
   async getUser(u_id?: string) {
@@ -214,17 +205,11 @@ class ApiService {
       query = '/user/authorized'
     }
     try {
-      console.log('[ApiService.getUser] Запрос на:', query)
-      console.log('[ApiService.getUser] u_id:', u_id || 'не указан (используем /user/authorized)')
-
       // Используем POST, так как API Ibronevik требует POST для всех запросов
       const response = await $api.post(query, {
         token: localStorage.getItem('token'),
         u_hash: localStorage.getItem('u_hash'),
       })
-
-      console.log('[ApiService.getUser] Ответ получен, статус:', response.status)
-      console.log('[ApiService.getUser] Данные ответа:', JSON.stringify(response.data, null, 2))
 
       return checkError<TGetUserResponse>(response)
     } catch (error: any) {
@@ -254,9 +239,6 @@ class ApiService {
     let req = '/user'
     if (u_id) req += `/${u_id}`
     const dataString = JSON.stringify(sendData)
-    console.log('[ApiService.editUser] Отправка на:', req)
-    console.log('[ApiService.editUser] JSON строка data:', dataString)
-    console.log('[ApiService.editUser] Парсим обратно для проверки:', JSON.parse(dataString))
     return checkError<TEditUserResponse>(
       await $api.post(req, {
         data: dataString,

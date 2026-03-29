@@ -8,16 +8,8 @@ const screenshots = [
     descKey: 'screenshots.teamReport.desc',
   },
   {
-    titleKey: 'screenshots.projects.title',
-    descKey: 'screenshots.projects.desc',
-  },
-  {
     titleKey: 'screenshots.activity.title',
     descKey: 'screenshots.activity.desc',
-  },
-  {
-    titleKey: 'screenshots.distribution.title',
-    descKey: 'screenshots.distribution.desc',
   },
 ]
 

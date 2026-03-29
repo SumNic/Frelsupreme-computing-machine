@@ -28,12 +28,6 @@ export default function LoginPage() {
     data.set('password', formData.password)
     data.set('type', 'e-mail')
 
-    console.log('[LoginPage] Отправка данных для логина:', {
-      email: formData.email,
-      passwordLength: formData.password?.length || 0,
-      hasPassword: !!formData.password,
-    })
-
     try {
       await useAuthStore.getState().login(data)
 
@@ -41,6 +35,15 @@ export default function LoginPage() {
       try {
         await useTeamStore.getState().getUserTeams()
         const teams = useTeamStore.getState().teams
+
+        // Проверяем, есть ли выбранный тариф в sessionStorage
+        const selectedTariff = typeof window !== 'undefined' ? sessionStorage.getItem('selectedTariff') : null
+
+        if (selectedTariff) {
+          // Если есть выбранный тариф, перенаправляем на профиль с открытым модальным окном
+          router.push('/profile?tab=subscription&changePlan=true')
+          return
+        }
 
         if (teams.length === 0) {
           // Если команд нет, перенаправляем на настройку команды
@@ -53,6 +56,16 @@ export default function LoginPage() {
       } catch (teamError) {
         // Если произошла ошибка при получении команд, проверяем сохранённые команды
         const savedTeams = useTeamStore.getState().teams
+        
+        // Проверяем, есть ли выбранный тариф в sessionStorage
+        const selectedTariff = typeof window !== 'undefined' ? sessionStorage.getItem('selectedTariff') : null
+        
+        if (selectedTariff) {
+          // Если есть выбранный тариф, перенаправляем на профиль с открытым модальным окном
+          router.push('/profile?tab=subscription&changePlan=true')
+          return
+        }
+        
         if (savedTeams.length > 0) {
           // Если есть сохранённые команды, идём в офис
           router.push('/office')

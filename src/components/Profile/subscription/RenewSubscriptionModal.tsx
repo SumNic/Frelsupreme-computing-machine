@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import AddCardModal from './AddCardModal'
 import { useStaticStore } from '@/shared/store/static.store'
-import { TSubscription } from '@/shared/types/user.types'
+import { TSubscription } from '@/shared/types/team.types'
 import { useTeamStore } from '@/shared/store/team.store'
 import { showAlert } from '@/shared/utils'
 

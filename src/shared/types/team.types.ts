@@ -41,8 +41,8 @@ export type TTeam = {
   c_details: TTeamDetails
   admin_id?: string // опционально, может отсутствовать
   u_id?: string[] // массив ID пользователей команды (первый элемент - администратор)
-  created_at?: string
   members?: TTeamMember[]
+  registration_plate?: string // уникальный код команды (формат: TEAM-XXXXX)
 }
 
 export type TCreateTeamRequest = {
@@ -99,7 +99,7 @@ export type TTeamSubscriptionStatus = {
   isActive: boolean
   daysLeft: number
   isAdmin: boolean
-  subscription: import('./user.types').TSubscription | null
+  subscription: TSubscription | null
 }
 
 /**
@@ -155,4 +155,24 @@ export type TGetTeamMembersResponse = {
   }
   members?: TTeamMember[]
   [key: string]: unknown
+}
+
+export enum SubscriptionStatus {
+  Active = '1',
+  Canceled = '2',
+  Expired = '3',
+  Trial = '4',
+}
+
+export type TSubscription = {
+  u_id: string
+  auto_renew: string
+  cancellation_date: string
+  end_date: string
+  p_id: string | null
+  paid: boolean
+  start_date: string
+  subs_id: string
+  subs_status: SubscriptionStatus | null
+  tariff: string
 }

@@ -21,12 +21,10 @@
 
 @media (max-width: 768px) {
   .settingsOverview {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'categorization'
-      'privacy';
-
-    justify-items: center;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1rem;
+    width: 100%;
   }
 }
 

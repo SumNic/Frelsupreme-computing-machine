@@ -20,7 +20,7 @@ export default function Privacy() {
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-8 md:p-12">
           <div className="flex gap-4 items-start mb-6">
             <svg
-              className="w-8 h-8 text-primary flex-shrink-0 mt-1"
+              className="w-8 h-8 text-primary shrink-0 mt-1"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -39,7 +39,7 @@ export default function Privacy() {
           <div className="grid md:grid-cols-2 gap-6">
             {privacyPoints.map((pointKey, index) => (
               <div key={index} className="flex gap-3">
-                <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0"></div>
+                <div className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0"></div>
                 <p className="text-foreground">{t(pointKey)}</p>
               </div>
             ))}

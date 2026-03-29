@@ -2,16 +2,21 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { useUserStore } from '@/shared/store/user.store'
 
 export default function Header() {
   const t = useTranslations('landing')
   const router = useRouter()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [currentLocale, setCurrentLocale] = useState('ru')
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const user = useUserStore(state => state.user)
+  const isAuthenticated = !!user?.u_id
 
   useEffect(() => {
     const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)
@@ -43,7 +48,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 bg-white border-b border-border">
       <div className="max-w-6xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-4 sm:gap-8">
             <Link href="/" className="flex items-center">
               <picture>
                 <source media="(max-width: 768px)" srcSet="/ctrldesk-logo-mobile.jpg" />
@@ -57,8 +62,59 @@ export default function Header() {
                 />
               </picture>
             </Link>
+            
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-1">
+              <Link
+                href="/"
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                  pathname === '/'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground hover:bg-muted'
+                }`}
+              >
+                Главная
+              </Link>
+              {isAuthenticated && (
+                <Link
+                  href="/office"
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                    pathname.startsWith('/office')
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground hover:bg-muted'
+                  }`}
+                >
+                  Кабинет
+                </Link>
+              )}
+            </nav>
           </div>
-          <div className="flex items-center gap-3 sm:gap-3">
+          
+          {/* Mobile menu button */}
+          <button
+            className="md:hidden p-2 text-foreground hover:bg-muted rounded-lg transition"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {mobileMenuOpen ? (
+                <path d="M18 6 6 18M6 6l12 12" />
+              ) : (
+                <path d="M4 12h16M4 6h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+          
+          <div className="hidden md:flex items-center gap-3 sm:gap-3">
             <div className="relative" ref={wrapperRef}>
               <button
                 className="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-border rounded-full hover:bg-muted transition"
@@ -124,6 +180,89 @@ export default function Header() {
             </Link>
           </div>
         </div>
+        
+        {/* Mobile Navigation Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden mt-4 pb-4 border-t border-border pt-4">
+            <nav className="flex flex-col gap-2">
+              <Link
+                href="/"
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                  pathname === '/'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground hover:bg-muted'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Главная
+              </Link>
+              {isAuthenticated && (
+                <Link
+                  href="/office"
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                    pathname.startsWith('/office')
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground hover:bg-muted'
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Кабинет
+                </Link>
+              )}
+              <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border">
+                <div className="relative" ref={wrapperRef}>
+                  <button
+                    className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-muted transition w-full justify-start"
+                    onClick={() => setOpen(!open)}
+                  >
+                    <span>{currentLocale === 'en' ? '🇺🇸' : '🇷🇺'}</span>
+                    <span>{currentLocale.toUpperCase()}</span>
+                  </button>
+
+                  {open && (
+                    <div className="absolute left-0 mt-2 w-40 bg-white border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+                      <button
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition ${
+                          currentLocale === 'ru' ? 'bg-muted text-primary' : 'text-foreground'
+                        }`}
+                        onClick={() => changeLanguage('ru')}
+                      >
+                        <span>🇷🇺</span>
+                        <span>Русский</span>
+                        {currentLocale === 'ru' && <span className="ml-auto">✓</span>}
+                      </button>
+                      <button
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition ${
+                          currentLocale === 'en' ? 'bg-muted text-primary' : 'text-foreground'
+                        }`}
+                        onClick={() => changeLanguage('en')}
+                      >
+                        <span>🇺🇸</span>
+                        <span>English</span>
+                        {currentLocale === 'en' && <span className="ml-auto">✓</span>}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <Link
+                  href="/login"
+                  className="px-4 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-lg transition"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t('header.login')}
+                </Link>
+
+                <Link
+                  href="/registration"
+                  className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t('header.signup')}
+                </Link>
+              </div>
+            </nav>
+          </div>
+        )}
       </div>
     </header>
   )

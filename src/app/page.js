@@ -1,4 +1,4 @@
-import Header from '@/components/Landing/NewLanding/Header'
+import UnifiedHeader from '@/components/common/UnifiedHeader'
 import Hero from '@/components/Landing/NewLanding/Hero'
 import Audience from '@/components/Landing/NewLanding/Audience'
 import Problems from '@/components/Landing/NewLanding/Problems'
@@ -18,7 +18,7 @@ import Footer from '@/components/common/Footer'
 export default function Home() {
   return (
     <main className="min-h-screen bg-white">
-      <Header />
+      <UnifiedHeader variant="landing" />
       <Hero />
       <Audience />
       <Problems />

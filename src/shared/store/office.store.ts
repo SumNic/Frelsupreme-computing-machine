@@ -8,7 +8,7 @@ import { useUserStore } from './user.store'
 import { useTeamStore } from './team.store'
 import { TUserDetails } from '../types/user.types'
 import { TGetManagerBucketsEventsRequest, TGetManagerBucketsResponse } from '../types/api.types'
-import { WORKDAY_END_HOUR, WORKDAY_START_HOUR } from '../config/office.config'
+import { WORKDAY_END_HOUR, WORKDAY_START_HOUR } from '../constants'
 
 interface TState {
   queryEvents: {
@@ -1123,7 +1123,6 @@ const getActivitySummary = (
       productivityLevel = siteInfo?.productivity || null
     } else if (ev.data.app) {
       const appInfo = getBestAppProductivity(categorisedAppsObj, ev)
-      // if (appInfo?.productivity === 'productive') console.log(appInfo)
       productivityLevel = appInfo?.productivity || null
     }
 

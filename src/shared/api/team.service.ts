@@ -136,42 +136,6 @@ class TeamService {
   }
 
   /**
-   * Получение кода приглашения для команды с бэкенда
-   *
-   * ВНИМАНИЕ: Формат и API для invite_code не описаны в документации.
-   * Нужно уточнить у бэкенда/тимлида:
-   * - Точное имя поля (group_invite_code, invite_code, etc.)
-   * - Формат данных в c_details
-   * - Эндпоинт для генерации/обновления кода
-   *
-   * Пока просто возвращаем код из данных команды, если он есть.
-   */
-  async generateInviteCode(c_id: string) {
-    // Запрашиваем команду с бэка
-    const teamResponse = await this.getTeam(c_id)
-    const team = teamResponse.data.data?.car
-
-    // Извлекаем код из ответа (пробуем разные варианты структуры)
-    let invite_code: string | undefined
-
-    if (typeof team === 'object' && team !== null) {
-      const teamObj = team as any
-      // Извлекаем group_invite_code из команды (car)
-      // НЕ используем ref_code пользователя - это реферальный код, не код команды
-      invite_code = teamObj.c_details?.group_invite_code || teamObj.details?.group_invite_code
-
-      if (!invite_code && Array.isArray(team)) {
-        const firstTeam = team[0]
-        invite_code = firstTeam?.c_details?.group_invite_code || firstTeam?.details?.group_invite_code
-      }
-    }
-
-    // Если кода нет - это нормально, возможно он еще не сгенерирован на бэке
-    // Не выбрасываем ошибку, просто возвращаем undefined
-    return { data: { invite_code: invite_code || undefined } } as TGenerateInviteCodeResponse
-  }
-
-  /**
    * Обновление данных команды
    */
   async updateTeam(c_id: string, updateData: Record<string, unknown>) {
@@ -293,61 +257,26 @@ class TeamService {
     const cId = String(c_id).trim()
     const codeVal = String(code).trim()
 
-    console.log(
-      '[joinByCarCode] Начало: c_id=',
-      cId,
-      'code=',
-      codeVal,
-      'есть token=',
-      !!auth.token,
-      'есть u_hash=',
-      !!auth.u_hash
-    )
-
     if (!auth.token || !auth.u_hash) {
       console.warn('[joinByCarCode] Нет auth — прерываем без запроса')
       throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
     }
-
-    console.log('[joinByCarCode] Шаг 1: запрос к основному API POST /car/' + cId + '/join (form-urlencoded)')
     try {
       const mainRes = await $api.post(`/car/${cId}/join`, toFormBody({ ...auth, code: codeVal }))
       const mainData = mainRes.data as Record<string, unknown>
-      console.log(
-        '[joinByCarCode] Основной API ответ: status=',
-        mainRes.status,
-        'data.status=',
-        mainData?.status,
-        'data=',
-        mainData
-      )
 
       if (mainData?.status === 'error') {
         console.warn('[joinByCarCode] Основной API вернул data.status=error:', mainData)
         throw mainData
       }
-      console.log('[joinByCarCode] Успех через основной API')
       return mainRes as AxiosResponse<TJoinByCarCodeResponse>
     } catch (mainErr: any) {
       const codeErr = mainErr?.code ?? mainErr?.response?.data?.code
       const msg = String(mainErr?.message ?? mainErr?.response?.data?.message ?? '')
       const isAuthError = codeErr === '401' || codeErr === '404' || msg.toLowerCase().includes('unauthorized')
 
-      console.log(
-        '[joinByCarCode] Основной API ошибка: code=',
-        codeErr,
-        'message=',
-        msg,
-        'response?.data=',
-        mainErr?.response?.data,
-        'идём в прокси=',
-        isAuthError
-      )
-
       if (isAuthError) {
-        console.log('[joinByCarCode] Шаг 2: вызов прокси /api/join-by-code')
         const res = await this.joinByCarCodeViaProxy(cId, codeVal, auth)
-        console.log('[joinByCarCode] Прокси ответ: status=', res.status, 'data=', res.data)
         return res as AxiosResponse<TJoinByCarCodeResponse>
       }
       throw mainErr
@@ -363,8 +292,6 @@ class TeamService {
     const url = `${origin}/api/join-by-code`
     const u_id = typeof localStorage !== 'undefined' ? localStorage.getItem('u_id') : null
 
-    console.log('[joinByCarCodeViaProxy] POST', url, 'body: c_id=', c_id, 'code=', code, 'u_id=', u_id ?? 'нет')
-
     const response = await axios.post<Record<string, unknown>>(
       url,
       {
@@ -378,7 +305,6 @@ class TeamService {
     )
 
     const data = response.data
-    console.log('[joinByCarCodeViaProxy] Ответ прокси: HTTP', response.status, 'data=', data)
 
     if (data?.status === 'error') {
       console.warn('[joinByCarCodeViaProxy] Прокси вернул data.status=error:', data)

@@ -6,7 +6,7 @@ import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { TTopApp, TTopSite } from '@/shared/types/office.types'
-import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/config/office.config'
+import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/constants'
 
 import styles from './OverviewContent.module.css'
 

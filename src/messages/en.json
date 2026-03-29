@@ -360,9 +360,13 @@
     "noSubscription": "No Subscription",
     "noSubscriptionAdminText": "Your team does not have an active subscription. Create a subscription to get access to all system features.",
     "noSubscriptionManagerText": "Your team does not have an active subscription. Contact your team administrator to create a subscription.",
+    "trialActive": "You have {days} {day} left of free trial period",
+    "trialSubtext": "Activate subscription before trial ends to keep access to all features",
     "createSubscription": "Create Subscription",
+    "activateSubscription": "Activate Subscription",
     "adminRole": "Administrator",
     "onlyAdminCanManage": "Only team administrator can manage subscription",
+    "current": "current",
     "plan": {
       "corporate": "Corporate Plan",
       "professional": "Professional Plan"
@@ -398,11 +402,35 @@
     },
     "changeplanmodal": {
       "title": "Change Plan",
+      "switchTo": "Switch to Plan",
       "selectPlan": "Select a plan",
       "paymentMethods": "Payment Methods",
       "sbp": "SBP — QR",
       "addCard": "Add Card",
-      "pay": "Pay"
+      "pay": "Pay",
+      "confirm": "Confirm Change",
+      "scheduleChange": "Schedule Change",
+      "processing": "Processing...",
+      "changeType": "Change Type",
+      "changeMode": "Change Mode",
+      "upgrade": "Upgrade",
+      "downgrade": "Downgrade",
+      "immediate": "Immediate",
+      "deferred": "Deferred",
+      "daysRemaining": "Days Remaining",
+      "days": "days",
+      "creditAmount": "Credit",
+      "toPay": "To Pay",
+      "creditBenefit": "Credit in your favor. No payment required.",
+      "deferredNote": "New plan will take effect on {date}",
+      "current": "current",
+      "createSubscription": "Create Subscription",
+      "createInfo": "Select a plan to create your subscription. After payment, your subscription will be activated.",
+      "perMonth": "per month",
+      "perYear": "per year",
+      "sameTariffError": "You selected the same plan. Please select a different plan to continue.",
+      "availableAfter": "Switch to this plan will be available on {date}",
+      "learnMore": "Learn when I can switch"
     },
     "renewsubscriptionmodal": {
       "title": "Renew Subscription",
@@ -668,7 +696,7 @@
     },
     "hero": {
       "title": "Transparent work time tracking and team workload",
-      "subtitle": "Objective data on billable hours, projects, and employee workload — without hidden surveillance or complex deployment.",
+      "subtitle": "Objective data on billable hours and employee workload — without hidden surveillance or complex deployment.",
       "cta": {
         "primary": "Start for free",
         "secondary": "Request a demo"
@@ -706,11 +734,11 @@
       },
       "outsource": {
         "title": "Outsourcing companies",
-        "desc": "Clear time distribution across client projects and profitability control."
+        "desc": "Clear time distribution across clients and profitability control."
       },
       "digital": {
         "title": "Digital agencies",
-        "desc": "Manage specialist workload and analyze time by projects."
+        "desc": "Manage specialist workload and analyze time by work streams."
       },
       "remote": {
         "title": "Remote teams",
@@ -793,8 +821,8 @@
       "conclusion": "Service focused on transparent work time tracking, not hidden surveillance."
     },
     "socialProof": {
-      "quote": "\"CtrlDesk allowed us to get transparent data on team workload without complex deployment. In the first week we got a complete picture of hours distribution across projects and reduced unjustified overtime.\"",
-      "author": "Alexey K., project manager, digital agency"
+      "quote": "\"CtrlDesk allowed us to get transparent data on team workload without complex deployment. In the first week we got a complete picture of hours distribution across work streams and reduced unjustified overtime.\"",
+      "author": "Alexey K., team lead, digital agency"
     },
     "differentiation": {
       "title": "How CtrlDesk differs",
@@ -819,7 +847,7 @@
         "name": "Ivan Petrov",
         "position": "Digital studio manager",
         "company": "Digital Pro Agency",
-        "text": "CtrlDesk helped us understand where team work time actually goes. Now we see employee workload and can estimate projects more accurately."
+        "text": "CtrlDesk helped us understand where team work time actually goes. Now we see employee workload and can plan work more accurately."
       },
       "maria": {
         "name": "Maria Sidorova",
@@ -838,7 +866,12 @@
       "title": "Pricing",
       "subtitle": "Price shown for team. Per-employee cost decreases as company grows.",
       "period": {
-        "month": "/ month"
+        "hour": "hour",
+        "hours": "hours",
+        "month": "month",
+        "months": "months",
+        "year": "year",
+        "days": "days"
       },
       "monthly": "Monthly",
       "yearly": "Annual billing — save 15%",

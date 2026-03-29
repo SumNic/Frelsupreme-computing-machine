@@ -27,8 +27,8 @@ const Header = ({
       <Image
         src="/ctrldesk-logo-desktop.jpg"
         alt={t('header.logo')}
-        width={276}
-        height={40}
+        width={152}
+        height={80}
         priority
         className={styles.logoImage}
       />

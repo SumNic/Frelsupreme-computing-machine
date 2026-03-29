@@ -8,7 +8,7 @@ export default function Features() {
   const featureGroups = [
     {
       titleKey: 'features.tracking.title',
-      featuresKeys: ['features.tracking.hourly', 'features.tracking.reports', 'features.tracking.projects'],
+      featuresKeys: ['features.tracking.hourly', 'features.tracking.reports'],
     },
     {
       titleKey: 'features.analytics.title',

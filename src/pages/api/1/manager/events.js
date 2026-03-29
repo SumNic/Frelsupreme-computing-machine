@@ -1,4 +1,4 @@
-import { DOMAIN, Endpoints } from '@/shared/config/api.config'
+import { DOMAIN, Endpoints } from '@/shared/constants'
 
 const API_URL = DOMAIN + Endpoints.events
 

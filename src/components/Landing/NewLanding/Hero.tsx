@@ -50,7 +50,6 @@ export default function Hero() {
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full w-4/5 bg-primary rounded-full"></div>
                   </div>
-                  <span className="text-xs text-muted-foreground">{t('hero.demo.person1.project')}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm pt-2">
@@ -61,7 +60,6 @@ export default function Hero() {
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full w-3/4 bg-primary rounded-full"></div>
                   </div>
-                  <span className="text-xs text-muted-foreground">{t('hero.demo.person2.project')}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm pt-2">
@@ -72,18 +70,13 @@ export default function Hero() {
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full w-full bg-primary rounded-full"></div>
                   </div>
-                  <span className="text-xs text-muted-foreground">{t('hero.demo.person3.project')}</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
                 <div className="text-center">
                   <div className="text-xl font-bold text-foreground">113{t('hero.demo.hours')}</div>
                   <div className="text-xs text-muted-foreground">{t('hero.demo.stats.total')}</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-bold text-foreground">3</div>
-                  <div className="text-xs text-muted-foreground">{t('hero.demo.stats.projects')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-foreground">97%</div>

@@ -39,7 +39,7 @@ export default function Testimonials() {
               className="bg-white border border-border rounded-lg p-6"
             >
               <div className="flex gap-4 mb-4">
-                <div className="w-12 h-12 bg-muted rounded-full flex-shrink-0"></div>
+                <div className="w-12 h-12 bg-muted rounded-full shrink-0"></div>
                 <div>
                   <p className="font-semibold text-foreground">{t(testimonial.nameKey)}</p>
                   <p className="text-xs text-muted-foreground">{t(testimonial.positionKey)}</p>

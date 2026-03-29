@@ -238,27 +238,22 @@ export default function ProfileOverview() {
       // Обработка email
       if (f.email !== userStore?.u_email) {
         data.u_email = f.email
-        console.log('[ProfileOverview] Изменен email:', f.email)
       }
 
       // Обработка полного имени (может быть: имя, имя отчество, имя отчество фамилия)
       const nameParts = f.fullName.trim().split(/\s+/)
       if (nameParts.length > 0 && nameParts[0] !== userStore?.u_name) {
         data.u_name = nameParts[0]
-        console.log('[ProfileOverview] Изменено имя:', nameParts[0])
       }
       if (nameParts.length > 1 && nameParts[1] !== userStore?.u_middle) {
         data.u_middle = nameParts[1]
-        console.log('[ProfileOverview] Изменено отчество:', nameParts[1])
       }
       if (nameParts.length > 2 && nameParts[2] !== userStore?.u_family) {
         data.u_family = nameParts[2]
-        console.log('[ProfileOverview] Изменена фамилия:', nameParts[2])
       } else if (nameParts.length === 2 && nameParts[1] !== userStore?.u_family) {
         // Если только 2 части, вторая - фамилия
         data.u_family = nameParts[1]
         data.u_middle = ''
-        console.log('[ProfileOverview] Изменена фамилия (2 части):', nameParts[1])
       }
 
       // Обработка телефона
@@ -269,7 +264,6 @@ export default function ProfileOverview() {
         if (phone.length === 0) {
           // Если телефон пустой, НЕ отправляем его (API может не принимать пустые значения)
           // Оставляем старое значение или не трогаем поле
-          console.log('[ProfileOverview] Телефон пустой, не отправляем на сервер')
           // Не добавляем u_phone в data, чтобы не отправлять пустое значение
         } else {
           // Проверяем, что телефон содержит только цифры и допустимые символы
@@ -299,7 +293,6 @@ export default function ProfileOverview() {
           }
 
           data.u_phone = phone
-          console.log('[ProfileOverview] Изменен телефон:', phone)
         }
       }
 
@@ -311,18 +304,11 @@ export default function ProfileOverview() {
         if (locationId.length === 0) {
           // Если местоположение пустое, отправляем null
           data.u_city = null
-          console.log('[ProfileOverview] Местоположение очищено, отправляем null')
         } else {
           // Проверяем, что выбранный ID существует в справочнике городов
           if (cities && cities[locationId]) {
             // Отправляем как строку, так как API ожидает строку
             data.u_city = locationId
-            console.log(
-              '[ProfileOverview] Изменено местоположение на ID:',
-              locationId,
-              'Название:',
-              getCityName(locationId)
-            )
           } else {
             console.warn('[ProfileOverview] Выбранный ID города не найден в справочнике:', locationId)
             showAlert(
@@ -347,13 +333,6 @@ export default function ProfileOverview() {
 
       // Если изменились position или department, отправляем их в u_details
       if (positionChanged || departmentChanged) {
-        console.log(
-          '[ProfileOverview] Изменены должность или отдел. Position:',
-          f.position,
-          'Department:',
-          f.department
-        )
-
         // Получаем текущие категории из u_details
         const currentCategories =
           userStore?.u_details &&
@@ -384,14 +363,12 @@ export default function ProfileOverview() {
         // Если есть операции, отправляем их
         if (u_detailsOperations.length > 0) {
           data.u_details = u_detailsOperations
-          console.log('[ProfileOverview] Отправляем position и department в u_details:', u_detailsOperations)
         }
       }
 
       // Если есть изменения, отправляем запрос
       // ВАЖНО: даже если изменились только position/department, они уже добавлены в data.u_details
       if (Object.keys(data).length > 0) {
-        console.log('[ProfileOverview] Отправка данных для сохранения:', data)
         await useUserStore.getState().editUser(data, userStore.u_id)
 
         // Данные автоматически перезагружаются в editUser, но на всякий случай обновим локальное состояние

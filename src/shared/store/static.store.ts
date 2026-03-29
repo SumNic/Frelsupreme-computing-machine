@@ -3,6 +3,7 @@ import { devtools } from 'zustand/middleware'
 import { tryCatch } from '../utils'
 import ApiService from '../api/ibronevik.service'
 import { TSubscriptionStatuses, TTariffDurationClasses } from '../types/static.types'
+import { YEARLY_DISCOUNT } from '../constants'
 
 interface TState {
   lang_vls: {
@@ -59,19 +60,7 @@ export const useStaticStore = create(
         callback: async () => {
           const { data } = await ApiService.getSiteStatic()
 
-          console.log('[getSiteStatic] Полученные данные:', data.data.data)
-          console.log('[getSiteStatic] cities в ответе:', data.data.data?.cities)
-          console.log('[getSiteStatic] tariff_duration_classes в ответе:', data.data.data?.tariff_duration_classes)
-
           set({ ...data.data.data })
-
-          // Проверяем, что cities загружены
-          const cities = data.data.data?.cities
-          if (cities) {
-            console.log('[getSiteStatic] Cities загружены:', Object.keys(cities).length, 'городов')
-          } else {
-            console.warn('[getSiteStatic] Cities не найдены в ответе API')
-          }
         },
       }),
   }))

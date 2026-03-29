@@ -34,7 +34,6 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const value = code.trim()
-    console.log('[JoinTeamForm] Submit, введённый код (value):', value)
 
     if (!value) {
       setError(t('errors.inviteCodeRequired'))
@@ -46,21 +45,11 @@ export default function JoinTeamForm({ onBack, onSuccess }: JoinTeamFormProps) {
 
     const parsed = parseCarCodeInput(value)
     const useCarCode = !!parsed
-    console.log(
-      '[JoinTeamForm] Распознано: useCarCode=',
-      useCarCode,
-      'parsed=',
-      parsed ? { c_id: parsed.c_id, code: parsed.code } : 'null',
-      '→ вызов:',
-      useCarCode ? 'joinByCarCode' : 'joinTeam(invite_code)'
-    )
 
     try {
       const success = useCarCode
         ? await joinByCarCode({ c_id: parsed!.c_id, code: parsed!.code })
         : await joinTeam({ invite_code: value })
-
-      console.log('[JoinTeamForm] Результат: success=', success)
 
       if (success) {
         onSuccess()
