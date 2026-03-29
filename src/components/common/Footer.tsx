@@ -58,26 +58,26 @@ export default function Footer({ onDemoRequest }: FooterProps) {
             <div>
               <h4 className="font-semibold mb-4">{t('Footer.company.title')}</h4>
               <ul className="space-y-2 text-gray-400 text-sm">
-                <li>
+                <li className="text-left">
                   <button
                     onClick={() => setIsAboutOpen(true)}
-                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0"
+                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0 text-left"
                   >
                     {t('Footer.company.about')}
                   </button>
                 </li>
-                <li>
+                <li className="text-left">
                   <button
                     onClick={() => setIsTermsOpen(true)}
-                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0"
+                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0 text-left"
                   >
                     {t('Footer.company.terms')}
                   </button>
                 </li>
-                <li>
+                <li className="text-left">
                   <button
                     onClick={() => setIsPrivacyOpen(true)}
-                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0"
+                    className="hover:text-white transition bg-none border-none text-gray-400 text-sm cursor-pointer p-0 text-left"
                   >
                     {t('Footer.company.privacy')}
                   </button>
