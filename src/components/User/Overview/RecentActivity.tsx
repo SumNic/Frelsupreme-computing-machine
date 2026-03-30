@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import styles from './RecentActivity.module.css'
 import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { TWorkerStats } from '@/shared/types/office.types'
+import { useTeamStore } from '@/shared/store/team.store'
 
 interface Props {
   user: TWorkerStats
@@ -12,6 +13,11 @@ export default function RecentActivity({ user }: Props) {
   const t = useTranslations('userOverview.recentActivity')
   const formatDuration = useFormatDuration()
   const locale = useLocale()
+  const teamSubscription = useTeamStore(state => state.teamSubscription)
+  const tariffId = teamSubscription?.tariff
+
+  // Кнопка экспорта доступна для всех тарифов, кроме 1 и 4
+  const isExportDisabled = tariffId === '1' || tariffId === '4'
 
   const activity = user.weeklyActivityOverview ?? []
   const hasActivity = activity.length > 0
@@ -75,7 +81,12 @@ export default function RecentActivity({ user }: Props) {
     <div className={styles.card}>
       <div className={styles.header}>
         <div className={styles.title}>{t('title')}</div>
-        <button className={styles.exportButton} onClick={downloadCsv} disabled={!hasActivity}>
+        <button
+          className={styles.exportButton}
+          onClick={downloadCsv}
+          disabled={!hasActivity || isExportDisabled}
+          title={isExportDisabled ? t('exportDisabled') : undefined}
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"

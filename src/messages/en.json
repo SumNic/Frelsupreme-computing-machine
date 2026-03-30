@@ -188,6 +188,7 @@
     "tableSearchUsers": "Search users...",
     "filters": "Filters",
     "export": "Export",
+    "exportDisabled": "Export is not available for your tariff",
     "apply": "Apply",
     "reset": "Reset"
   },
@@ -600,6 +601,7 @@
     "recentActivity": {
       "title": "Recent Activity",
       "export": "Export",
+      "exportDisabled": "Export is not available for your tariff",
       "noData": "No data"
     }
   },

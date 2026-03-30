@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import styles from './TableControls.module.css'
 import { useTranslations } from 'next-intl'
+import { useTeamStore } from '@/shared/store/team.store'
 
 type SearchConfig = {
   value: string
@@ -57,6 +58,11 @@ export default function TableControls<TOption extends string = string>({
   const t = useTranslations('tableControls')
   const hasSearch = search !== null && typeof search === 'object'
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const teamSubscription = useTeamStore(state => state.teamSubscription)
+  const tariffId = teamSubscription?.tariff
+
+  // Кнопка экспорта доступна для всех тарифов, кроме 1 и 4
+  const isExportDisabled = tariffId === '1' || tariffId === '4'
 
   return (
     <div className={styles.controls}>
@@ -113,7 +119,12 @@ export default function TableControls<TOption extends string = string>({
         )}
 
         {showExport && (
-          <button className={styles.exportBtn} onClick={onExport}>
+          <button
+            className={styles.exportBtn}
+            onClick={onExport}
+            disabled={isExportDisabled}
+            title={isExportDisabled ? t('exportDisabled') : undefined}
+          >
             <svg
               className="lucide lucide-download"
               xmlns="http://www.w3.org/2000/svg"

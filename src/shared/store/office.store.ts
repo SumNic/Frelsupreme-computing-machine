@@ -91,6 +91,23 @@ export const useOfficeStore = create(
           }
 
           const workersDoc = workersRes.data.data.workers
+          console.log(workersDoc, 'workersDoc');
+
+          // Ограничиваем количество работников в зависимости от тарифа
+          const teamSubscription = useTeamStore.getState().teamSubscription
+          const tariffId = teamSubscription?.tariff
+          let limitedWorkersDoc = workersDoc
+
+          if (tariffId) {
+            if (tariffId === '1' || tariffId === '4') {
+              // Тариф 1 или 4 - максимум 5 работников
+              limitedWorkersDoc = workersDoc.slice(0, 5)
+            } else if (tariffId === '2' || tariffId === '5') {
+              // Тариф 2 или 5 - работников максимум 50
+              limitedWorkersDoc = workersDoc.slice(0, 50)
+            }
+            // Тариф 3 или 6 - 51+ работников (без ограничений)
+          }
 
           let commonTime = 0
           let topApps: TTopApp[] = []
@@ -107,7 +124,7 @@ export const useOfficeStore = create(
             { buckets: TBucket[]; eventsByBucket: Record<string, TEventDocument[]> }
           > = {}
 
-          for (const worker of workersDoc) {
+          for (const worker of limitedWorkersDoc) {
             const bucketsRes = await GFPSApiService.getManagerBuckets({ users: [worker.id], team_id })
 
             const bucketsObj = bucketsRes.data.data.buckets[worker.id]
