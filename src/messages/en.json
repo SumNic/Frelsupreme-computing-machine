@@ -698,7 +698,7 @@
     },
     "hero": {
       "title": "Transparent work time tracking and team workload",
-      "subtitle": "Objective data on billable hours and employee workload — without hidden surveillance or complex deployment.",
+      "subtitle": "Objective data on productive hours and employee workload — without hidden surveillance or complex deployment.",
       "cta": {
         "primary": "Start for free",
         "secondary": "Request a demo"
@@ -723,7 +723,7 @@
         "stats": {
           "total": "Total hours",
           "projects": "Projects",
-          "billable": "Billable"
+          "billable": "Productivity"
         },
         "note": "Example weekly report for a team of 3 employees."
       }
@@ -732,7 +732,7 @@
       "title": "For whom",
       "smb": {
         "title": "Small and medium business",
-        "desc": "Control workload for teams of 5–50 employees and transparent billable hours tracking."
+        "desc": "Control workload for teams of 5–50 employees and transparent productive hours tracking."
       },
       "outsource": {
         "title": "Outsourcing companies",
@@ -752,8 +752,8 @@
       "noData": "No objective workload data",
       "manualCheck": "Manager has to manually check employee workload",
       "noTracking": "No transparent time distribution by projects",
-      "noControl": "Impossible to control billable hours without additional systems",
-      "freelanceControl": "Difficult to control freelancers' billable hours",
+      "noControl": "Impossible to control productive hours without additional systems",
+      "freelanceControl": "Difficult to control freelancers' productive hours",
       "conclusion": "Manager receives objective data and makes decisions based on facts, not verbal reports."
     },
     "timeline": {
@@ -768,7 +768,7 @@
       },
       "step3": {
         "title": "View reports",
-        "desc": "Get analytics on workload and billable hours"
+        "desc": "Get analytics on workload and productive hours"
       }
     },
     "features": {
@@ -806,6 +806,14 @@
       "activity": {
         "title": "Activity details",
         "desc": "Shows apps and websites used during work time."
+      },
+      "appsWebsitesList": {
+        "title": "List of used apps and websites",
+        "desc": "Detailed list of all applications and websites with time breakdown."
+      },
+      "activityTimeline": {
+        "title": "Activity timeline",
+        "desc": "Visual representation of user activity throughout the day on a timeline."
       },
       "distribution": {
         "title": "Task time distribution",
@@ -845,23 +853,23 @@
     },
     "testimonials": {
       "title": "User testimonials",
-      "ivan": {
-        "name": "Ivan Petrov",
+      "user1": {
+        "name": "Alexey Voronov",
         "position": "Digital studio manager",
         "company": "Digital Pro Agency",
         "text": "CtrlDesk helped us understand where team work time actually goes. Now we see employee workload and can plan work more accurately."
       },
-      "maria": {
-        "name": "Maria Sidorova",
+      "user2": {
+        "name": "Ekaterina Lebedeva",
         "position": "HR manager",
         "company": "TechCorp Solutions",
         "text": "The system is very easy to use. Employees accepted the deployment without issues, and data management became much more convenient."
       },
-      "sergey": {
-        "name": "Sergey Ivanov",
+      "user3": {
+        "name": "Dmitry Kovalev",
         "position": "CFO",
         "company": "Consulting Plus",
-        "text": "We used to spend hours calculating billable hours for clients. Now CtrlDesk does it automatically and accurately."
+        "text": "We used to spend hours calculating productive hours for clients. Now CtrlDesk does it automatically and accurately."
       }
     },
     "pricing": {

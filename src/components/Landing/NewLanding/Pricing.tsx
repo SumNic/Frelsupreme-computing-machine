@@ -19,6 +19,46 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
   const router = useRouter()
 
   const [isYearly, setIsYearly] = useState(false)
+  const [currentPlanIndex, setCurrentPlanIndex] = useState(0)
+  const [touchStart, setTouchStart] = useState<number | null>(null)
+  const [touchEnd, setTouchEnd] = useState<number | null>(null)
+
+  const minSwipeDistance = 50
+
+  const onPlanTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null)
+    setTouchStart(e.targetTouches[0].clientX)
+  }
+
+  const onPlanTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX)
+  }
+
+  const onPlanTouchEnd = () => {
+    if (!touchStart || !touchEnd) return
+
+    const distance = touchStart - touchEnd
+    const isLeftSwipe = distance > minSwipeDistance
+    const isRightSwipe = distance < -minSwipeDistance
+
+    if (isLeftSwipe) {
+      goToNextPlan()
+    } else if (isRightSwipe) {
+      goToPreviousPlan()
+    }
+  }
+
+  const goToPreviousPlan = () => {
+    setCurrentPlanIndex((prevIndex) =>
+      prevIndex === 0 ? allPlans.length - 1 : prevIndex - 1
+    )
+  }
+
+  const goToNextPlan = () => {
+    setCurrentPlanIndex((prevIndex) =>
+      prevIndex === allPlans.length - 1 ? 0 : prevIndex + 1
+    )
+  }
 
   // Получаем тарифы: id 1-3 для месячных, 4-6 для годовых
   const getTariffsForPeriod = () => {
@@ -33,12 +73,15 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
   }
 
   const plans = getTariffsForPeriod()
-  
+
   // Enterprise план показываем только после загрузки обычных тарифов
   const enterprisePlan = plans.length > 0 ? {
     id: 'enterprise',
     isEnterprise: true,
   } : null
+
+  // Объединяем все планы для карусели
+  const allPlans = [...plans, ...(enterprisePlan ? [enterprisePlan] : [])]
 
   // Определяем названия и описания для тарифов на основе ID
   const getPlanConfig = (id: string) => {
@@ -144,17 +187,17 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
   const formatPeriod = (durationSec: string) => {
     const seconds = Number(durationSec)
     if (!seconds || seconds < 3600) return ''
-    
+
     const hours = Math.round(seconds / 3600)
     const days = Math.round(seconds / 86400)
-    
+
     // Если меньше дня, но кратно часу — показываем часы
     if (seconds < 86400) {
       // Для русского языка: 1 час, 2-4 часа, 5+ часов
       const hourKey = hours === 1 ? 'hour' : 'hours'
       return `/${hours} ${t(`pricing.period.${hourKey}`)}`
     }
-    
+
     // Если кратно 30 дням, переводим в месяцы
     if (days % 30 === 0) {
       const months = days / 30
@@ -165,8 +208,13 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
       const monthKey = months === 1 ? 'month' : 'months'
       return `/${months} ${t(`pricing.period.${monthKey}`)}`
     }
-    
+
     return `/${days} ${t('pricing.period.days')}`
+  }
+
+  // Форматирование цены с пробелами между разрядами
+  const formatPrice = (price: number) => {
+    return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
   }
 
   // Обработчик выбора тарифа
@@ -216,24 +264,26 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
             {t('pricing.yearly')}
           </span>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...plans, ...(enterprisePlan ? [enterprisePlan] : [])].map((plan) => {
+
+        {/* Desktop: grid layout */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {allPlans.map((plan) => {
             const config = getPlanConfig(plan.id)
             const isEnterprise = plan.id === 'enterprise'
             const isYearlyTariff = isYearly && !isEnterprise
-            
+
             // Вычисляем цену с учётом скидки для годовых тарифов
             const basePrice = Number((plan as any).price)
             const finalPrice = isYearlyTariff ? basePrice * (1 - YEARLY_DISCOUNT) : basePrice
-            const price = isEnterprise ? config.price : `${Math.round(finalPrice)} ${(plan as any).currency}`
+            const price = isEnterprise ? config.price : `${formatPrice(Math.round(finalPrice))} ${(plan as any).currency}`
             const period = isEnterprise ? config.period : formatPeriod((plan as any).durationClass?.duration_sec)
-            
+
             return (
               <div
                 key={plan.id}
                 className={`rounded-xl border p-6 transition-all ${
                   config.highlighted
-                    ? 'bg-white border-primary shadow-lg md:scale-105 md:z-10'
+                    ? 'bg-white border-primary shadow-lg lg:scale-105 lg:z-10'
                     : 'bg-white border-border hover:border-primary/50'
                 }`}
               >
@@ -306,6 +356,167 @@ export default function Pricing({ onSelectPlan }: PricingProps) {
               </div>
             )
           })}
+        </div>
+
+        {/* Mobile: carousel layout */}
+        <div className="md:hidden relative">
+          <div
+            className="overflow-hidden"
+            onTouchStart={onPlanTouchStart}
+            onTouchMove={onPlanTouchMove}
+            onTouchEnd={onPlanTouchEnd}
+          >
+            <div
+              className="flex transition-transform duration-300 ease-in-out"
+              style={{ transform: `translateX(-${currentPlanIndex * 100}%)` }}
+            >
+              {allPlans.map((plan) => {
+                const config = getPlanConfig(plan.id)
+                const isEnterprise = plan.id === 'enterprise'
+                const isYearlyTariff = isYearly && !isEnterprise
+
+                const basePrice = Number((plan as any).price)
+                const finalPrice = isYearlyTariff ? basePrice * (1 - YEARLY_DISCOUNT) : basePrice
+                const price = isEnterprise ? config.price : `${formatPrice(Math.round(finalPrice))} ${(plan as any).currency}`
+                const period = isEnterprise ? config.period : formatPeriod((plan as any).durationClass?.duration_sec)
+
+                return (
+                  <div key={plan.id} className="w-full shrink-0 px-2">
+                    <div
+                      className={`rounded-xl border p-6 transition-all ${
+                        config.highlighted
+                          ? 'bg-white border-primary shadow-lg'
+                          : 'bg-white border-border hover:border-primary/50'
+                      }`}
+                    >
+                      {config.highlighted && (
+                        <div className="mb-4 inline-block bg-primary text-white text-xs font-semibold px-3 py-1 rounded-full">
+                          {t('pricing.recommended')}
+                        </div>
+                      )}
+                      <h3 className="text-xl font-semibold text-foreground mb-1">{t(config.nameKey)}</h3>
+                      <p className="text-sm text-muted-foreground mb-4">{t(config.subtitleKey)}</p>
+                      {config.descriptionKey && (
+                        <p className="text-xs text-muted-foreground mb-4">{t(config.descriptionKey)}</p>
+                      )}
+                      <div className="mb-2">
+                        <div className="flex flex-wrap items-baseline gap-x-1 gap-y-1">
+                          <span className="text-2xl sm:text-3xl font-bold text-foreground">{price}</span>
+                          {!isEnterprise && (
+                            <>
+                              <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">{period}</span>
+                              {isYearlyTariff && (
+                                <span className="text-xs sm:text-sm text-green-600 font-medium whitespace-nowrap">
+                                  -{Math.round(YEARLY_DISCOUNT * 100)}%
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </div>
+                        {config.limitKey && (
+                          <p className="text-xs text-muted-foreground mt-1">{t(config.limitKey)}</p>
+                        )}
+                      </div>
+                      <a
+                        onClick={() => handleSelectPlan(plan.id)}
+                        className={`w-full mb-6 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
+                          config.highlighted
+                            ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                            : 'border border-border text-foreground hover:bg-muted'
+                        }`}
+                      >
+                        {config.buttonTextKey ? t(config.buttonTextKey) : t('pricing.select')}
+                      </a>
+                      {config.planNoteKey && (
+                        <p className="text-xs text-muted-foreground mb-4 text-center">{t(config.planNoteKey)}</p>
+                      )}
+                      {isEnterprise && (
+                        <p className="text-xs text-muted-foreground mb-4 text-center">
+                          {t('pricing.enterprise.note')}
+                        </p>
+                      )}
+                      <div className="space-y-3">
+                        {config.featuresKeys.map((featureKey, fIndex) => (
+                          <div key={fIndex} className="flex items-center gap-2">
+                            <svg
+                              className="w-4 h-4 text-primary shrink-0"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                            <span className="text-sm text-foreground">{t(featureKey)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Navigation arrows */}
+          <button
+            onClick={goToPreviousPlan}
+            className="absolute left-2 top-1/3 -translate-y-1/2 bg-white/80 hover:bg-white border border-border rounded-full p-2 shadow-md transition-colors z-10"
+            aria-label="Previous plan"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-chevron-left"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            onClick={goToNextPlan}
+            className="absolute right-2 top-1/3 -translate-y-1/2 bg-white/80 hover:bg-white border border-border rounded-full p-2 shadow-md transition-colors z-10"
+            aria-label="Next plan"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-chevron-right"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+
+          {/* Dots indicator */}
+          <div className="flex justify-center gap-2 mt-4">
+            {allPlans.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentPlanIndex(index)}
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  index === currentPlanIndex ? 'bg-primary' : 'bg-muted-foreground/30'
+                }`}
+                aria-label={`Go to plan ${index + 1}`}
+              />
+            ))}
+          </div>
         </div>
         <p className="text-center text-sm text-muted-foreground mt-12">
           {t('pricing.trial')}
