@@ -1,9 +1,12 @@
 import OverviewContent from '@/components/Office/overview/OverviewContent'
+import SectionContainer from '@/components/Office/SectionContainer'
 
 export default function OverviewPage() {
   return (
     <div className="mainContent">
-      <OverviewContent />
+      <SectionContainer titleKey="sectionOverview">
+        <OverviewContent />
+      </SectionContainer>
     </div>
   )
 }

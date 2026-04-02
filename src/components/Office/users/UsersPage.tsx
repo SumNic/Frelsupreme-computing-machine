@@ -19,6 +19,7 @@ import styles from './UsersPage.module.css'
 /** Участников команды (ibronevik) в формат строк таблицы «Пользователи Системы» — как на макете с именем и email */
 function teamMembersToWorkerStats(members: TTeamMember[]): TWorkerStats[] {
   return members.map(m => ({
+    uuid: m.u_id || String(Number(m.u_id) || 0),
     id: Number(m.u_id) || 0,
     name: m.u_name?.trim() || `Участник ${m.u_id}`,
     email: m.u_email?.trim() || undefined,
@@ -120,43 +121,13 @@ export default function UsersPage() {
   return (
     <div className="mainContent">
       <SectionContainer titleKey="sectionSystemUsers">
-        {currentTeam && isAdmin && (
-          <div className={styles.inviteCodeContainer}>
-            <span className={styles.inviteCodeLabel}>{t('sections.inviteCodeLabel')}</span>
-            <div className={styles.inviteCodeWrapper}>
-              {displayInviteCode ? (
-                <>
-                  <code className={styles.inviteCode}>
-                    {currentTeam.c_id}:{displayInviteCode}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyCode}
-                    className={styles.copyButton}
-                    title={t('sections.copyInviteCode')}
-                  >
-                    {copied ? t('sections.copied') : t('sections.copy')}
-                  </button>
-                </>
-              ) : (
-                <span className={styles.noCodeMessage}>
-                  {t('sections.inviteCodeCreateInSettings')}
-                  <Link href="/office?tab=settings" className={styles.settingsLink}>
-                    {' '}
-                    {t('sections.goToSettings')}
-                  </Link>
-                </span>
-              )}
-            </div>
-          </div>
-        )}
 
         {/** {isAdmin && officeUsers.length === 0 && teamMembers.length <= 1 && !teamMembersLoading && (
           <p className={styles.membersFromServerHint} title={t('sections.membersFromServerHint') || ''}>
             {t('sections.membersFromServerHint')}
           </p>
         )} */}
-        <UsersControls onSearch={setSearchQuery} onFilterChange={setFilters} onExport={handleExportCsv} />
+        {/* <UsersControls onSearch={setSearchQuery} onFilterChange={setFilters} onExport={handleExportCsv} /> */}
         {teamMembersLoading && officeUsers.length === 0 ? (
           <p className={styles.teamMembersEmpty}>{t('sections.loading')}</p>
         ) : (

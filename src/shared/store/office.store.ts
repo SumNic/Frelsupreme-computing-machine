@@ -72,8 +72,11 @@ export const useOfficeStore = create(
           }
 
           let workersRes
+          let allUsers
           try {
             workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+            allUsers = await GFPSApiService.getUsers({})
+            
           } catch (err: any) {
             const msg = err?.message ?? String(err)
             const isUnauthorized = msg.toLowerCase().includes('unauthorized') || err?.status === 'error'
@@ -81,6 +84,8 @@ export const useOfficeStore = create(
               try {
                 await new Promise(r => setTimeout(r, 1500))
                 workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+                
+                
               } catch (retryErr: any) {
                 set({ ...initialState, overviewLoadFailed: true })
                 return
@@ -91,7 +96,6 @@ export const useOfficeStore = create(
           }
 
           const workersDoc = workersRes.data.data.workers
-          console.log(workersDoc, 'workersDoc');
 
           // Ограничиваем количество работников в зависимости от тарифа
           const teamSubscription = useTeamStore.getState().teamSubscription
@@ -561,6 +565,7 @@ const calculateUsersStats = (
     }
 
     users.push({
+      uuid: worker.uuid,
       id: worker.id,
       name: worker.username,
       status: 'offline',

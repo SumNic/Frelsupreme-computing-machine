@@ -2,10 +2,9 @@
 
 .mainContent {
   flex: 1;
-  max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 0 2rem;
 }
 
 .section {

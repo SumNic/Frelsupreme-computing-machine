@@ -6,9 +6,71 @@ import {
   TGetManagerBucketsResponse,
   TGetManagerWorkersRequest,
   TGetManagerWorkersResponse,
+  TGetUsersRequest,
+  TGetUsersResponse,
+  TCreateUserRequest,
+  TCreateUserResponse,
+  TUpdateUserRequest,
+  TUpdateUserResponse,
+  TDeleteUserRequest,
+  TDeleteUserResponse,
 } from '../types/api.types'
 
-const API_URL = '/api/1'
+export type TRole = {
+  id: string
+  name: string
+  description?: string
+  data?: unknown[]
+}
+
+export type TCreateRoleRequest = {
+  name: string
+  description?: string
+  data?: unknown[]
+}
+
+export type TUpdateRoleRequest = {
+  id: string
+  name?: string
+  description?: string
+  data?: unknown[]
+}
+
+export type TDeleteRoleRequest = {
+  id: string
+}
+
+export type TCreateRoleResponse = {
+  status: 'success' | 'error'
+  data?: {
+    t_id: string
+    affected_fields?: string[]
+    forbidden_fields?: string[]
+  }
+  message?: string
+}
+
+export type TGetRoleResponse = {
+  status: 'success' | 'error'
+  data?: {
+    trip: {
+      t_id: string
+      t_options?: Record<string, unknown>
+      [key: string]: unknown
+    }
+  }
+  message?: string
+}
+
+export type TGetAllRolesResponse = {
+  status: 'success' | 'error'
+  data?: {
+    roles: TRole[]
+  }
+  message?: string
+}
+
+const API_URL = '/api'
 
 const $api = axios.create({
   baseURL: API_URL,
@@ -50,6 +112,118 @@ function getAuthPayload() {
 }
 
 class ApiService {
+  /**
+   * GET /0/user - Получение списка пользователей или конкретного пользователя
+   */
+  async getUsers({ u_id }: TGetUsersRequest) {
+    try {
+      const endpoint = u_id ? `/user/${u_id}` : '/user'
+      const auth = getAuthPayload()
+      return checkError(
+        await $api.get<TGetUsersResponse>(endpoint, {
+          // token,
+          // u_hash,
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to fetch users from backend',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * POST /0/user - Создание нового пользователя
+   */
+  async createUser(data: TCreateUserRequest) {
+    try {
+      const uuid = data.uuid || crypto.randomUUID()
+      return checkError(
+        await $api.post<TCreateUserResponse>('/user', {
+          uuid,
+          username: data.username,
+          // data: data.data
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to create user',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * PUT /0/user/{u_id} - Обновление пользователя
+   */
+  async updateUser({ uuid, username, ...data }: TUpdateUserRequest) {
+    try {
+      return checkError(
+        await $api.put<TUpdateUserResponse>(`/user`, {
+          uuid,
+          username,
+          ...data,
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to update user',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * DELETE /0/user/{u_id} - Удаление пользователя
+   */
+  async deleteUser({ u_id, token, u_hash }: TDeleteUserRequest) {
+    try {
+      const auth = getAuthPayload()
+      return checkError(
+        await $api.delete<TDeleteUserResponse>(`/user/${u_id}`, {
+          data: {
+            token,
+            u_hash,
+          },
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to delete user',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
   async getManagerWorkers({ team_id }: TGetManagerWorkersRequest) {
     try {
       const auth = getAuthPayload()
@@ -126,6 +300,122 @@ class ApiService {
           status: 'error',
           code: error.response?.status?.toString() || '500',
           message: errorData?.message || errorData?.error || error.message || 'Failed to fetch from backend',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * POST /api/role - Создание роли через рейс (trip)
+   */
+  async createRole({ name, description, data }: TCreateRoleRequest) {
+    try {
+      const auth = getAuthPayload()
+      return checkError<TCreateRoleResponse>(
+        await $api.post('/role', {
+          token: auth.token,
+          u_hash: auth.u_hash,
+          data: {
+            role_data: {
+              name,
+              description,
+              data,
+            },
+          },
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to create role',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * GET /api/role?list - Получение всех ролей
+   */
+  async getAllRoles() {
+    try {
+      return checkError<TGetAllRolesResponse>(await $api.get('/role', { params: { list: '' } }))
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to get all roles',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * PUT /api/role - Обновление роли
+   */
+  async updateRole({ id, name, description, data }: TUpdateRoleRequest) {
+    try {
+      const auth = getAuthPayload()
+      return checkError<TCreateRoleResponse>(
+        await $api.put('/role', {
+          t_id: id,
+          data: {
+            role_data: { name, description, data },
+          },
+          token: auth.token,
+          u_hash: auth.u_hash,
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to update role',
+          data: errorData?.data || [],
+        }
+        throw structuredError
+      }
+      throw error
+    }
+  }
+
+  /**
+   * DELETE /api/role?t_id=xxx - Удаление роли
+   */
+  async deleteRole({ id }: TDeleteRoleRequest) {
+    try {
+      const auth = getAuthPayload()
+      return checkError<TCreateRoleResponse>(
+        await $api.delete('/role', {
+          params: {
+            t_id: id,
+            token: auth.token,
+            u_hash: auth.u_hash,
+          },
+        })
+      )
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const errorData = error.response?.data || {}
+        const structuredError: any = {
+          status: 'error',
+          code: error.response?.status?.toString() || '500',
+          message: errorData?.message || errorData?.error || error.message || 'Failed to delete role',
           data: errorData?.data || [],
         }
         throw structuredError

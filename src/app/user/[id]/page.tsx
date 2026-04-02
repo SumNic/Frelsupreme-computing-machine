@@ -21,6 +21,7 @@ import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/constants'
 /** Минимальный TWorkerStats для участника без данных GFPS (например из Ibronevik) */
 function memberToWorkerStats(m: TTeamMember): TWorkerStats {
   const id = Number(m.u_id) || 0
+  const uuid = m.u_id || String(id)
   const emptyProductivity = {
     productive: { duration: 0, percent: 0 },
     neutral: { duration: 0, percent: 0 },
@@ -33,6 +34,7 @@ function memberToWorkerStats(m: TTeamMember): TWorkerStats {
     { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
   ]
   return {
+    uuid,
     id,
     name: m.u_name?.trim() || `Участник ${m.u_id}`,
     email: m.u_email?.trim() || undefined,
@@ -79,6 +81,7 @@ function userToWorkerStats(u: {
     { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
   ]
   return {
+    uuid: u.u_id,
     id: Number(u.u_id) || 0,
     name: (u.u_name || '').trim() || `Пользователь ${u.u_id}`,
     email: (u.u_email || '').trim() || undefined,

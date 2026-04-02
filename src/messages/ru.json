@@ -166,8 +166,10 @@
     "collapse": "Свернуть"
   },
   "sections": {
+    "sectionOverview": "Обзор",
+    "sectionSettings": "Настройки",
     "sectionTeamMembers": "Участники команды",
-    "sectionSystemUsers": "Пользователи Системы",
+    "sectionSystemUsers": "Сотрудники и установки",
     "sectionUsedApps": "Используемые Приложения",
     "sectionVisitedSites": "Посещённые сайты",
     "sectionUsersActivity": "Активность Пользователей",
@@ -313,7 +315,7 @@
   },
   "tabs": {
     "overview": "Обзор",
-    "users": "Пользователи",
+    "users": "Сотрудники",
     "applications": "Приложения",
     "websites": "Сайты",
     "timelines": "Шкала",

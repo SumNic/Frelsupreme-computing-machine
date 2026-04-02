@@ -19,6 +19,62 @@ import {
 } from '../types/api.types'
 import { TUser } from '../types/user.types'
 import { SubscriptionStatus } from '@/shared/types/team.types'
+import { ModuleKey } from '@/lib/types'
+
+export type TRole = {
+  id: string
+  name: string
+  description?: string
+  data?: any[]
+}
+
+export type TCreateRoleRequest = {
+  t_id?: string
+  name: string
+  description?: string
+  data?: unknown[]
+}
+
+export type TUpdateRoleRequest = {
+  id: string
+  name?: string
+  description?: string
+  data?: unknown[]
+}
+
+export type TDeleteRoleRequest = {
+  id: string
+}
+
+export type TCreateRoleResponse = {
+  status: 'success' | 'error'
+  data?: {
+    t_id: string
+    affected_fields?: string[]
+    forbidden_fields?: string[]
+  }
+  message?: string
+}
+
+export type TGetRoleResponse = {
+  status: 'success' | 'error'
+  data?: {
+    trip: {
+      t_id: string
+      t_options?: Record<string, unknown>
+      [key: string]: unknown
+    }
+  }
+  message?: string
+}
+
+export type TGetAllRolesResponse = {
+  status: 'success' | 'error'
+  data?: {
+    roles: TRole[]
+  }
+  message?: string
+}
 
 const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
 
@@ -333,6 +389,110 @@ class ApiService {
         u_hash: localStorage.getItem('u_hash'),
         subject,
         body,
+      })
+    )
+  }
+
+  /**
+   * Создание роли через рейс (trip)
+   * Использует POST /api/v1/trip для создания записи с данными роли
+   * @param data - Данные роли
+   * @returns TCreateRoleResponse
+   */
+  async createRole({ name, description, data }: TCreateRoleRequest) {
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
+
+    return checkError<TCreateRoleResponse>(
+      await $api.post('/role', {
+        data: JSON.stringify({
+          t_start_datetime: 'now',
+          t_options: [['=', ['role_data'], { name, description, data }]],
+        }),
+        token,
+        u_hash,
+      })
+    )
+  }
+
+  /**
+   * Получение роли по идентификатору рейса
+   * @param t_id - идентификатор рейса
+   * @param token - токен пользователя
+   * @param u_hash - хеш пользователя
+   * @returns TGetRoleResponse
+   */
+  async getRole(t_id: string, token?: string, u_hash?: string) {
+    return checkError<TGetRoleResponse>(
+      await $api.post(`/trip/${t_id}`, {
+        ...(token ? { token } : {}),
+        ...(u_hash ? { u_hash } : {}),
+      })
+    )
+  }
+
+  /**
+   * Обновление роли
+   * @param id - идентификатор рейса
+   * @param name - новое имя роли
+   * @param description - описание
+   * @param data - дополнительные данные
+   * @returns TCreateRoleResponse
+   */
+  async updateRole({ id, name, description, data }: TUpdateRoleRequest) {
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
+
+    return checkError<TCreateRoleResponse>(
+      await $api.post(`/trip/${id}`, {
+        data: JSON.stringify({
+          t_options: [['=', ['role_data'], { name, description, data }]],
+        }),
+        token,
+        u_hash,
+      })
+    )
+  }
+
+  /**
+   * Удаление роли (очистка данных роли в рейсе)
+   * @param id - идентификатор рейса
+   * @param token - токен пользователя
+   * @param u_hash - хеш пользователя
+   * @returns TCreateRoleResponse
+   */
+  async deleteRole(id: string, token?: string, u_hash?: string) {
+    const auth_token = token ?? localStorage.getItem('token')
+    const auth_hash = u_hash ?? localStorage.getItem('u_hash')
+
+    return checkError<TCreateRoleResponse>(
+      await $api.post(`/trip/${id}`, {
+        data: JSON.stringify({
+          t_options: [['-', ['role_data']]],
+        }),
+        token: auth_token,
+        u_hash: auth_hash,
+      })
+    )
+  }
+
+  /**
+   * Получение всех ролей через /trip/now
+   * Использует системные токен и хэш из переменных окружения
+   * @returns TGetAllRolesResponse
+   */
+  async getAllRoles() {
+    //TODO mok data
+    return {
+      data: {status: 'success',
+      data: {
+        roles: [{ id: '1', name: 'Аналитик', description: '', data: [] }],
+      },}
+    }
+    return checkError<TGetAllRolesResponse>(
+      await $api.post('/trip/now', {
+        token: process.env.SYSTEM_TOKEN,
+        u_hash: process.env.SYSTEM_U_HASH,
       })
     )
   }

@@ -39,7 +39,7 @@ export const OVERVIEW_POLL_INTERVAL_MS = 15000
 export const DOMAIN = process.env.NEXT_PUBLIC_GFPS_API_URL
 
 export const Endpoints = {
-  workers: '/manager/workers',
-  buckets: '/manager/buckets',
-  events: '/manager/buckets/events',
+  workers: '/1/manager/workers',
+  buckets: '/1/manager/buckets',
+  events: '/1/manager/buckets/events'
 }

@@ -78,6 +78,63 @@ export type TEditUserResponse = {
   data?: any
 }
 
+// Типы для /0/user (GFPS API)
+export type TGetUsersRequest = {
+  token?: string
+  u_hash?: string
+  u_id?: string
+}
+export type TGetUsersResponse = {
+  status?: string
+  data?: {
+    users?: TUser[]
+    user?: TUser
+  }
+}
+
+export type TCreateUserRequest = {
+  uuid?: string
+  username: string
+  data: {
+    email: string
+    role: string
+  }
+}
+export type TCreateUserResponse = {
+  status?: string
+  message?: string
+  data?: {
+    u_id: string
+    user?: TUser
+  }
+}
+
+export type TUpdateUserRequest = {
+  uuid: string
+  username?: string
+  data: {
+    email?: string
+    role?: string
+  }
+}
+export type TUpdateUserResponse = {
+  status?: string
+  message?: string
+  data?: {
+    user?: TUser
+  }
+}
+
+export type TDeleteUserRequest = {
+  u_id: string
+  token: string
+  u_hash: string
+}
+export type TDeleteUserResponse = {
+  status?: string
+  message?: string
+}
+
 export type TGetUserSubscriptionResponse = {
   data: {
     subscription: any[]

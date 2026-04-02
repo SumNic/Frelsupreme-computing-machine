@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useUserStore } from '@/shared/store/user.store'
@@ -13,18 +13,24 @@ import DateRangeDropdown from '../common/DateRangeDropdown'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 
-interface UnifiedHeaderProps {
-  variant?: 'landing' | 'office'
-}
-
-export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProps) {
+export default function UnifiedHeader() {
   const t = useTranslations('landing')
+  const tTabs = useTranslations('tabs')
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const user = useUserStore(state => state.user)
   const isAuthenticated = !!user?.u_id
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const officeNavItems = [
+    { value: 'overview', label: tTabs('overview'), href: '/office?tab=overview' },
+    { value: 'users', label: tTabs('users'), href: '/office?tab=users' },
+    { value: 'settings', label: tTabs('settings'), href: '/office?tab=settings' },
+  ]
+
+  const activeTab = searchParams.get('tab') || 'overview'
 
   // Office-specific state
   const getUserTeams = useTeamStore(state => state.getUserTeams)
@@ -103,7 +109,7 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
   }
 
   // Logo link depends on authentication
-  const logoLink = isAuthenticated ? '/office' : '/'
+  const logoLink = '/'
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-border">
@@ -127,22 +133,21 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
           {/* Desktop Navigation - only for authenticated users */}
           {isAuthenticated && (
             <nav className="hidden md:flex items-center gap-1">
-              <Link
-                href="/"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  pathname === '/' ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                Главная
-              </Link>
-              <Link
-                href="/office"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  pathname.startsWith('/office') ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                Кабинет
-              </Link>
+              {officeNavItems.map((item) => {
+                const isActive = activeTab === item.value
+
+                return (
+                  <Link
+                    key={item.value}
+                    href={item.href}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                      isActive ? 'text-primary' : 'text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
             </nav>
           )}
 
@@ -206,24 +211,21 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
             <nav className="flex flex-col">
               {isAuthenticated && (
                 <>
-                  <Link
-                    href="/"
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                      pathname === '/' ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                    }`}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Главная
-                  </Link>
-                  <Link
-                    href="/office"
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                      pathname.startsWith('/office') ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                    }`}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Кабинет
-                  </Link>
+                  {officeNavItems.map((item) => {
+                    const isActive = activeTab === item.value
+                    return (
+                      <Link
+                        key={item.value}
+                        href={item.href}
+                        className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                          isActive ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
+                        }`}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    )
+                  })}
                     <TeamSelector />
                 </>
               )}

@@ -17,6 +17,7 @@ export type TTopSite = {
 }
 
 export type TWorkerStats = {
+  uuid: string
   id: number
   name: string
   status: string

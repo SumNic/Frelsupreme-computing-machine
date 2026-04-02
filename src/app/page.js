@@ -32,7 +32,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-white">
-      <UnifiedHeader variant="landing" />
+      <UnifiedHeader />
       <Hero onDemoRequest={handleDemoRequest} />
       <Audience />
       <Problems />
