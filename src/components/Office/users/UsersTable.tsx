@@ -2,11 +2,9 @@
 
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useCallback } from 'react'
 import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
-import type { TFilters } from './users.types'
-import { filterUsers } from './users.utils'
 import { TWorkerStats } from '@/shared/types/office.types'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -16,16 +14,11 @@ import { formatTimeAgo, formatFullDate } from '@/lib/time-utils'
 import { SortableHeader } from './UsersTable/sortable-header'
 import { Button } from '@/components/ui/button'
 import { MoreVertical, Copy, Download, Filter, Mail, Plus, Settings, Upload } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Employee } from '@/lib/types'
 import { createEmployeeActions, EMPLOYEE_ACTION_LABELS } from '@/lib/employee-actions'
 import { getActionRequired } from '@/lib/action-status'
-import { useToast } from '@/hooks/use-toast'
+import { showAlert } from '@/shared/utils'
 import { MetricsCards } from '@/components/Office/users/UsersTable/metrics-cards'
 import { MobileMetrics } from '@/components/Office/users/UsersTable/mobile-metrics'
 import { Input } from '@/components/ui/input'
@@ -50,27 +43,23 @@ import {
 } from '@/components/ui/alert-dialog'
 import { SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Select } from '@/components/ui/select'
-import { EmployeesTable } from '@/components/Office/users/UsersTable/employees-table'
-import { Role, ModuleKey } from '@/lib/types'
+import { ModuleKey } from '@/lib/types'
+import { useUserStore } from '@/shared/store/user.store'
 
 type UsersTableProps = {
-  searchQuery?: string
-  filters: TFilters
   users?: TWorkerStats[]
 }
 
-export default function UsersTable({ searchQuery = '', filters, users: usersProp }: UsersTableProps) {
+export default function UsersTable({ users: usersProp }: UsersTableProps) {
   const usersFromStore = useOfficeStore(state => state.users)
+  const user = useUserStore(state => state.user)
   const users = usersProp !== undefined ? usersProp : usersFromStore
-
-  const [selectedUsers, setSelectedUsers] = useState<Set<number>>(new Set())
 
   const t = useTranslations('UsersTable')
   const router = useRouter()
   const formatDuration = useFormatDuration()
 
-  const { toast } = useToast()
-  const [employees, setEmployees] = useState<Employee[]>([])
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true)
   const [showFilterSheet, setShowFilterSheet] = useState(false)
   const [showMobileModal, setShowMobileModal] = useState(false)
   const [mobileSelectedEmployee, setMobileSelectedEmployee] = useState<Employee | null>(null)
@@ -84,8 +73,7 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
   const [metricFilter, setMetricFilter] = useState<string>('all')
   const [sortBy, setSortBy] = useState<string | null>(null)
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null)
-  const [roles, setRoles] = useState<Role[]>([])
-  const [serverRoles, setServerRoles] = useState<TRole[]>([])
+  const [roles, setRoles] = useState<TRole[]>([])
   const [showManageRoles, setShowManageRoles] = useState(false)
   const [actionStatusFilter, setActionStatusFilter] = useState<string>('all')
   const [isSendingBulk, setIsSendingBulk] = useState(false)
@@ -97,21 +85,24 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
     loadRoles()
   }, [])
 
+  // Отслеживаем загрузку данных пользователей
+  useEffect(() => {
+    // Если данные пришли из пропса или стора - считаем, что загрузка завершена
+    if (users && users.length > 0) {
+      setIsLoadingUsers(false)
+    }
+  }, [users])
+
   const loadRoles = async () => {
     setIsLoadingRoles(true)
     try {
-      const response = await Servise.getAllRoles()
+      if (!user?.u_id) return
+
+      const response = await Servise.getRoles(+user.u_id)
+
       // response - AxiosResponse, response.data - TGetAllRolesResponse
-      const loadedRoles = response.data?.data?.roles ?? []
-      setServerRoles(loadedRoles)
-      // Преобразуем серверные роли в локальный формат
-      const localRoles: Role[] = loadedRoles.map((serverRole) => ({
-        id: serverRole.id.toString(),
-        name: serverRole.name,
-        description: serverRole.description ?? '',
-        modules: getModulesFromData(serverRole.data),
-      }))
-      setRoles(localRoles)
+      const loadedRoles = response.data?.data ?? []
+      setRoles(loadedRoles)
     } catch (error: any) {
       console.error('[UsersTable] Ошибка при загрузке ролей:', error)
     } finally {
@@ -119,144 +110,72 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
     }
   }
 
-  // Получение модулей из данных роли
-  const getModulesFromData = (data?: any[]): Record<ModuleKey, boolean> => {
-  const defaultModules: Record<ModuleKey, boolean> = {
-    activity: false,
-    git: false,
-    checklist: false,
-    notifications: false,
-    reports: false,
-  }
-
-  if (!data) return defaultModules
-
-  return data.reduce((acc, item) => {
-    if (item?.key) {
-      acc[item.key as ModuleKey] = !!item.enabled
-    }
-    return acc
-  }, { ...defaultModules })
-}
-
-  // Преобразование локальной роли в формат для сервера
-  const toServerRoleData = (role: Role) => {
-    return {
-      name: role.name,
-      description: role.description,
-      data: [{ type: 'modules', modules: role.modules }],
-    }
-  }
-
   // Обработчики
   const handleAddEmployee = (uuid: string, name: string, email: string, roleId?: string) => {
-    const selectedRole = roleId ? roles.find(r => r.id === roleId) : roles[0]
-    const newEmployee: Employee = {
-      uuid,
-      id: `emp-${Date.now()}`,
-      name,
-      email,
-      status: 'not_invited',
-      last_action: 'invited',
-      agents: [],
-      invite_token: {
-        code: `${Math.random().toString(36).substring(2, 5).toUpperCase()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`,
-        invite_status: 'new',
-        created_at: new Date(),
-      },
-      invited_at: new Date(),
-      role: selectedRole || roles[0],
-    }
-    setEmployees([...employees, newEmployee])
-    toast({
-      title: 'Сотрудник добавлен',
-      description: `${name} добавлен с ролью "${selectedRole?.name}"`,
-    })
+    const selectedRole = roleId ? roles.find(r => r.r_id === roleId) : roles[0]
+    showAlert({ text: [`${name} добавлен с ролью "${selectedRole?.r_name}"`] }, 2000)
     setShowAddModal(false)
   }
 
-  const handleOpenInstructions = (employee: Employee) => {
+  const handleOpenInstructions = useCallback((employee: Employee) => {
     setInstructionEmployee(employee)
     setShowInstructionModal(true)
-  }
+  }, [])
 
-  const handleResendInvite = (employeeId: string) => {
-    setEmployees(
-      employees.map(emp =>
-        emp.id === employeeId
-          ? {
-              ...emp,
-              status: 'invited',
-              last_action: 'invited',
-              invite_token: {
-                ...emp.invite_token,
-                invite_status: 'new',
-                created_at: new Date(),
+  const handleResendInvite = useCallback((employeeId: string) => {
+    showAlert({ text: [`Приглашение отправлено для ${employeeId}`] }, 2000)
+  }, [])
+
+  const handleReissueToken = useCallback((employeeId: string) => {
+    showAlert({ text: [`Токен переиздан для ${employeeId}`] }, 2000)
+  }, [])
+
+  // Конвертация TWorkerStats в Employee (мемоизировано)
+  const convertWorkerToEmployee = useCallback(
+    (worker: TWorkerStats): Employee => {
+      const statusMap: Record<string, 'active' | 'inactive'> = {
+        online: 'active',
+        idle: 'active',
+        offline: 'inactive',
+      }
+
+      return {
+        uuid: String(worker.uuid),
+        id: String(worker.id),
+        name: worker.name,
+        email: (worker as TWorkerStats & { email?: string }).email || '',
+        status: statusMap[worker.status] || 'inactive',
+        last_action: 'seen',
+        agents: worker.lastActivityTime
+          ? [
+              {
+                agent_id: String(worker.id),
+                hostname: worker.lastActiveApp || 'Unknown',
+                agent_version: '1.0.0',
+                first_seen_at: new Date(),
+                last_seen_at: worker.lastActivityTime,
+                installation_state: 'installed',
+                is_online: worker.status === 'online',
+                activeTime: worker.activeTime, // Сохраняем активное время из store
               },
-              invited_at: new Date(),
-            }
-          : emp
-      )
-    )
-  }
-
-  const handleReissueToken = (employeeId: string) => {
-    setEmployees(
-      employees.map(emp =>
-        emp.id === employeeId
-          ? {
-              ...emp,
-              invite_token: {
-                code: `${Math.random().toString(36).substring(2, 5).toUpperCase()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`,
-                invite_status: 'new',
-                created_at: new Date(),
-              },
-              last_action: 'token_reissued',
-            }
-          : emp
-      )
-    )
-  }
-  const filteredData = filterUsers(users, searchQuery, filters)
-
-  // Convert TWorkerStats to Employee for mobile cards
-  const convertWorkerToEmployee = (worker: TWorkerStats): Employee => {
-    const statusMap: Record<string, 'active' | 'inactive'> = {
-      'online': 'active',
-      'idle': 'active',
-      'offline': 'inactive',
-    }
-    
-    return {
-      uuid: String(worker.uuid),
-      id: String(worker.id),
-      name: worker.name,
-      email: (worker as TWorkerStats & { email?: string }).email || '',
-      status: statusMap[worker.status] || 'inactive',
-      last_action: 'seen',
-      agents: worker.lastActivityTime ? [{
-        agent_id: String(worker.id),
-        hostname: worker.lastActiveApp || 'Unknown',
-        agent_version: '1.0.0',
-        first_seen_at: new Date(),
-        last_seen_at: worker.lastActivityTime,
-        installation_state: 'installed',
-        is_online: worker.status === 'online',
-      }] : [],
-      invite_token: {
-        code: 'N/A',
-        invite_status: 'used',
-        created_at: new Date(),
-      },
-      invited_at: new Date(),
-      role: roles[0],
-    }
-  }
+            ]
+          : [],
+        invite_token: {
+          code: 'N/A',
+          invite_status: 'used',
+          created_at: new Date(),
+        },
+        invited_at: new Date(),
+        role: roles[0],
+      }
+    },
+    [roles]
+  )
 
   // Convert GFPS users to Employee format for mobile cards
   const gfpsEmployees = useMemo(() => {
-    return filteredData.map(convertWorkerToEmployee)
-  }, [filteredData, roles])
+    return users.map(convertWorkerToEmployee)
+  }, [users, roles])
 
   // Фильтрация сотрудников (GFPS)
   const filteredEmployees = useMemo(() => {
@@ -305,14 +224,17 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
   }, [gfpsEmployees, searchTerm, statusFilter, metricFilter, actionStatusFilter])
 
   // Create shared employee actions
-  const employeeActions = createEmployeeActions({
-    filteredEmployees,
-    selectedRows,
-    toast,
-    onClearSelection: () => setSelectedRows(new Set()),
-  })
+  const employeeActions = useMemo(
+    () =>
+      createEmployeeActions({
+        filteredEmployees,
+        selectedRows,
+        onClearSelection: () => setSelectedRows(new Set()),
+      }),
+    [filteredEmployees, selectedRows]
+  )
 
-  const handleBulkResendInvite = async () => {
+  const handleBulkResendInvite = useCallback(async () => {
     setIsSendingBulk(true)
     try {
       await new Promise(resolve => setTimeout(resolve, 500))
@@ -320,283 +242,193 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
     } finally {
       setIsSendingBulk(false)
     }
-  }
+  }, [employeeActions])
 
-  const handleBulkCopyCodes = () => {
+  const handleBulkCopyCodes = useCallback(() => {
     employeeActions.copyCodes()
-  }
+  }, [employeeActions])
 
-  const handleBulkReissueToken = () => {
+  const handleBulkReissueToken = useCallback(() => {
     const selectedEmployees = filteredEmployees.filter(emp => selectedRows.has(emp.id) && emp.status === 'inactive')
     selectedEmployees.forEach(emp => handleReissueToken(emp.id))
-    toast({
-      title: 'Токены переизданы',
-      description: `Переиздано токенов: ${selectedEmployees.length}`,
-    })
-  }
+    showAlert({ text: [`Переиздано токенов: ${selectedEmployees.length}`] }, 2000)
+  }, [filteredEmployees, selectedRows, handleReissueToken])
 
-  const handleBulkSendInvitation = async () => {
+  const handleBulkSendInvitation = useCallback(async () => {
     setIsSendingBulk(true)
     try {
       await employeeActions.sendInvitations()
     } finally {
       setIsSendingBulk(false)
     }
-  }
+  }, [employeeActions])
 
-  const handleMetricClick = (metric: string) => {
-    setMetricFilter(metric === metricFilter ? 'all' : metric)
-  }
+  const handleMetricClick = useCallback(
+    (metric: string) => {
+      setMetricFilter(metric === metricFilter ? 'all' : metric)
+    },
+    [metricFilter]
+  )
 
-  const handleDeleteEmployee = (employee: Employee) => {
+  const handleDeleteEmployee = useCallback((employee: Employee) => {
     setEmployeeToDelete(employee)
-  }
+  }, [])
 
-  const handleUpdateEmployee = (updatedEmployee: Employee) => {
-    setEmployees(employees.map(emp => emp.id === updatedEmployee.id ? updatedEmployee : emp))
+  const handleUpdateEmployee = useCallback((updatedEmployee: Employee) => {
     setSelectedEmployee(null)
-  }
+  }, [])
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = useCallback(() => {
     if (employeeToDelete) {
-      setEmployees(employees.filter(emp => emp.id !== employeeToDelete.id))
-      setSelectedEmployee(null)
-      toast({
-        title: 'Сотрудник удалён',
-        description: `${employeeToDelete.name} удалён из системы`,
-      })
+      showAlert({ text: [`${employeeToDelete.name} удалён из системы`] }, 2000)
       setEmployeeToDelete(null)
     }
-  }
+  }, [employeeToDelete])
 
-  const handleMobileCardClick = (employee: Employee) => {
+  const handleMobileCardClick = useCallback((employee: Employee) => {
     setMobileSelectedEmployee(employee)
     setShowMobileModal(true)
-  }
+  }, [])
 
-  const handleChangeRole = (employeeId: string, newRole: Role) => {
-    setEmployees(employees.map(emp => (emp.id === employeeId ? { ...emp, role: newRole } : emp)))
-    toast({
-      title: 'Роль обновлена',
-      description: `Роль изменена на "${newRole.name}"`,
-    })
-  }
+  const handleChangeRole = useCallback((employeeId: string, newRole: TRole) => {
+    showAlert({ text: [`Роль изменена на "${newRole.r_name}"`] }, 2000)
+  }, [])
 
-  const handleSaveRole = async (updatedRole: Role) => {
-    const serverRole = serverRoles.find(r => r.id === updatedRole.id)
-    if (!serverRole) return
-
+  const handleSaveRole = async (updatedRole: TRole) => {
     try {
       await Servise.updateRole({
-        id: serverRole.id,
-        name: updatedRole.name,
-        description: updatedRole.description,
-        data: [{ type: 'modules', modules: updatedRole.modules }],
+        r_id: +updatedRole.r_id,
+        r_name: updatedRole.r_name,
+        r_description: updatedRole.r_description,
       })
+      
+      setRoles(roles.map(r => (r.r_id === updatedRole.r_id ? updatedRole : r)))
 
-      // Обновляем локальное состояние
-      setServerRoles(roles.map(r => 
-        r.id === serverRole.id ? { ...r, name: updatedRole.name, description: updatedRole.description } : r
-      ))
-      setRoles(roles.map(r => (r.id === updatedRole.id ? updatedRole : r)))
-
-      toast({
-        title: 'Роль сохранена',
-        description: `Роль "${updatedRole.name}" обновлена`,
-      })
+      showAlert({ text: [`Роль "${updatedRole.r_name}" обновлена`] }, 2000)
     } catch (error: any) {
       console.error('[UsersTable] Ошибка при обновлении роли:', error)
-      toast({
-        title: 'Ошибка',
-        description: error?.message || 'Не удалось обновить роль',
-        variant: 'destructive',
-      })
+      showAlert({ text: [error?.message || 'Не удалось обновить роль'] }, 2000)
     }
   }
 
-  const handleDeleteRole = async (roleId: string) => {
-    const serverRole = serverRoles.find(r => r.id === roleId)
-    if (!serverRole) return
-
+  const handleDeleteRole = async (roleId: string): Promise<boolean> => {
     try {
-      await Servise.deleteRole(serverRole.id)
-      setServerRoles(serverRoles.filter(r => r.id !== serverRole.id))
-      setRoles(roles.filter(r => r.id !== roleId))
+      await Servise.deleteRole(roleId)
+      // setServerRoles(serverRoles.filter(r => r.id !== serverRole.id))
+      setRoles(prev => prev.filter(r => r.r_id !== roleId))
 
-      toast({
-        title: 'Роль удалена',
-        description: `Роль удалена`,
-      })
+      showAlert({ text: ['Роль удалена'] }, 2000)
+      return true
     } catch (error: any) {
       console.error('[UsersTable] Ошибка при удалении роли:', error)
-      toast({
-        title: 'Ошибка',
-        description: error?.message || 'Не удалось удалить роль',
-        variant: 'destructive',
-      })
+      showAlert({ text: [error?.message || 'Не удалось удалить роль'] }, 2000)
+      return false
     }
   }
 
-  const handleAddRole = async (newRole: Role) => {
+  const handleAddRole = async (newRole: TRole): Promise<boolean> => {
+    // Сразу добавляем роль в локальный стейт с временным ID
+    const tempId = `temp-${Date.now()}`
+    const roleWithTempId = { ...newRole, r_id: tempId }
+    setRoles(prev => [...prev, roleWithTempId])
+
     try {
+      if (!user?.u_id) return false
       const response = await Servise.createRole({
-        name: newRole.name,
-        description: newRole.description,
-        data: [{ type: 'modules', modules: newRole.modules }],
+        r_name: newRole.r_name,
+        r_description: newRole.r_description,
+        r_admin_id: user.u_id,
       })
 
       const tId = response.data?.data?.t_id
       if (tId) {
-        const newServerRole: TRole = {
-          id: tId,
-          name: newRole.name,
-          description: newRole.description,
-          data: [{ type: 'modules', modules: newRole.modules }],
-        }
-        setServerRoles([...serverRoles, newServerRole])
-        setRoles([...roles, { ...newRole, id: tId }])
-
-        toast({
-          title: 'Роль создана',
-          description: `Роль "${newRole.name}" успешно создана`,
-        })
-      }
-    } catch (error: any) {
-      console.error('[UsersTable] Ошибка при создании роли:', error)
-      toast({
-        title: 'Ошибка',
-        description: error?.message || 'Не удалось создать роль',
-        variant: 'destructive',
-      })
-    }
-  }
-
-  const handleSort = (key: string) => {
-    if (sortBy === key) {
-      if (sortOrder === 'asc') {
-        setSortOrder('desc')
-      } else if (sortOrder === 'desc') {
-        setSortBy(null)
-        setSortOrder(null)
-      }
-    } else {
-      setSortBy(key)
-      setSortOrder('asc')
-    }
-  }
-
-  const sortedEmployees = useMemo(() => {
-    if (!sortBy) return filteredEmployees
-
-    const sorted = [...filteredEmployees].sort((a, b) => {
-      let aVal: any = ''
-      let bVal: any = ''
-
-      if (sortBy === 'status') {
-        const statusOrder = { not_invited: 0, invited: 1, active: 2, inactive: 3 }
-        aVal = statusOrder[a.status as keyof typeof statusOrder] || 0
-        bVal = statusOrder[b.status as keyof typeof statusOrder] || 0
-      } else if (sortBy === 'last_seen') {
-        aVal = a.agents[0]?.last_seen_at?.getTime() || 0
-        bVal = b.agents[0]?.last_seen_at?.getTime() || 0
-      } else if (sortBy === 'invited_at') {
-        aVal = a.invited_at.getTime()
-        bVal = b.invited_at.getTime()
-      }
-
-      if (sortOrder === 'asc') {
-        return aVal > bVal ? 1 : -1
+        // Заменяем временный ID на реальный от сервера
+        setRoles(prev =>
+          prev.map(r => (r.r_id === tempId ? { ...r, r_id: tId } : r))
+        )
       } else {
-        return aVal < bVal ? 1 : -1
+        // Если сервер не вернул id, перезагружаем роли
+        await loadRoles()
       }
-    })
 
-    return sorted
-  }, [filteredEmployees, sortBy, sortOrder])
-
-  const handleToggleRow = (employeeId: string) => {
-    const newSelected = new Set(selectedRows)
-    if (newSelected.has(employeeId)) {
-      newSelected.delete(employeeId)
-    } else {
-      newSelected.add(employeeId)
-    }
-    setSelectedRows(newSelected)
-  }
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(new Set(filteredEmployees.map(emp => emp.id)))
-    } else {
-      setSelectedRows(new Set())
+      setShowManageRoles(false)
+      showAlert({ text: [`Роль "${newRole.r_name}" успешно создана`] }, 2000)
+      return true
+    } catch (error: any) {
+      setShowManageRoles(false)
+      // При ошибке удаляем роль из локального стейта
+      setRoles(prev => prev.filter(r => r.r_id !== tempId))
+      console.error('[UsersTable] Ошибка при создании роли:', error)
+      showAlert({ text: [error?.message || 'Не удалось создать роль'] }, 2000)
+      return false
     }
   }
 
-  const invitedSelected = filteredEmployees.filter(emp => selectedRows.has(emp.id) && emp.status === 'invited').length
+  const handleSort = useCallback(
+    (key: string) => {
+      if (sortBy === key) {
+        if (sortOrder === 'asc') {
+          setSortOrder('desc')
+        } else if (sortOrder === 'desc') {
+          setSortBy(null)
+          setSortOrder(null)
+        }
+      } else {
+        setSortBy(key)
+        setSortOrder('asc')
+      }
+    },
+    [sortBy, sortOrder]
+  )
 
-  const invitedTotal = filteredEmployees.filter(emp => emp.status === 'invited').length
+  const handleToggleRow = useCallback(
+    (employeeId: string) => {
+      const newSelected = new Set(selectedRows)
+      if (newSelected.has(employeeId)) {
+        newSelected.delete(employeeId)
+      } else {
+        newSelected.add(employeeId)
+      }
+      setSelectedRows(newSelected)
+    },
+    [selectedRows]
+  )
 
-    
-
-  const toggleSelect = (id: number) => {
-    const newSelected = new Set(selectedUsers)
-    if (newSelected.has(id)) {
-      newSelected.delete(id)
-    } else {
-      newSelected.add(id)
-    }
-    setSelectedUsers(newSelected)
-  }
-
-  const selectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedRows(new Set(filteredEmployees.map(emp => emp.id)))
-    } else {
-      setSelectedRows(new Set())
-    }
-  }
-
-  const handleRowClick = (row: TWorkerStats) => {
-    router.push(`/user/${row.id}`)
-  }
-
-  const handleViewGfpsUser = (row: TWorkerStats) => {
-    // Convert TWorkerStats to Employee for the details panel
-    const employee: Employee = {
-      uuid: row.uuid,
-      id: String(row.id),
-      name: row.name,
-      email: (row as TWorkerStats & { email?: string }).email || '',
-      status: row.status === 'online' ? 'active' : row.status === 'idle' ? 'active' : 'inactive',
-      last_action: 'seen',
-      agents: [],
-      invite_token: {
-        code: 'N/A',
-        invite_status: 'used',
-        created_at: new Date(),
-      },
-      invited_at: new Date(),
-      role: roles[0],
-    }
-    setSelectedEmployee(employee)
-  }
+  const handleSelectAll = useCallback(
+    (checked: boolean) => {
+      if (checked) {
+        setSelectedRows(new Set(filteredEmployees.map(emp => emp.id)))
+      } else {
+        setSelectedRows(new Set())
+      }
+    },
+    [filteredEmployees]
+  )
 
   return (
     <div className="bg-background overflow-y-auto">
       {/* Main Content */}
       <div className="md:max-w-7xl md:mx-auto">
         {/* Metrics Cards */}
-        {filteredData.length > 0 && (
+        {users.length > 0 && (
           <div className="mb-4 md:mb-6">
             <div className="block md:hidden">
-              {gfpsEmployees && <MobileMetrics employees={gfpsEmployees} selectedMetric={metricFilter} onMetricClick={handleMetricClick} />}
+              {gfpsEmployees && (
+                <MobileMetrics
+                  employees={gfpsEmployees}
+                  selectedMetric={metricFilter}
+                  onMetricClick={handleMetricClick}
+                />
+              )}
             </div>
             <div className="hidden md:block">
-              {gfpsEmployees && <MetricsCards
-                employees={gfpsEmployees}
-                onStatusClick={handleMetricClick}
-                selectedStatus={metricFilter}
-              />}
+              {gfpsEmployees && (
+                <MetricsCards
+                  employees={gfpsEmployees}
+                  onStatusClick={handleMetricClick}
+                  selectedStatus={metricFilter}
+                />
+              )}
             </div>
           </div>
         )}
@@ -710,7 +542,11 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                   size="sm"
                   variant="outline"
                   onClick={handleBulkReissueToken}
-                  disabled={!Array.from(selectedRows).some(id => filteredEmployees.find(emp => emp.id === id && emp.status === 'inactive'))}
+                  disabled={
+                    !Array.from(selectedRows).some(id =>
+                      filteredEmployees.find(emp => emp.id === id && emp.status === 'inactive')
+                    )
+                  }
                   className="gap-2"
                 >
                   Переиздать токен
@@ -721,9 +557,14 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
         </div>
 
         {/* Table or List or Empty State */}
-        {gfpsEmployees.length === 0 ? (
+        {isLoadingUsers ? (
+          // Loading state - ничего не показываем
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-pulse text-muted-foreground">Загрузка...</div>
+          </div>
+        ) : gfpsEmployees.length === 0 ? (
           <EmptyState onAddEmployee={() => setShowAddModal(true)} />
-        ) : filteredEmployees.length > 0 ?(
+        ) : filteredEmployees.length > 0 ? (
           <>
             {/* Mobile: Card list */}
             <div className="block md:hidden space-y-3 pb-32">
@@ -736,22 +577,16 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                   onCardClick={() => handleMobileCardClick(employee)}
                   onCopyCode={code => {
                     navigator.clipboard.writeText(code)
-                    toast({
-                      title: 'Код скопирован',
-                      description: code,
-                    })
+                    showAlert({ text: ['Код скопирован'] }, 2000)
                   }}
                   onResendInvite={() => {
-                    handleResendInvite(employee.id);
-                    toast({
-                      title: 'Приглашение отправлено',
-                      description: `Отправлено ${employee.name}`,
-                    });
+                    handleResendInvite(employee.id)
+                    showAlert({ text: [`Приглашение отправлено для ${employee.name}`] }, 2000)
                   }}
                 />
               ))}
             </div>
-            
+
             {/* Users Table from GFPS */}
             <div className="hidden md:block border border-border rounded-lg overflow-hidden">
               <Table>
@@ -761,7 +596,7 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                       <div className="flex justify-center">
                         <Checkbox
                           checked={filteredEmployees.length > 0 && selectedRows.size === filteredEmployees.length}
-                          onCheckedChange={selectAll}
+                          onCheckedChange={handleSelectAll}
                           className="border-2 border-primary rounded"
                         />
                       </div>
@@ -801,7 +636,12 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                     return (
                       <TableRow
                         key={employee.id}
-                        onClick={() => setSelectedEmployee(gfpsEmployees.find(e => e.id === employee.id) || employee)}
+                        onClick={e => {
+                          // const td = e.target.closest('td')
+                          // const cellIndex = td?.cellIndex
+                          // if (cellIndex === 0) return
+                          router.push(`/user/${employee.id}`)
+                        }}
                         className="cursor-pointer hover:bg-muted/50"
                       >
                         {/* Checkbox */}
@@ -820,9 +660,7 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                         <TableCell className="font-medium">{employee.name}</TableCell>
 
                         {/* Email */}
-                        <TableCell className="text-sm text-muted-foreground">
-                          {employee.email || '—'}
-                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{employee.email || '—'}</TableCell>
 
                         {/* Status */}
                         <TableCell>
@@ -834,16 +672,18 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
 
                         {/* Active Time */}
                         <TableCell>
-                          {employee.agents.length === 0 || !employee.agents[0].last_seen_at ? (
+                          {employee.agents.length === 0 || employee.agents[0].activeTime === 0 ? (
                             '—'
                           ) : (
-                            <span className="text-sm text-gray-600">{formatDuration(Date.now() - employee.agents[0].last_seen_at.getTime())}</span>
+                            <span className="text-sm text-gray-600">
+                              {formatDuration(employee.agents[0].activeTime)}
+                            </span>
                           )}
                         </TableCell>
 
                         {/* Role */}
                         <TableCell>
-                          <span className="text-sm">{employee.role?.name || '—'}</span>
+                          <span className="text-sm">{employee.role?.r_name || '—'}</span>
                         </TableCell>
 
                         {/* Devices */}
@@ -870,15 +710,15 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span className="text-sm text-gray-600 cursor-help">
-                                  {!employee.agents[0]?.last_seen_at ? (
-                                    '—'
-                                  ) : (
-                                    formatTimeAgo(employee.agents[0].last_seen_at)
-                                  )}
+                                  {!employee.agents[0]?.last_seen_at
+                                    ? '—'
+                                    : formatTimeAgo(employee.agents[0].last_seen_at)}
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
-                                {employee.agents[0]?.last_seen_at ? formatFullDate(employee.agents[0].last_seen_at) : '—'}
+                                {employee.agents[0]?.last_seen_at
+                                  ? formatFullDate(employee.agents[0].last_seen_at)
+                                  : '—'}
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -925,12 +765,7 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
       </div>
 
       {/* Modals */}
-      <AddEmployeeModal
-        open={showAddModal}
-        onOpenChange={setShowAddModal}
-        onAdd={handleAddEmployee}
-        roles={roles}
-      />
+      <AddEmployeeModal open={showAddModal} onOpenChange={setShowAddModal} onAdd={handleAddEmployee} roles={roles} />
 
       {instructionEmployee && (
         <InstructionModal
@@ -976,7 +811,11 @@ export default function UsersTable({ searchQuery = '', filters, users: usersProp
           canSendInvitations={() => employeeActions.canSendInvitations()}
           canResendInvitations={() => employeeActions.canResendInvitations()}
           canCopyCodes={() => employeeActions.canCopyCodes()}
-          canReissueToken={() => Array.from(selectedRows).some(id => filteredEmployees.find(emp => emp.id === id && emp.status === 'inactive'))}
+          canReissueToken={() =>
+            Array.from(selectedRows).some(id =>
+              filteredEmployees.find(emp => emp.id === id && emp.status === 'inactive')
+            )
+          }
           isSendingBulk={isSendingBulk}
         />
       </div>

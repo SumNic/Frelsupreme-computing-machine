@@ -83,8 +83,7 @@ export const useOfficeStore = create(
             if (isUnauthorized) {
               try {
                 await new Promise(r => setTimeout(r, 1500))
-                workersRes = await GFPSApiService.getManagerWorkers({ team_id })
-                
+                workersRes = await GFPSApiService.getManagerWorkers({ team_id })                
                 
               } catch (retryErr: any) {
                 set({ ...initialState, overviewLoadFailed: true })

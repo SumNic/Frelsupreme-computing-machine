@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Employee, Role, TARGET_AGENT_VERSION } from '@/lib/types';
+import { Employee, ModuleKey, TARGET_AGENT_VERSION } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { X, Copy, CheckCircle2, XCircle, Trash2, Edit } from 'lucide-react';
@@ -28,13 +28,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { TRole } from '@/shared/api/ibronevik.service';
 
 interface EmployeeDetailsPanelProps {
   employee: Employee;
   onClose: () => void;
   onDelete?: (employee: Employee) => void;
   onUpdate?: (employee: Employee) => void;
-  roles?: Role[];
+  roles?: TRole[];
 }
 
 function formatDate(date: Date): string {
@@ -89,8 +90,15 @@ export function EmployeeDetailsPanel({
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editName, setEditName] = useState(employee.name);
   const [editEmail, setEditEmail] = useState(employee.email);
-  const [editRoleId, setEditRoleId] = useState<string>(employee.role.id.toString());
+  const [editRoleId, setEditRoleId] = useState<string>(employee.role.r_id.toString());
   const [isUpdating, setIsUpdating] = useState(false);
+  const [newRoleModules, setNewRoleModules] = useState<Record<ModuleKey, boolean>>({
+      activity: true,
+      git: false,
+      checklist: false,
+      notifications: true,
+      reports: false,
+    });
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -150,7 +158,7 @@ export function EmployeeDetailsPanel({
   const handleEditClick = () => {
     setEditName(employee.name);
     setEditEmail(employee.email);
-    setEditRoleId(employee.role.id.toString());
+    setEditRoleId(employee.role.r_id.toString());
     setShowEditDialog(true);
   };
 
@@ -165,13 +173,13 @@ export function EmployeeDetailsPanel({
 
     setIsUpdating(true);
     try {
-      const selectedRole = roles?.find(r => r.id.toString() === editRoleId);
+      const selectedRole = roles?.find(r => r.r_id.toString() === editRoleId);
       await GFPSApiService.updateUser({
         uuid: employee.uuid,
         username: editName,
         data: {
           email: editEmail,
-          role: selectedRole?.name || '',
+          role: selectedRole?.r_name || '',
         },
       });
 
@@ -261,7 +269,7 @@ export function EmployeeDetailsPanel({
               <label className="text-sm font-medium text-foreground">Роль</label>
               <RoleBadge role={employee.role} />
               <p className="text-xs text-muted-foreground">
-                {employee.role.description}
+                {employee.role.r_description}
               </p>
             </div>
 
@@ -269,7 +277,7 @@ export function EmployeeDetailsPanel({
             <div className="space-y-2">
               <label className="text-xs font-medium text-foreground">Модули по роли:</label>
               <div className="space-y-2">
-                {Object.entries(employee.role.modules).map(([key, enabled]) => (
+                {Object.entries(newRoleModules).map(([key, enabled]) => (
                   <div key={key} className="flex items-center gap-2 text-sm">
                     {enabled ? (
                       <CheckCircle2 className="w-4 h-4 text-green-600" />
@@ -413,8 +421,8 @@ export function EmployeeDetailsPanel({
                   </SelectTrigger>
                   <SelectContent>
                     {roles.map((role) => (
-                      <SelectItem key={role.id} value={role.id.toString()}>
-                        {role.name}
+                      <SelectItem key={role.r_id} value={role.r_id.toString()}>
+                        {role.r_name}
                       </SelectItem>
                     ))}
                   </SelectContent>

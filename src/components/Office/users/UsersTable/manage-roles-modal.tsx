@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Role, ModuleKey } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { ModuleKey } from '@/lib/types';
 import {
   Dialog,
   DialogContent,
@@ -15,15 +15,17 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Trash2, Plus } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { showAlert } from '@/shared/utils';
+import { TRole } from '@/shared/api/ibronevik.service';
+import { useUserStore } from '@/shared/store/user.store';
 
 interface ManageRolesModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  roles: Role[];
-  onSaveRole: (role: Role) => void;
-  onDeleteRole: (roleId: string) => void;
-  onAddRole: (role: Role) => void;
+  roles: TRole[];
+  onSaveRole: (role: TRole) => void;
+  onDeleteRole: (roleId: string) => Promise<boolean>;
+  onAddRole: (role: TRole) => Promise<boolean>;
 }
 
 const moduleLabels: Record<ModuleKey, string> = {
@@ -38,17 +40,18 @@ export function ManageRolesModal({
   open,
   onOpenChange,
   roles,
-  onSaveRole,
   onDeleteRole,
   onAddRole,
 }: ManageRolesModalProps) {
-  const { toast } = useToast();
+  const user = useUserStore(state => state.user)
+  
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(
-    roles.length > 0 ? roles[0].id : null
+    roles.length > 0 ? roles[0].r_id : null
   );
-  const [isCreating, setIsCreating] = useState(false);
+  const [activeTab, setActiveTab] = useState<'list' | 'create'>('list');
   const [newRoleName, setNewRoleName] = useState('');
-  const [newRoleModules, setNewRoleModules] = useState<any>({ //TODO type
+  const [newRoleDescription, setNewRoleDescription] = useState('');
+  const [newRoleModules, setNewRoleModules] = useState<Record<ModuleKey, boolean>>({
     activity: true,
     git: false,
     checklist: false,
@@ -56,20 +59,18 @@ export function ManageRolesModal({
     reports: false,
   });
 
-  const selectedRole = roles.find((r) => r.id === selectedRoleId);
+  const selectedRole = roles.find((r) => r.r_id === selectedRoleId);
 
-  const handleToggleModule = (key: ModuleKey) => {
-    if (selectedRole) {
-      const updated = {
-        ...selectedRole,
-        modules: {
-          ...selectedRole.modules,
-          [key]: !selectedRole.modules[key],
-        },
-      };
-      onSaveRole(updated);
+  useEffect(() => {
+    if (roles.length === 0) {
+      setSelectedRoleId(null);
+      return;
     }
-  };
+
+    if (!selectedRoleId || !roles.some(r => r.r_id === selectedRoleId)) {
+      setSelectedRoleId(roles[0].r_id);
+    }
+  }, [roles, selectedRoleId]);
 
   const handleToggleNewModule = (key: ModuleKey) => {
     setNewRoleModules({
@@ -78,36 +79,40 @@ export function ManageRolesModal({
     });
   };
 
-  const handleCreateRole = () => {
+  const handleCreateRole = async () => {
     if (!newRoleName.trim()) {
-      toast({
-        title: 'Ошибка',
-        description: 'Введите название роли',
-        variant: 'destructive',
-      });
+      showAlert({ text: ['Введите название роли'] }, 2000);
       return;
     }
 
-    const newRole: Role = {
-      id: String(Math.max(...roles.map((r) => +r.id), 0) + 1),
-      name: newRoleName,
-      modules: newRoleModules,
+    if (!newRoleDescription.trim()) {
+      showAlert({ text: ['Введите описание роли'] }, 2000);
+      return;
+    }
+
+    if (!user?.u_id) return
+
+    const newRole: TRole = {
+      r_id: String(Math.max(...roles.map((r) => +r.r_id), 0) + 1),
+      r_name: newRoleName,
+      r_description: newRoleDescription,
+      r_admin_id: +user.u_id
     };
 
-    onAddRole(newRole);
-    setNewRoleName('');
-    setNewRoleModules({
-      activity: true,
-      git: false,
-      checklist: false,
-      notifications: true,
-      reports: false,
-    });
-    setIsCreating(false);
-    toast({
-      title: 'Роль создана',
-      description: `Роль "${newRoleName}" успешно создана`,
-    });
+    const isSuccess = await onAddRole(newRole);
+    if (isSuccess) {
+      setNewRoleName('');
+      setNewRoleDescription('');
+      setNewRoleModules({
+        activity: true,
+        git: false,
+        checklist: false,
+        notifications: true,
+        reports: false,
+      });
+      onOpenChange(false);
+      setActiveTab('list');
+    }
   };
 
   return (
@@ -118,7 +123,11 @@ export function ManageRolesModal({
           <DialogDescription>Просмотр, редактирование и создание ролей пользователей</DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="list" className="w-full flex flex-col flex-1">
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => setActiveTab(value as 'list' | 'create')}
+          className="w-full flex flex-col flex-1"
+        >
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="list">Роли</TabsTrigger>
             <TabsTrigger value="create">Новая роль</TabsTrigger>
@@ -129,17 +138,17 @@ export function ManageRolesModal({
             <div className="space-y-2">
               {roles.map((role) => (
                 <button
-                  key={role.id}
-                  onClick={() => setSelectedRoleId(role.id)}
+                  key={role.r_id}
+                  onClick={() => setSelectedRoleId(role.r_id)}
                   className={`w-full p-3 rounded-lg border text-left transition-colors ${
-                    selectedRoleId === role.id
+                    selectedRoleId === role.r_id
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-border hover:border-blue-300'
                   }`}
                 >
-                  <div className="font-medium">{role.name}</div>
-                  {role.description && (
-                    <div className="text-xs text-gray-600">{role.description}</div>
+                  <div className="font-medium">{role.r_name}</div>
+                  {role.r_description && (
+                    <div className="text-xs text-gray-600">{role.r_description}</div>
                   )}
                 </button>
               ))}
@@ -148,14 +157,14 @@ export function ManageRolesModal({
             {/* Modules Editor */}
             {selectedRole && (
               <div className="space-y-4 border-t pt-4">
-                <h3 className="font-medium">Модули для "{selectedRole.name}"</h3>
+                <h3 className="font-medium">Модули для "{selectedRole.r_name}"</h3>
                 <div className="space-y-3">
                   {Object.entries(moduleLabels).map(([key, label]) => (
                     <div key={key} className="flex items-center gap-3">
                       <Checkbox
                         id={`module-${key}`}
-                        checked={selectedRole.modules[key as ModuleKey]}
-                        onCheckedChange={() => handleToggleModule(key as ModuleKey)}
+                        checked={newRoleModules[key as ModuleKey]}
+                        onCheckedChange={() => handleToggleNewModule(key as ModuleKey)}
                       />
                       <label
                         htmlFor={`module-${key}`}
@@ -171,13 +180,8 @@ export function ManageRolesModal({
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => {
-                    onDeleteRole(selectedRole.id);
-                    setSelectedRoleId(roles[0]?.id || null);
-                    toast({
-                      title: 'Роль удалена',
-                      description: `Роль "${selectedRole.name}" удалена`,
-                    });
+                  onClick={async () => {
+                    await onDeleteRole(selectedRole.r_id);
                   }}
                   className="gap-2 mt-2"
                 >
@@ -191,12 +195,27 @@ export function ManageRolesModal({
           <TabsContent value="create" className="space-y-4 overflow-y-auto flex-1">
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium">Название роли</label>
+                <label className="text-sm font-medium">
+                  Название роли <span className="text-red-500">*</span>
+                </label>
                 <Input
                   placeholder="Например: Аналитик"
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
                   className="mt-1"
+                  required
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium">
+                  Описание роли <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  placeholder="Например: Ограниченный доступ"
+                  value={newRoleDescription}
+                  onChange={(e) => setNewRoleDescription(e.target.value)}
+                  className="mt-1"
+                  required
                 />
               </div>
 
@@ -228,7 +247,7 @@ export function ManageRolesModal({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Отмена
           </Button>
-          {isCreating || selectedRoleId === null ? (
+          {activeTab === 'create' || selectedRoleId === null ? (
             <Button onClick={handleCreateRole}>
               <Plus className="w-4 h-4 mr-2" />
               Создать роль

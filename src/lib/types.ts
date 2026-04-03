@@ -11,14 +11,6 @@ export type ModuleKey = 'activity' | 'git' | 'checklist' | 'notifications' | 're
 // Target agent version for all employees (default)
 export const TARGET_AGENT_VERSION = '1.2.0';
 
-export interface Role {
-  id: string;
-  name: string;
-  description?: string;
-  modules: ModuleConfig;
-  created_at?: Date;
-}
-
 export interface ModuleConfig {
   activity: boolean;
   git: boolean;
@@ -36,6 +28,7 @@ export interface Agent {
   last_seen_at: Date;
   installation_state: InstallationState;
   is_online: boolean; // computed: last_seen_at < 5 минут назад
+  activeTime?: number; // активное время в минутах (из TWorkerStats.activeTime)
 }
 
 export interface InviteToken {
@@ -56,5 +49,5 @@ export interface Employee {
   invite_token: InviteToken;
   invited_at: Date;
   installed_at?: Date; // дата первой регистрации агента
-  role: Role; // роль сотрудника (определяет дефолтные модули)
+  role: TRole; // роль сотрудника (определяет дефолтные модули)
 }

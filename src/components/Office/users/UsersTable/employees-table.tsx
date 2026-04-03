@@ -1,6 +1,6 @@
 'use client';
 
-import { Employee, Status, Role } from '@/lib/types';
+import { Employee, Status } from '@/lib/types';
 import { StatusBadge } from './status-badge';
 import { ActionRequired } from './action-required';
 import { OnlineStatus } from './online-status';
@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/tooltip';
 import { MoreVertical, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { TRole } from '@/shared/api/ibronevik.service';
 
 interface EmployeesTableProps {
   employees: Employee[];
@@ -44,11 +45,11 @@ interface EmployeesTableProps {
   onRowClick: (employee: Employee) => void;
   onOpenInstructions: (employee: Employee) => void;
   onResendInvite: (employeeId: string) => void;
-  onChangeRole?: (employeeId: string, role: Role) => void;
+  onChangeRole?: (employeeId: string, role: TRole) => void;
   sortBy?: string | null;
   sortOrder?: 'asc' | 'desc' | null;
   onSort?: (key: string) => void;
-  allRoles?: Role[];
+  allRoles?: TRole[];
 }
 
 function truncateHostname(hostname: string, maxLength: number = 15): string {
@@ -187,17 +188,17 @@ export function EmployeesTable({
                       <DropdownMenuContent align="start">
                         {rolesArray.map((role) => (
                           <DropdownMenuItem
-                            key={role.id}
+                            key={role.r_id}
                             onClick={() => {
                               if (onChangeRole) {
                                 onChangeRole(employee.id, role);
                               }
                             }}
                             className={
-                              employee.role.id === role.id ? 'bg-muted' : ''
+                              employee.role.r_id === role.r_id ? 'bg-muted' : ''
                             }
                           >
-                            {role.name}
+                            {role.r_name}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuContent>

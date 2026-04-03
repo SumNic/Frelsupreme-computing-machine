@@ -1,4 +1,5 @@
 import { Employee } from '@/lib/types';
+import { showAlert } from '@/shared/utils';
 
 export const EMPLOYEE_ACTION_LABELS = {
   SEND_INVITATIONS: 'Отправить приглашения',
@@ -9,12 +10,11 @@ export const EMPLOYEE_ACTION_LABELS = {
 export interface EmployeeActionsContext {
   filteredEmployees: Employee[];
   selectedRows: Set<string>;
-  toast: (config: any) => void;
   onClearSelection: () => void;
 }
 
 export function createEmployeeActions(context: EmployeeActionsContext) {
-  const { filteredEmployees, selectedRows, toast, onClearSelection } = context;
+  const { filteredEmployees, selectedRows, onClearSelection } = context;
 
   return {
     canSendInvitations: () => {
@@ -44,40 +44,27 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
       );
 
       if (selectedEmployees.length === 0) {
-        toast({
-          title: 'Нет выбранных сотрудников',
-          description: 'Выберите сотрудников для отправки приглашений',
-          variant: 'destructive',
-        });
+        showAlert({ text: ['Выберите сотрудников для отправки приглашений'],
+          
+        }, 2000);
         return false;
       }
 
       // Check for missing emails
       const employeesWithoutEmail = selectedEmployees.filter((emp) => !emp.email);
       if (employeesWithoutEmail.length > 0) {
-        toast({
-          title: 'Ошибка',
-          description: `${employeesWithoutEmail.length} сотруднику не указан email`,
-          variant: 'destructive',
-        });
+        showAlert({ text: [`${employeesWithoutEmail.length} сотруднику не указан email`] }, 2000);
         return false;
       }
 
       try {
         // Simulate sending emails
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        toast({
-          title: 'Успешно',
-          description: `Приглашения отправлены ${selectedEmployees.length} сотрудникам`,
-        });
+        showAlert({ text: [`Приглашения отправлены ${selectedEmployees.length} сотрудникам`] }, 2000);
         onClearSelection();
         return true;
       } catch (error) {
-        toast({
-          title: 'Ошибка',
-          description: 'Не удалось отправить приглашения',
-          variant: 'destructive',
-        });
+        showAlert({ text: ['Не удалось отправить приглашения'] }, 2000);
         return false;
       }
     },
@@ -88,18 +75,11 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
       );
 
       if (selectedEmployees.length === 0) {
-        toast({
-          title: 'Нет приглашённых сотрудников',
-          description: 'Выберите приглашённых сотрудников',
-          variant: 'destructive',
-        });
+        showAlert({ text: ['Выберите приглашённых сотрудников'] }, 2000);
         return false;
       }
 
-      toast({
-        title: 'Успешно',
-        description: `Приглашения отправлены повторно ${selectedEmployees.length} сотрудникам`,
-      });
+      showAlert({ text: [`Приглашения отправлены повторно ${selectedEmployees.length} сотрудникам`] }, 2000);
       onClearSelection();
       return true;
     },
@@ -110,11 +90,7 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
       );
 
       if (selectedEmployees.length === 0) {
-        toast({
-          title: 'Нет кодов для копирования',
-          description: 'Выберите приглашённых сотрудников',
-          variant: 'destructive',
-        });
+        showAlert({ text: ['Выберите приглашённых сотрудников'] }, 2000);
         return false;
       }
 
@@ -123,10 +99,7 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
         .join('\n');
 
       navigator.clipboard.writeText(codes);
-      toast({
-        title: 'Коды скопированы',
-        description: `${selectedEmployees.length} кодов скопировано в буфер обмена`,
-      });
+      showAlert({ text: [`${selectedEmployees.length} кодов скопировано в буфер обмена`] }, 2000);
       onClearSelection();
       return true;
     },

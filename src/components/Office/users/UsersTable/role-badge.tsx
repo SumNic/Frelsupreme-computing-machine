@@ -1,8 +1,8 @@
-import { Role } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import { TRole } from '@/shared/api/ibronevik.service';
 
 interface RoleBadgeProps {
-  role: Role;
+  role: TRole;
 }
 
 export function RoleBadge({ role }: RoleBadgeProps) {
@@ -14,8 +14,8 @@ export function RoleBadge({ role }: RoleBadgeProps) {
   };
 
   return (
-    <Badge className={roleColors[+role.id] || 'bg-gray-100 text-gray-800'}>
-      {role.name}
+    <Badge className={roleColors[+role?.r_id] || 'bg-gray-100 text-gray-800'}>
+      {role?.r_name}
     </Badge>
   );
 }

@@ -95,6 +95,7 @@ export type TGetUsersResponse = {
 export type TCreateUserRequest = {
   uuid?: string
   username: string
+  team?: string
   data: {
     email: string
     role: string

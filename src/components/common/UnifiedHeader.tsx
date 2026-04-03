@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useUserStore } from '@/shared/store/user.store'
@@ -15,22 +15,20 @@ import { useTeamStore } from '@/shared/store/team.store'
 
 export default function UnifiedHeader() {
   const t = useTranslations('landing')
-  const tTabs = useTranslations('tabs')
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
   const user = useUserStore(state => state.user)
   const isAuthenticated = !!user?.u_id
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // Навигация для авторизованных пользователей
   const officeNavItems = [
-    { value: 'overview', label: tTabs('overview'), href: '/office?tab=overview' },
-    { value: 'users', label: tTabs('users'), href: '/office?tab=users' },
-    { value: 'settings', label: tTabs('settings'), href: '/office?tab=settings' },
+    { value: 'home', label: 'Главная', href: '/' },
+    { value: 'office', label: 'Кабинет', href: '/office' },
   ]
 
-  const activeTab = searchParams.get('tab') || 'overview'
+  const activeTab = pathname === '/office' ? 'office' : 'home'
 
   // Office-specific state
   const getUserTeams = useTeamStore(state => state.getUserTeams)
@@ -141,7 +139,7 @@ export default function UnifiedHeader() {
                     key={item.value}
                     href={item.href}
                     className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                      isActive ? 'text-primary' : 'text-foreground hover:bg-muted'
+                      isActive ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                     }`}
                   >
                     {item.label}
@@ -218,7 +216,7 @@ export default function UnifiedHeader() {
                         key={item.value}
                         href={item.href}
                         className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                          isActive ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
+                          isActive ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                         }`}
                         onClick={() => setMobileMenuOpen(false)}
                       >
@@ -226,7 +224,9 @@ export default function UnifiedHeader() {
                       </Link>
                     )
                   })}
+                  <div className="px-4 py-2">
                     <TeamSelector />
+                  </div>
                 </>
               )}
             </nav>

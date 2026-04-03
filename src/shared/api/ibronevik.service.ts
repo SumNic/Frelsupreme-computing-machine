@@ -22,28 +22,27 @@ import { SubscriptionStatus } from '@/shared/types/team.types'
 import { ModuleKey } from '@/lib/types'
 
 export type TRole = {
-  id: string
-  name: string
-  description?: string
-  data?: any[]
+  r_id: string
+  r_name: string
+  r_description?: string
+  r_admin_id: number
 }
 
 export type TCreateRoleRequest = {
-  t_id?: string
-  name: string
-  description?: string
-  data?: unknown[]
+  r_name: string
+  r_description?: string
+  r_admin_id: string
 }
 
 export type TUpdateRoleRequest = {
-  id: string
-  name?: string
-  description?: string
-  data?: unknown[]
+  r_id?: number
+  r_name: string
+  r_description?: string
+  r_admin_id?: number
 }
 
 export type TDeleteRoleRequest = {
-  id: string
+  r_id: number
 }
 
 export type TCreateRoleResponse = {
@@ -394,24 +393,17 @@ class ApiService {
   }
 
   /**
-   * Создание роли через рейс (trip)
-   * Использует POST /api/v1/trip для создания записи с данными роли
    * @param data - Данные роли
    * @returns TCreateRoleResponse
    */
-  async createRole({ name, description, data }: TCreateRoleRequest) {
+  async createRole({ r_name, r_description }: TCreateRoleRequest) {
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
-
+    
     return checkError<TCreateRoleResponse>(
-      await $api.post('/role', {
-        data: JSON.stringify({
-          t_start_datetime: 'now',
-          t_options: [['=', ['role_data'], { name, description, data }]],
-        }),
+      await $api.post('/query/template/10', {data: JSON.stringify({ "{$r_name}": r_name, "{$r_description}": r_description }),
         token,
-        u_hash,
-      })
+        u_hash})
     )
   }
 
@@ -422,11 +414,15 @@ class ApiService {
    * @param u_hash - хеш пользователя
    * @returns TGetRoleResponse
    */
-  async getRole(t_id: string, token?: string, u_hash?: string) {
-    return checkError<TGetRoleResponse>(
-      await $api.post(`/trip/${t_id}`, {
-        ...(token ? { token } : {}),
-        ...(u_hash ? { u_hash } : {}),
+  async getRoles(r_admin_id: number) {
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
+
+    return checkError<any>( //TODO return TGetRoleResponse
+      await $api.post(`/query/template/11`, {
+        data: JSON.stringify({ "{$r_admin_id}": r_admin_id }),
+        token,
+        u_hash,
       })
     )
   }
@@ -439,14 +435,14 @@ class ApiService {
    * @param data - дополнительные данные
    * @returns TCreateRoleResponse
    */
-  async updateRole({ id, name, description, data }: TUpdateRoleRequest) {
+  async updateRole({ r_id, r_name, r_description }: TUpdateRoleRequest) {
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
 
     return checkError<TCreateRoleResponse>(
-      await $api.post(`/trip/${id}`, {
+      await $api.post(`/query/template/12`, {
         data: JSON.stringify({
-          t_options: [['=', ['role_data'], { name, description, data }]],
+          "{$r_id}": r_id, "{$r_name}": r_name, "{$r_description}": r_description
         }),
         token,
         u_hash,
@@ -461,38 +457,17 @@ class ApiService {
    * @param u_hash - хеш пользователя
    * @returns TCreateRoleResponse
    */
-  async deleteRole(id: string, token?: string, u_hash?: string) {
-    const auth_token = token ?? localStorage.getItem('token')
-    const auth_hash = u_hash ?? localStorage.getItem('u_hash')
+  async deleteRole(r_id: string) {
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
 
     return checkError<TCreateRoleResponse>(
-      await $api.post(`/trip/${id}`, {
+      await $api.post(`/query/template/14`, {
         data: JSON.stringify({
-          t_options: [['-', ['role_data']]],
+          "{$r_id}": r_id
         }),
-        token: auth_token,
-        u_hash: auth_hash,
-      })
-    )
-  }
-
-  /**
-   * Получение всех ролей через /trip/now
-   * Использует системные токен и хэш из переменных окружения
-   * @returns TGetAllRolesResponse
-   */
-  async getAllRoles() {
-    //TODO mok data
-    return {
-      data: {status: 'success',
-      data: {
-        roles: [{ id: '1', name: 'Аналитик', description: '', data: [] }],
-      },}
-    }
-    return checkError<TGetAllRolesResponse>(
-      await $api.post('/trip/now', {
-        token: process.env.SYSTEM_TOKEN,
-        u_hash: process.env.SYSTEM_U_HASH,
+        token,
+        u_hash,
       })
     )
   }

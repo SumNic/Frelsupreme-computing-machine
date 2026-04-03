@@ -68,7 +68,7 @@ export default function Tabs({ tabs = [], defaultTab = '', render, useUrl = fals
 
   return (
     <div className={styles.wrapper}>
-      {/* <div className={styles.tabsRow}>
+      <div className={styles.tabsRow}>
         {tabs.map(tab => (
           <button
             key={tab.value}
@@ -78,7 +78,7 @@ export default function Tabs({ tabs = [], defaultTab = '', render, useUrl = fals
             {tab.label}
           </button>
         ))}
-      </div> */}
+      </div>
 
       <div className={styles.tabContent}>{render({ activeTab })}</div>
     </div>

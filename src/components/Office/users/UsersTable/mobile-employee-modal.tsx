@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Employee, Role, TARGET_AGENT_VERSION } from '@/lib/types';
+import { Employee, ModuleKey, TARGET_AGENT_VERSION } from '@/lib/types';
+import { TRole } from '@/shared/api/ibronevik.service';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +31,7 @@ interface MobileEmployeeModalProps {
   onOpenChange: (open: boolean) => void;
   onDelete?: (employee: Employee) => void;
   onUpdate?: (employee: Employee) => void;
-  roles?: Role[];
+  roles?: TRole[];
 }
 
 export function MobileEmployeeModal({
@@ -47,6 +48,13 @@ export function MobileEmployeeModal({
   const [editEmail, setEditEmail] = useState('');
   const [editRoleId, setEditRoleId] = useState<string>('');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [newRoleModules, setNewRoleModules] = useState<Record<ModuleKey, boolean>>({
+      activity: true,
+      git: false,
+      checklist: false,
+      notifications: true,
+      reports: false,
+    });
 
   if (!employee) return null;
 
@@ -102,7 +110,7 @@ export function MobileEmployeeModal({
   const handleEditClick = () => {
     setEditName(employee.name);
     setEditEmail(employee.email);
-    setEditRoleId(employee.role.id.toString());
+    setEditRoleId(employee.role.r_id.toString());
     setShowEditDialog(true);
   };
 
@@ -117,13 +125,13 @@ export function MobileEmployeeModal({
 
     setIsUpdating(true);
     try {
-      const selectedRole = roles.find(r => r.id.toString() === editRoleId);
+      const selectedRole = roles.find(r => r.r_id.toString() === editRoleId);
       await GFPSApiService.updateUser({
         uuid: employee.uuid,
         username: editName,
         data: {
           email: editEmail,
-          role: selectedRole?.name || '',
+          role: selectedRole?.r_name || '',
         },
       });
 
@@ -213,7 +221,7 @@ export function MobileEmployeeModal({
                   <RoleBadge role={employee.role} />
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {employee.role.description}
+                  {employee.role.r_description}
                 </p>
               </div>
             </div>
@@ -222,7 +230,7 @@ export function MobileEmployeeModal({
             <div className="border-t pt-4 space-y-3">
               <label className="text-sm font-medium">Доступные модули</label>
               <div className="space-y-2">
-                {Object.entries(employee.role.modules).map(([key, enabled]) => (
+                {Object.entries(newRoleModules).map(([key, enabled]) => (
                   <div key={key} className="flex items-center gap-2 text-sm">
                     {enabled ? (
                       <CheckCircle2 className="w-4 h-4 text-green-600" />
@@ -430,8 +438,8 @@ export function MobileEmployeeModal({
                   </SelectTrigger>
                   <SelectContent>
                     {roles.map((role) => (
-                      <SelectItem key={role.id} value={role.id.toString()}>
-                        {role.name}
+                      <SelectItem key={role.r_id} value={role.r_id.toString()}>
+                        {role.r_name}
                       </SelectItem>
                     ))}
                   </SelectContent>

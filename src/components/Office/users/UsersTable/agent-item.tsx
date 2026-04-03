@@ -150,7 +150,7 @@ export function AgentItem({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-8 w-8 p-0 flex-shrink-0"
+                className="h-8 w-8 p-0 shrink-0"
                 onClick={() => setIsEditing(true)}
                 title="Редактировать"
               >
@@ -173,7 +173,7 @@ export function AgentItem({
               size="sm"
               variant="ghost"
               onClick={handleCopyAgentId}
-              className="h-6 w-6 p-0 flex-shrink-0"
+              className="h-6 w-6 p-0 shrink-0"
             >
               <Copy className="w-3 h-3" />
             </Button>

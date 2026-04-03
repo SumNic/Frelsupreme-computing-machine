@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Role } from '@/lib/types';
 import { GFPSApiService } from '@/shared/api/gfps.servise';
 import {
   Dialog,
@@ -21,12 +20,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { TRole } from '@/shared/api/ibronevik.service';
+import { useTeamStore } from '@/shared/store/team.store';
 
 interface AddEmployeeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (uuid: string, name: string, email: string, roleId?: string) => void;
-  roles?: Role[];
+  roles?: TRole[];
 }
 
 export function AddEmployeeModal({
@@ -38,10 +39,12 @@ export function AddEmployeeModal({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [selectedRoleId, setSelectedRoleId] = useState<string>(
-    roles.length > 0 ? roles[0].id.toString() : ''
+    roles.length > 0 ? roles[0].r_id.toString() : ''
   );
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
+
+  const currentTeam = useTeamStore(state => state.currentTeam)
 
   const validateForm = () => {
     const newErrors: { name?: string; email?: string } = {};
@@ -64,14 +67,15 @@ export function AddEmployeeModal({
     if (validateForm()) {
       setIsLoading(true);
       try {
-        const selectedRole = selectedRoleId ? roles.find(r => r.id.toString() === selectedRoleId) : roles[0];
+        const selectedRole = selectedRoleId ? roles.find(r => r.r_id.toString() === selectedRoleId) : roles[0];
         const generatedUuid = crypto.randomUUID();
         const response = await GFPSApiService.createUser({
           uuid: generatedUuid,
           username: name,
+          team: currentTeam?.c_id ? currentTeam.c_id : undefined,
           data: {
             email,
-            role: selectedRole?.name || '',
+            role: selectedRole?.r_name || '',
           },
         });
         // Используем uuid из ответа сервера, если есть, иначе сгенерированный
@@ -79,7 +83,7 @@ export function AddEmployeeModal({
         onAdd(userUuid, name, email, selectedRoleId);
         setName('');
         setEmail('');
-        setSelectedRoleId(roles.length > 0 ? roles[0].id.toString() : '');
+        setSelectedRoleId(roles.length > 0 ? roles[0].r_id.toString() : '');
         setErrors({});
       } catch (error) {
         console.error('Failed to create user:', error);
@@ -93,7 +97,7 @@ export function AddEmployeeModal({
     if (!newOpen) {
       setName('');
       setEmail('');
-      setSelectedRoleId(roles.length > 0 ? roles[0].id.toString() : '');
+      setSelectedRoleId(roles.length > 0 ? roles[0].r_id.toString() : '');
       setErrors({});
     }
     onOpenChange(newOpen);
@@ -146,8 +150,8 @@ export function AddEmployeeModal({
                 </SelectTrigger>
                 <SelectContent>
                   {roles.map((role) => (
-                    <SelectItem key={role.id} value={role.id.toString()}>
-                      {role.name}
+                    <SelectItem key={role.r_id} value={role.r_id.toString()}>
+                      {role.r_name}
                     </SelectItem>
                   ))}
                 </SelectContent>
