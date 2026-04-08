@@ -1,20 +1,4 @@
-import axios, { AxiosResponse, AxiosError } from 'axios'
-import {
-  TGetManagerBucketsEventsRequest,
-  TGetManagerBucketsEventsResponse,
-  TgetManagerBucketsRequest,
-  TGetManagerBucketsResponse,
-  TGetManagerWorkersRequest,
-  TGetManagerWorkersResponse,
-  TGetUsersRequest,
-  TGetUsersResponse,
-  TCreateUserRequest,
-  TCreateUserResponse,
-  TUpdateUserRequest,
-  TUpdateUserResponse,
-  TDeleteUserRequest,
-  TDeleteUserResponse,
-} from '../types/api.types'
+import axios, { AxiosResponse } from 'axios'
 
 const API_URL = '/api'
 
