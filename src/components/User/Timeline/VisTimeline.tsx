@@ -273,6 +273,7 @@ export default function VisTimeline({
     const webEvents = bucketedEvents.filter(ev => ev._bucketType === 'web.tab.current')
     const appEvents = bucketedEvents.filter(ev => ev._bucketType === 'currentwindow')
     const afkEvents = bucketedEvents.filter(ev => ev._bucketType === 'afkstatus')
+    
     const effectiveAppEvents = subtractIntervalsFromEvents(appEvents, webEvents)
     const allEvents = [...webEvents, ...effectiveAppEvents, ...afkEvents]
 
@@ -299,6 +300,7 @@ export default function VisTimeline({
         const end = new Date(start.getTime() + ev.duration * 1000)
 
         if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return
+        if (end < from || start > to) return
 
         const eventType = getEventType(ev, productivityByName)
         if (bucket.type !== 'afkstatus' && !selectedTypes.includes(eventType)) return
@@ -329,7 +331,7 @@ export default function VisTimeline({
     })
 
     return data
-  }, [visibleBuckets, effectiveEventsByBucket, productivityByName, selectedTypes, locale, tooltipLabels])
+  }, [visibleBuckets, effectiveEventsByBucket, productivityByName, selectedTypes, locale, tooltipLabels, from, to])
 
   useEffect(() => {
     itemsRef.current = items

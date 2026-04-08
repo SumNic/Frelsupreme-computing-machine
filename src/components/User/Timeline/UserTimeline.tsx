@@ -125,15 +125,12 @@ export default function UserTimeline({ user }: Props) {
     })
   }
 
-  const deviceActivityData = useMemo<TimelineBlock[]>(() => {
-    const appSessions = filterSessionsByWindow(allApps)
-    const siteSessions = filterSessionsByWindow(allSites)
-
-    return [
-      { device: t('userTimeline.appLabel') || 'App', sessions: appSessions },
-      { device: t('userTimeline.siteLabel') || 'Site', sessions: siteSessions },
-    ].filter(block => block.sessions.length > 0)
-  }, [allApps, allSites, windowFrom, windowTo, t])
+  const appSessions = filterSessionsByWindow(allApps)
+  const siteSessions = filterSessionsByWindow(allSites)
+  const deviceActivityData: TimelineBlock[] = [
+    { device: t('userTimeline.appLabel') || 'App', sessions: appSessions },
+    { device: t('userTimeline.siteLabel') || 'Site', sessions: siteSessions },
+  ].filter(block => block.sessions.length > 0)
 
   const bucketEventsByUser = useMemo(
     () => ({

@@ -166,7 +166,7 @@ export const useOfficeStore = create(
           if (tariffId) {
             if (tariffId === '1' || tariffId === '4') {
               // Тариф 1 или 4 - максимум 5 работников
-              limitedWorkersDoc = workersDoc.slice(0, 15) //TODO 5 вместо 15, но проверить правильность
+              limitedWorkersDoc = workersDoc.slice(0, 5)
             } else if (tariffId === '2' || tariffId === '5') {
               // Тариф 2 или 5 - работников максимум 50
               limitedWorkersDoc = workersDoc.slice(0, 50)

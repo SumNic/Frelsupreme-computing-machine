@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ModuleKey } from '@/lib/types';
 import {
   Dialog,
@@ -59,18 +59,9 @@ export function ManageRolesModal({
     reports: false,
   });
 
-  const selectedRole = roles.find((r) => r.r_id === selectedRoleId);
-
-  useEffect(() => {
-    if (roles.length === 0) {
-      setSelectedRoleId(null);
-      return;
-    }
-
-    if (!selectedRoleId || !roles.some(r => r.r_id === selectedRoleId)) {
-      setSelectedRoleId(roles[0].r_id);
-    }
-  }, [roles, selectedRoleId]);
+  const safeSelectedRoleId =
+    selectedRoleId && roles.some(r => r.r_id === selectedRoleId) ? selectedRoleId : roles[0]?.r_id ?? null;
+  const selectedRole = roles.find((r) => r.r_id === safeSelectedRoleId);
 
   const handleToggleNewModule = (key: ModuleKey) => {
     setNewRoleModules({
@@ -141,7 +132,7 @@ export function ManageRolesModal({
                   key={role.r_id}
                   onClick={() => setSelectedRoleId(role.r_id)}
                   className={`w-full p-3 rounded-lg border text-left transition-colors ${
-                    selectedRoleId === role.r_id
+                    safeSelectedRoleId === role.r_id
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-border hover:border-blue-300'
                   }`}
@@ -157,7 +148,7 @@ export function ManageRolesModal({
             {/* Modules Editor */}
             {selectedRole && (
               <div className="space-y-4 border-t pt-4">
-                <h3 className="font-medium">Модули для "{selectedRole.r_name}"</h3>
+                <h3 className="font-medium">Модули для «{selectedRole.r_name}»</h3>
                 <div className="space-y-3">
                   {Object.entries(moduleLabels).map(([key, label]) => (
                     <div key={key} className="flex items-center gap-3">

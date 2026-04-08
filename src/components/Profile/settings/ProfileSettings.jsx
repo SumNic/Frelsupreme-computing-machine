@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import styles from './ProfileSettings.module.css'
@@ -17,7 +17,7 @@ export default function ProfileSettings() {
     return match ? match[1] : 'ru'
   }
 
-  const [language, setLanguage] = useState('ru') // Начальное значение для SSR
+  const [language, setLanguage] = useState(() => getCurrentLocale()) // Начальное значение для SSR
   const [timezone, setTimezone] = useState('UTC+3')
   const [dateFormat, setDateFormat] = useState('DD.MM.YYYY')
   const [timeFormat, setTimeFormat] = useState('24h')
@@ -25,14 +25,6 @@ export default function ProfileSettings() {
   const [pushNotif, setPushNotif] = useState(false)
   const [reportNotif, setReportNotif] = useState(true)
   const [alertNotif, setAlertNotif] = useState(true)
-
-  // Обновляем язык из cookie при монтировании (только на клиенте)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const currentLocale = getCurrentLocale()
-      setLanguage(currentLocale)
-    }
-  }, [])
 
   const toggle = (stateSetter, currentValue) => () => stateSetter(!currentValue)
 

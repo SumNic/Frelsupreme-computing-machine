@@ -138,9 +138,7 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   const { id } = use(params)
   const idNum = id ? parseInt(id, 10) : NaN
 
-  const [employee, setEmployee] = useState<TWorkerStats | null>(null)
   const [resolved, setResolved] = useState(false)
-
   const [isRangeLoading, setIsRangeLoading] = useState(false)
   const queryEvents = useOfficeStore(state => state.queryEvents)
 
@@ -155,27 +153,8 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
 
   useEffect(() => {
     if (queryEvents.start || queryEvents.end) return
-    try {
-      const raw = sessionStorage.getItem('officeDateRange')
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        const from = parsed?.from ? new Date(parsed.from) : undefined
-        const to = parsed?.to ? new Date(parsed.to) : undefined
-        if (from && to) {
-          useOfficeStore.setState({ queryEvents: { start: from, end: to } })
-          return
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
     const { from, to } = getDefaultWeekRange()
     useOfficeStore.setState({ queryEvents: { start: from, end: to } })
-    try {
-      sessionStorage.setItem('officeDateRange', JSON.stringify({ from: from.toISOString(), to: to.toISOString() }))
-    } catch {
-      // ignore storage errors
-    }
   }, [queryEvents.start, queryEvents.end])
 
   useEffect(() => {
@@ -193,20 +172,8 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
         end: range.to,
       },
     })
-    try {
-      const payload = {
-        from: range.from ? range.from.toISOString() : null,
-        to: range.to ? range.to.toISOString() : null,
-      }
-      sessionStorage.setItem('officeDateRange', JSON.stringify(payload))
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  useEffect(() => {
-    if (!currentTeam?.c_id) return
-    if ((dateRange.from && dateRange.to) || (!dateRange.from && !dateRange.to)) {
+    const shouldFetch = (range.from && range.to) || (!range.from && !range.to)
+    if (shouldFetch) {
       setIsRangeLoading(true)
       getOverviewData()
         .catch(() => {})
@@ -214,7 +181,8 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
     } else {
       setIsRangeLoading(false)
     }
-  }, [currentTeam?.c_id, dateRange.from, dateRange.to, getOverviewData])
+    // no persistence: always reset to default on reload
+  }
 
   useEffect(() => {
     if (!currentTeam?.c_id) return
@@ -249,32 +217,23 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
       users.length === 0 ? getOverviewData().catch(() => {}) : Promise.resolve(),
       fetchTeamMembers(currentTeam.c_id),
     ]).finally(() => setResolved(true))
-  }, [currentTeam?.c_id, getOverviewData, fetchTeamMembers])
+  }, [currentTeam?.c_id, getOverviewData, fetchTeamMembers, users.length])
 
-  // Резолв employee: себя (user.u_id), GFPS (users), иначе teamMembers по u_id
-  useEffect(() => {
+  const employee = useMemo(() => {
     if (idNum !== idNum) {
-      setEmployee(null)
-      return
+      return null
     }
-    // Страница «себя»: id совпадает с текущим пользователем — показываем профиль из user store
-    // if (user && String(user.u_id) === String(id)) {
-    //   setEmployee(userToWorkerStats(user, roles))
-    //   return
-    // }
     const fromGFPS = users.find(u => u.worker.id === idNum)
     if (fromGFPS) {
-      setEmployee(fromGFPS)
-      return
+      return fromGFPS
     }
-    if (!resolved) return
+    if (!resolved) return null
     const member = teamMembers.find(m => String(m.u_id) === String(id) || Number(m.u_id) === idNum)
     if (member) {
-      setEmployee(memberToWorkerStats(member, roles))
-      return
+      return memberToWorkerStats(member, roles)
     }
-    setEmployee(null)
-  }, [id, idNum, user, users, teamMembers, resolved])
+    return null
+  }, [id, idNum, users, teamMembers, resolved, roles])
 
   const roleName = useMemo(() => {
     if (!employee) return undefined

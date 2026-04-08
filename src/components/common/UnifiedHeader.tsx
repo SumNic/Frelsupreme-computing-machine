@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -43,35 +43,19 @@ export default function UnifiedHeader() {
     return { from: start, to: end }
   }
 
-  const [range, setRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => {
-    try {
-      const raw = sessionStorage.getItem('officeDateRange')
-      if (!raw) return getDefaultWeekRange()
-      const parsed = JSON.parse(raw)
-      return {
-        from: parsed?.from ? new Date(parsed.from) : getDefaultWeekRange().from,
-        to: parsed?.to ? new Date(parsed.to) : getDefaultWeekRange().to,
-      }
-    } catch {
-      return getDefaultWeekRange()
-    }
-  })
+  const defaultRange = useMemo(() => getDefaultWeekRange(), [])
 
-  const isSameRange = (a: { from?: Date; to?: Date }, b: { from?: Date; to?: Date }) => {
-    const aFrom = a.from ? a.from.getTime() : null
-    const aTo = a.to ? a.to.getTime() : null
-    const bFrom = b.from ? b.from.getTime() : null
-    const bTo = b.to ? b.to.getTime() : null
-    return aFrom === bFrom && aTo === bTo
-  }
+  const range = useMemo(() => {
+    if (queryEvents.start || queryEvents.end) {
+      return { from: queryEvents.start, to: queryEvents.end }
+    }
+    return defaultRange
+  }, [queryEvents.start, queryEvents.end, defaultRange])
 
   useEffect(() => {
-    if (!queryEvents.start && !queryEvents.end) return
-    const nextRange = { from: queryEvents.start, to: queryEvents.end }
-    if (!isSameRange(range, nextRange)) {
-      setRange(nextRange)
-    }
-  }, [queryEvents.start, queryEvents.end])
+    if (queryEvents.start || queryEvents.end) return
+    useOfficeStore.setState({ queryEvents: { start: defaultRange.from, end: defaultRange.to } })
+  }, [defaultRange, queryEvents.start, queryEvents.end])
 
   const logError = (prefix: string, error: unknown) => {
     const msg =
@@ -90,9 +74,6 @@ export default function UnifiedHeader() {
   // Load overview data when team or date range changes
   useEffect(() => {
     if (!isAuthenticated || !currentTeam?.c_id) return
-    if (range.from && range.to) {
-      useOfficeStore.setState({ queryEvents: { start: range.from, end: range.to } })
-    }
     useOfficeStore
       .getState()
       .getOverviewData()
@@ -120,16 +101,7 @@ export default function UnifiedHeader() {
         .getOverviewData()
         .catch(error => logError('[UnifiedHeader] Ошибка при загрузке данных обзора:', error))
     }
-    setRange({ from, to })
-    try {
-      const payload = {
-        from: from ? from.toISOString() : null,
-        to: to ? to.toISOString() : null,
-      }
-      sessionStorage.setItem('officeDateRange', JSON.stringify(payload))
-    } catch {
-      // ignore storage errors
-    }
+    // no persistence: always reset to default on reload
   }
 
   // Logo link depends on authentication

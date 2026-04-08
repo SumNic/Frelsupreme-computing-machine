@@ -13,17 +13,14 @@ export default function Header() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [currentLocale, setCurrentLocale] = useState('ru')
+  const [currentLocale, setCurrentLocale] = useState(() => {
+    if (typeof document === 'undefined') return 'ru'
+    const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)
+    return match ? match[1] : 'ru'
+  })
   const wrapperRef = useRef<HTMLDivElement>(null)
   const user = useUserStore(state => state.user)
   const isAuthenticated = !!user?.u_id
-
-  useEffect(() => {
-    const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)
-    if (match) {
-      setCurrentLocale(match[1])
-    }
-  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

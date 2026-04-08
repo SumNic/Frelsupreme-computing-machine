@@ -1,24 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useAlertStore } from '@/shared/store/alert.store'
 import { classNames } from '@/shared/utils'
-import ReactDOM from 'react-dom'
-
 import c from './alert.module.css'
 
 const Alert = () => {
   const store = useAlertStore()
 
-  const [elClass, setElClass] = useState('')
-
-  useEffect(() => {
-    if (store.active && store.active !== null) {
-      setElClass('_show')
-    } else if (store.active !== null) {
-      setElClass('_hide')
-    }
-  }, [store])
+  const elClass = store.active ? '_show' : store.active !== null ? '_hide' : ''
 
   const buttonHandler = () => {
     store.closeAlert()
