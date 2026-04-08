@@ -1,76 +1,80 @@
-import { Employee, TARGET_AGENT_VERSION } from './types';
+import { TARGET_AGENT_VERSION } from '@/lib/types'
+import { TWorkerStats } from '@/shared/types/office.types'
+import {
+  getWorkerInvitedAt,
+  getWorkerInviteStatus,
+  getWorkerStatus,
+  getWorkerLastSeen,
+} from '@/shared/utils/worker-utils'
 
-export type ActionStatusType = 'error' | 'warning' | 'success';
+export type ActionStatusType = 'error' | 'warning' | 'success'
 
 export interface ActionStatus {
-  action: string;
-  type: ActionStatusType;
-  tooltip: string;
-  category: 'not_invited' | 'expired' | 'not_installed' | 'outdated' | 'offline' | 'inactive' | 'ok';
+  action: string
+  type: ActionStatusType
+  tooltip: string
+  category: 'not_invited' | 'expired' | 'not_installed' | 'outdated' | 'offline' | 'inactive' | 'ok'
 }
 
-export function getActionRequired(employee: Employee): ActionStatus {
-  const { status, invited_at, agents, invite_token } = employee;
-  const now = new Date();
+export function getActionRequired(employee: TWorkerStats): ActionStatus {
+  const status = getWorkerStatus(employee)
+  const invitedAt = getWorkerInvitedAt(employee)
+  const inviteStatus = getWorkerInviteStatus(employee)
+  const now = new Date()
+  const lastSeen = getWorkerLastSeen(employee)
+  const hasAgent = !!employee.agent?.id
 
+  if (!employee.worker.invitation) {
+    return {
+      action: '✔ Установлен администратором',
+      type: 'success',
+      tooltip: 'Доступ выдал администратор',
+      category: 'ok',
+    }
+  }
   if (status === 'not_invited') {
     return {
       action: '⚠ Выдать доступ',
       type: 'warning',
       tooltip: 'Сотруднику не был выдан доступ',
       category: 'not_invited',
-    };
+    }
   } else if (status === 'invited') {
-    if (invite_token.invite_status === 'expired') {
+    if (inviteStatus === 'expired') {
       return {
         action: '⚠ Код истёк',
         type: 'error',
         tooltip: 'Код приглашения истёк, нужно перевыдать',
         category: 'expired',
-      };
+      }
     } else {
-      const daysInvited = Math.floor(
-        (now.getTime() - new Date(invited_at).getTime()) / 86400000
-      );
+      const daysInvited = Math.floor((now.getTime() - invitedAt.getTime()) / 86400000)
       if (daysInvited > 2) {
         return {
           action: `⚠ Не установил (${daysInvited} дн)`,
           type: 'warning',
           tooltip: 'Сотрудник не установил агент более 2 дней',
           category: 'not_installed',
-        };
+        }
       } else {
         return {
           action: '✔ Приглашение отправлено',
           type: 'success',
           tooltip: 'Ожидание установки агента',
           category: 'ok',
-        };
+        }
       }
     }
   } else if (status === 'active') {
-    if (!agents || agents.length === 0) {
+    if (!hasAgent) {
       return {
         action: '⚠ Требует проверки',
         type: 'error',
         tooltip: 'Статус активен, но нет агентов',
         category: 'inactive',
-      };
+      }
     } else {
-      const [targetMajor, targetMinor, targetPatch] = TARGET_AGENT_VERSION.split('.')
-        .map(Number)
-        .slice(0, 3);
-      const hasOutdated = agents.some((agent) => {
-        if (!agent.agent_version) return false;
-        const parts = agent.agent_version.split('.');
-        if (parts.length < 3) return false;
-        const [major, minor, patch] = parts.map(Number);
-        return (
-          major < targetMajor ||
-          (major === targetMajor && minor < targetMinor) ||
-          (major === targetMajor && minor === targetMinor && patch < targetPatch)
-        );
-      });
+      const hasOutdated = false
 
       if (hasOutdated) {
         return {
@@ -78,38 +82,28 @@ export function getActionRequired(employee: Employee): ActionStatus {
           type: 'warning',
           tooltip: `Один или несколько агентов требуют обновления до ${TARGET_AGENT_VERSION}`,
           category: 'outdated',
-        };
+        }
       } else {
-        const lastAgent = agents[agents.length - 1];
-        if (lastAgent?.last_seen_at) {
-          const minsOffline = Math.floor(
-            (now.getTime() - new Date(lastAgent.last_seen_at).getTime()) / 60000
-          );
+        if (lastSeen && lastSeen.getTime() > 0) {
+          const minsOffline = Math.floor((now.getTime() - lastSeen.getTime()) / 60000)
           if (minsOffline > 30) {
             return {
               action: `⚠ Оффлайн ${Math.floor(minsOffline / 60)}h`,
               type: 'warning',
               tooltip: `Агент оффлайн более ${Math.floor(minsOffline / 60)} часов`,
               category: 'offline',
-            };
+            }
           } else {
             return {
               action: '✔ Всё ок',
               type: 'success',
               tooltip: 'Все агенты работают нормально',
               category: 'ok',
-            };
+            }
           }
         }
       }
     }
-  } else if (status === 'inactive') {
-    return {
-      action: '⚠ Требует проверки',
-      type: 'error',
-      tooltip: 'Последняя активность давно, может потребоваться диагностика',
-      category: 'inactive',
-    };
   }
 
   return {
@@ -117,5 +111,5 @@ export function getActionRequired(employee: Employee): ActionStatus {
     type: 'success',
     tooltip: '',
     category: 'ok',
-  };
+  }
 }

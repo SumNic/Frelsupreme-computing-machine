@@ -4,7 +4,6 @@ import {
   TCreatePaymentResponse,
   TCreateSubscriptionRequest,
   TCreateSubscriptionResponse,
-  TEditUserRequest,
   TEditUserResponse,
   TGetPaymentResponse,
   TGetUserResponse,
@@ -18,14 +17,12 @@ import {
   TTokenResponse,
 } from '../types/api.types'
 import { TUser } from '../types/user.types'
-import { SubscriptionStatus } from '@/shared/types/team.types'
-import { ModuleKey } from '@/lib/types'
 
 export type TRole = {
   r_id: string
   r_name: string
   r_description?: string
-  r_admin_id: number
+  r_admin_id: string
 }
 
 export type TCreateRoleRequest = {
@@ -35,41 +32,96 @@ export type TCreateRoleRequest = {
 }
 
 export type TUpdateRoleRequest = {
-  r_id?: number
+  r_id: string
   r_name: string
   r_description?: string
-  r_admin_id?: number
+  r_admin_id?: string
 }
 
 export type TDeleteRoleRequest = {
-  r_id: number
+  r_id: string
 }
 
 export type TCreateRoleResponse = {
+  code: string
   status: 'success' | 'error'
-  data?: {
-    t_id: string
-    affected_fields?: string[]
-    forbidden_fields?: string[]
+  data: {
+    id: number
+    rows: number
   }
   message?: string
 }
 
-export type TGetRoleResponse = {
+export type TAddEmployeeInvitationRequest = {
+  u_id: string
+  car_id: string
+}
+
+export type TEmployeeInvitationRow = {
+  id: string
+  is_sent: string
+  u_id: string
+  car_id: string
+  created_at: string
+  updated_at: string
+}
+
+export type TAddEmployeeInvitationResponse = {
+  code: string
   status: 'success' | 'error'
-  data?: {
-    trip: {
-      t_id: string
-      t_options?: Record<string, unknown>
-      [key: string]: unknown
-    }
+  data: {
+    id: number
+    rows: number
   }
+}
+
+export type TGetEmployeeInvitationsRequest = {
+  car_id: string
+}
+
+export type TGetEmployeeInvitationsResponse = {
+  code: string
+  status: 'success' | 'error'
+  data: TEmployeeInvitationRow[]
+}
+
+export type TDeleteEmployeeInvitationRequest = {
+  u_id: string
+}
+
+export type TDeleteEmployeeInvitationResponse = {
+  code: string
+  status: 'success' | 'error'
+  data: {
+    id: number
+    rows: number
+  }
+}
+
+export type TUpdateEmployeeInvitationRequest = {
+  is_sent: string
+  u_id: string
+}
+
+export type TUpdateEmployeeInvitationResponse = {
+  code: string
+  status: 'success' | 'error'
+  data: {
+    id: number
+    rows: number
+  }
+}
+
+export type TGetRoleResponse = {
+  code: string
+  status: 'success' | 'error'
+  data: TRole[]
   message?: string
 }
 
 export type TGetAllRolesResponse = {
   status: 'success' | 'error'
-  data?: {
+  data: {
     roles: TRole[]
   }
   message?: string
@@ -399,11 +451,13 @@ class ApiService {
   async createRole({ r_name, r_description }: TCreateRoleRequest) {
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
-    
+
     return checkError<TCreateRoleResponse>(
-      await $api.post('/query/template/10', {data: JSON.stringify({ "{$r_name}": r_name, "{$r_description}": r_description }),
+      await $api.post('/query/template/10', {
+        data: JSON.stringify({ '{$r_name}': r_name, '{$r_description}': r_description }),
         token,
-        u_hash})
+        u_hash,
+      })
     )
   }
 
@@ -414,13 +468,13 @@ class ApiService {
    * @param u_hash - хеш пользователя
    * @returns TGetRoleResponse
    */
-  async getRoles(r_admin_id: number) {
+  async getRoles(r_admin_id: string) {
     const token = localStorage.getItem('token')
     const u_hash = localStorage.getItem('u_hash')
 
-    return checkError<any>( //TODO return TGetRoleResponse
+    return checkError<TGetRoleResponse>(
       await $api.post(`/query/template/11`, {
-        data: JSON.stringify({ "{$r_admin_id}": r_admin_id }),
+        data: JSON.stringify({ '{$r_admin_id}': r_admin_id }),
         token,
         u_hash,
       })
@@ -442,7 +496,9 @@ class ApiService {
     return checkError<TCreateRoleResponse>(
       await $api.post(`/query/template/12`, {
         data: JSON.stringify({
-          "{$r_id}": r_id, "{$r_name}": r_name, "{$r_description}": r_description
+          '{$r_id}': r_id,
+          '{$r_name}': r_name,
+          '{$r_description}': r_description,
         }),
         token,
         u_hash,
@@ -464,7 +520,7 @@ class ApiService {
     return checkError<TCreateRoleResponse>(
       await $api.post(`/query/template/14`, {
         data: JSON.stringify({
-          "{$r_id}": r_id
+          '{$r_id}': r_id,
         }),
         token,
         u_hash,

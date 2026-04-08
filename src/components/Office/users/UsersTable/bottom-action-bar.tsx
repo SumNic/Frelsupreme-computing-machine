@@ -80,7 +80,7 @@ export function BottomActionBar({
             <Copy className="w-4 h-4" />
             {EMPLOYEE_ACTION_LABELS.COPY_CODES}
           </Button>
-          <Button
+          {/* <Button
             size="sm"
             variant="outline"
             onClick={onReissueToken}
@@ -88,7 +88,7 @@ export function BottomActionBar({
             className="h-9 gap-2"
           >
             Переиздать токен
-          </Button>
+          </Button> */}
         </div>
       </div>
     </div>

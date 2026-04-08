@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Employee, ModuleKey, TARGET_AGENT_VERSION } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { Agent, ModuleKey } from '@/lib/types';
+import { TWorkerStats } from '@/shared/types/office.types'
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { X, Copy, CheckCircle2, XCircle, Trash2, Edit } from 'lucide-react';
@@ -9,7 +10,6 @@ import { showAlert } from '@/shared/utils';
 import { InviteStatusBadge } from './invite-status-badge';
 import { RoleBadge } from './role-badge';
 import { AgentItem } from './agent-item';
-import { formatTimeAgo } from '@/lib/time-utils';
 import { GFPSApiService } from '@/shared/api/gfps.servise';
 import {
   Dialog,
@@ -29,12 +29,21 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { TRole } from '@/shared/api/ibronevik.service';
+import {
+  getWorkerDisplayName,
+  getWorkerEmail,
+  getWorkerInviteStatus,
+  getWorkerInviteToken,
+  getWorkerInvitedAt,
+  getWorkerStatus,
+} from '@/shared/utils/worker-utils'
+import { useTeamStore } from '@/shared/store/team.store';
 
 interface EmployeeDetailsPanelProps {
-  employee: Employee;
+  employee: TWorkerStats;
   onClose: () => void;
-  onDelete?: (employee: Employee) => void;
-  onUpdate?: (employee: Employee) => void;
+  onDelete?: (employee: TWorkerStats) => void;
+  onUpdate?: (employee: TWorkerStats) => void;
   roles?: TRole[];
 }
 
@@ -85,12 +94,29 @@ export function EmployeeDetailsPanel({
   onUpdate,
   roles = [],
 }: EmployeeDetailsPanelProps) {
-  const [agentsState, setAgentsState] = useState(employee.agents);
+  const [localEmployee, setLocalEmployee] = useState<TWorkerStats | null>(employee);
+  const role = roles.find(r => r.r_id === String((localEmployee ?? employee).worker.role_id))
+  const [agentsState, setAgentsState] = useState<Agent[]>(
+    employee.agent?.id
+      ? [
+          {
+            agent_id: String(employee.agent.id),
+            hostname: employee.agent.hostname || 'Unknown',
+            agent_version: employee.worker.client_version || '1.0.0',
+            first_seen_at: new Date(employee.agent.created),
+            last_seen_at: employee.lastActivityTime,
+            installation_state: 'installed',
+            is_online: employee.status === 'online',
+            activeTime: employee.activeTime,
+          },
+        ]
+      : []
+  );
   const [isDeleting, setIsDeleting] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
-  const [editName, setEditName] = useState(employee.name);
-  const [editEmail, setEditEmail] = useState(employee.email);
-  const [editRoleId, setEditRoleId] = useState<string>(employee.role.r_id.toString());
+  const [editName, setEditName] = useState(getWorkerDisplayName(employee));
+  const [editEmail, setEditEmail] = useState(getWorkerEmail(employee));
+  const [editRoleId, setEditRoleId] = useState<string | undefined>(employee.worker.role_id?.toString());
   const [isUpdating, setIsUpdating] = useState(false);
   const [newRoleModules, setNewRoleModules] = useState<Record<ModuleKey, boolean>>({
       activity: true,
@@ -99,6 +125,15 @@ export function EmployeeDetailsPanel({
       notifications: true,
       reports: false,
     });
+
+  const currentTeam = useTeamStore(state => state.currentTeam)
+  const hasInvitation = !!(localEmployee ?? employee).worker.invitation
+
+  useEffect(() => {
+    setLocalEmployee(employee);
+  }, [employee]);
+
+  const displayEmployee = localEmployee ?? employee;
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -131,18 +166,18 @@ export function EmployeeDetailsPanel({
       };
 
       await GFPSApiService.deleteUser({
-        u_id: employee.uuid,
+        u_id: displayEmployee.worker.uuid,
         token: auth.token || '',
         u_hash: auth.u_hash || '',
       });
 
       showAlert({
-        text: [`${employee.name} удалён`],
+        text: [`${getWorkerDisplayName(displayEmployee)} удалён`],
         svg: null,
       }, 3000);
 
       if (onDelete) {
-        onDelete(employee);
+        onDelete(displayEmployee);
       }
       onClose();
     } catch (error: any) {
@@ -156,13 +191,20 @@ export function EmployeeDetailsPanel({
   };
 
   const handleEditClick = () => {
-    setEditName(employee.name);
-    setEditEmail(employee.email);
-    setEditRoleId(employee.role.r_id.toString());
+    setEditName(getWorkerDisplayName(displayEmployee));
+    setEditEmail(getWorkerEmail(displayEmployee));
+    setEditRoleId(displayEmployee.worker.role_id?.toString());
     setShowEditDialog(true);
   };
 
   const handleUpdateEmployee = async () => {
+    if (displayEmployee.worker.id < 0) {
+      showAlert({
+        text: ['Изменить данные сотрудника можно после того, как он подключится к системе.'],
+        svg: null,
+      }, 3000);
+      return;
+    }
     if (!editName.trim() || !editEmail.trim()) {
       showAlert({
         text: ['Заполните все поля'],
@@ -174,12 +216,24 @@ export function EmployeeDetailsPanel({
     setIsUpdating(true);
     try {
       const selectedRole = roles?.find(r => r.r_id.toString() === editRoleId);
+
+      if (!currentTeam?.c_id) {
+        return showAlert({
+        text: ['Не удалось обновить данные сотрудника'],
+        svg: null,
+      }, 3000);
+    
+      }
+
+      const fullName = editName.trim().split(' ')
       await GFPSApiService.updateUser({
-        uuid: employee.uuid,
-        username: editName,
+        u_id: displayEmployee.worker.id,
+        team_id: currentTeam?.c_id,
         data: {
+          firstName: fullName[0],
+          lastName: fullName[1],
           email: editEmail,
-          role: selectedRole?.r_name || '',
+          role_id: selectedRole?.r_id,
         },
       });
 
@@ -188,13 +242,19 @@ export function EmployeeDetailsPanel({
         svg: null,
       }, 3000);
 
-      if (onUpdate) {
-        onUpdate({
-          ...employee,
-          name: editName,
+      const updatedEmployee = {
+        ...displayEmployee,
+        worker: {
+          ...displayEmployee.worker,
+          username: editName,
           email: editEmail,
-          role: selectedRole || employee.role,
-        });
+          role_id: selectedRole ? selectedRole.r_id : displayEmployee.worker.role_id,
+        },
+      };
+
+      setLocalEmployee(updatedEmployee);
+      if (onUpdate) {
+        onUpdate(updatedEmployee);
       }
 
       setShowEditDialog(false);
@@ -223,53 +283,58 @@ export function EmployeeDetailsPanel({
         <div className="p-6 space-y-6">
           {/* Basic Info */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-foreground">{employee.name}</h3>
-            <p className="text-sm text-muted-foreground">{employee.email}</p>
+            <h3 className="font-semibold text-foreground">{getWorkerDisplayName(displayEmployee)}</h3>
+            <p className="text-sm text-muted-foreground">{getWorkerEmail(displayEmployee)}</p>
             <div className="flex items-center gap-2">
-              <Badge className={getStatusColor(employee.status)}>
-                {getStatusLabel(employee.status)}
+              <Badge className={getStatusColor(getWorkerStatus(displayEmployee))}>
+                {getStatusLabel(getWorkerStatus(displayEmployee))}
               </Badge>
             </div>
           </div>
 
           {/* Invite Token */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
-              Код приглашения
-            </label>
-            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border">
-              <code className="flex-1 font-mono text-sm text-foreground">
-                {employee.invite_token.code}
-              </code>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => handleCopyCode(employee.invite_token.code)}
-                className="h-8 w-8 p-0"
-              >
-                <Copy className="w-4 h-4" />
-              </Button>
-            </div>
+          {hasInvitation ? (
             <div className="space-y-2">
-              <InviteStatusBadge
-                status={employee.invite_token.invite_status}
-                usedByAgentId={employee.invite_token.used_by_agent_id}
-              />
-              {employee.invite_token.used_by_agent_id && (
-                <p className="text-xs text-muted-foreground">
-                  <span className="font-medium">Использован:</span> {employee.invite_token.used_by_agent_id.substring(0, 8)}...
-                </p>
-              )}
+              <label className="text-sm font-medium text-foreground">
+                Код приглашения
+              </label>
+              <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border">
+                <code className="flex-1 font-mono text-sm text-foreground">
+                  {getWorkerInviteToken(displayEmployee)}
+                </code>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleCopyCode(getWorkerInviteToken(displayEmployee))}
+                  className="h-8 w-8 p-0"
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="space-y-2">
+                <InviteStatusBadge
+                  status={getWorkerInviteStatus(displayEmployee)}
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Приглашение
+              </label>
+              <div className="text-sm text-muted-foreground">
+                Приглашение отсутствует (установлено админом)
+              </div>
+            </div>
+          )}
 
           {/* Role Section */}
           <div className="space-y-3 p-4 bg-muted rounded-lg border border-border">
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">Роль</label>
-              <RoleBadge role={employee.role} />
+              {role && <RoleBadge role={role} />}
               <p className="text-xs text-muted-foreground">
-                {employee.role.r_description}
+                {role?.r_description}
               </p>
             </div>
 
@@ -303,15 +368,15 @@ export function EmployeeDetailsPanel({
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>
                 <span className="font-medium text-foreground">Приглашение отправлено:</span> <br />
-                {formatDate(employee.invited_at)}
+                {formatDate(getWorkerInvitedAt(displayEmployee))}
               </p>
-              {employee.installed_at && (
+              {displayEmployee.worker.invitation?.installed_at && (
                 <p>
                   <span className="font-medium text-foreground">
                     Первая установка:
                   </span>{' '}
                   <br />
-                  {formatDate(employee.installed_at)}
+                  {formatDate(new Date(displayEmployee.worker.invitation.installed_at))}
                 </p>
               )}
             </div>
@@ -335,24 +400,6 @@ export function EmployeeDetailsPanel({
               </div>
             </div>
           )}
-
-          {/* Last Action */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">
-              Последнее действие
-            </label>
-            <p className="text-sm text-muted-foreground capitalize">
-              {employee.last_action === 'token_reissued'
-                ? 'Токен переиздан'
-                : employee.last_action === 'reinstalled'
-                  ? 'Переустановлена'
-                  : employee.last_action === 'installed'
-                    ? 'Установлена'
-                    : employee.last_action === 'seen'
-                      ? 'Последняя активность'
-                      : 'Приглашение создано'}
-            </p>
-          </div>
         </div>
 
         {/* Footer Actions */}

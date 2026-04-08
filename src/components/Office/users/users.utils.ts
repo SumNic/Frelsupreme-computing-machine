@@ -33,7 +33,7 @@ export const filterUsers = (users: TWorkerStats[], searchQuery: string, filters:
   const timeToMs = filters.timeTo ? new Date(filters.timeTo).getTime() : null
 
   return users.filter(row => {
-    const searchStr = [row.name, (row as TWorkerStats & { email?: string }).email]
+    const searchStr = [row.worker.username, row.worker.firstName, row.worker.lastName, row.worker.email]
       .filter(Boolean)
       .join(' ')
       .toLowerCase()
@@ -67,12 +67,14 @@ export const buildUsersCsv = (users: TWorkerStats[], t: TranslationFn, formatDur
   const headers = [t('name'), t('email'), t('status'), t('activeTime'), t('productivity'), t('lastActivity')]
 
   const rows = users.map(row => {
-    const email = (row as TWorkerStats & { email?: string }).email
+    const email = row.worker.email
     const activeTime = row.activeTime === 0 ? '—' : formatDuration(row.activeTime)
     const productivity = row.productivity === 0 && row.activeTime === 0 ? '—' : `${row.productivity}%`
 
     return [
-      row.name,
+      row.worker.username,
+      row.worker.firstName,
+      row.worker.lastName,
       email ?? '',
       localizeStatus(row.status, t),
       activeTime,

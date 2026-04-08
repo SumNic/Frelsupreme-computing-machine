@@ -324,6 +324,13 @@ export const useTeamStore = create(
                 inviteCode: inviteCodeFromTeam,
                 isLoading: false,
               })
+
+              // Запускаем проверку подписки параллельно, не дожидаясь результата
+              if (selectedTeam?.c_id) {
+                get().checkTeamSubscription(String(selectedTeam.c_id)).catch(err => {
+                  console.warn('[getUserTeams] Failed to check team subscription:', err)
+                })
+              }
             },
             onFinally: () => set({ isLoading: false }),
           }),
@@ -615,60 +622,13 @@ export const useTeamStore = create(
 
         /**
          * Загрузка списка участников команды.
-         * 1) Пробуем POST /car/{c_id}/members.
-         * 2) Если пусто или ошибка — берём свежий car через getTeam(c_id) и используем car.u_id (массив id участников).
+         * берём car через getTeam(c_id) и используем car.u_id (массив id участников).
          */
         fetchTeamMembers: c_id =>
           tryCatch({
             callback: async () => {
               set({ teamMembersLoading: true })
               let list: TTeamMember[] = []
-              try {
-                const res = await teamService.getTeamMembers(c_id)
-                const raw = (res as any)?.data ?? res
-                const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null
-                const dataArray = Array.isArray(raw) ? raw : (data?.data ?? data?.members)
-                if (Array.isArray(dataArray) && dataArray.length > 0) {
-                  const first = dataArray[0]
-                  if (first && typeof first === 'object' && ('u_id' in first || 'id' in first)) {
-                    list = dataArray.map((u: any) => ({
-                      u_id: String(u?.u_id ?? u?.id ?? ''),
-                      u_name: u?.u_name ?? u?.name ?? '',
-                      u_email: u?.u_email ?? u?.email ?? '',
-                      u_role: u?.u_role ?? u?.role ?? '',
-                      joined_at: u?.joined_at,
-                    }))
-                  }
-                }
-                if (list.length === 0 && data) {
-                  if (Array.isArray(data?.data?.members)) {
-                    list = data.data.members
-                  } else if (Array.isArray(data?.members)) {
-                    list = data.members
-                  }
-                }
-                if (list.length === 0 && data?.data?.user && typeof data.data.user === 'object') {
-                  list = Object.entries(data.data.user).map(([id, u]: [string, any]) => ({
-                    u_id: String(id),
-                    u_name: u?.u_name ?? u?.name ?? '',
-                    u_email: u?.u_email ?? u?.email ?? '',
-                    u_role: u?.u_role ?? u?.role ?? '',
-                    joined_at: u?.joined_at,
-                  }))
-                } else if (data?.user && typeof data.user === 'object') {
-                  list = Object.entries(data.user).map(([id, u]: [string, any]) => ({
-                    u_id: String(id),
-                    u_name: u?.u_name ?? u?.name ?? '',
-                    u_email: u?.u_email ?? u?.email ?? '',
-                    u_role: u?.u_role ?? u?.role ?? '',
-                    joined_at: u?.joined_at,
-                  }))
-                }
-              } catch (e) {
-                console.warn('[fetchTeamMembers] getTeamMembers ошибка:', e)
-                list = []
-              }
-              if (list.length === 0) {
                 try {
                   const teamRes = await teamService.getTeam(c_id)
                   const rawCar = (teamRes as any)?.data?.data?.car ?? (teamRes as any)?.data?.car
@@ -683,13 +643,12 @@ export const useTeamStore = create(
                     u_id: id,
                     u_name: '',
                     u_email: '',
-                    u_role: '',
+                    u_role: 0,
                     joined_at: undefined,
                   }))
                 } catch {
                   list = []
                 }
-              }
 
               set({ teamMembers: list })
             },

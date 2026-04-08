@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { GFPSApiService } from '@/shared/api/gfps.servise';
+import Servise from '@/shared/api/ibronevik.service';
 import {
   Dialog,
   DialogContent,
@@ -36,21 +37,26 @@ export function AddEmployeeModal({
   onAdd,
   roles = [],
 }: AddEmployeeModalProps) {
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [selectedRoleId, setSelectedRoleId] = useState<string>(
-    roles.length > 0 ? roles[0].r_id.toString() : ''
+    roles.length > 0 ? roles[0].r_id : ''
   );
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const currentTeam = useTeamStore(state => state.currentTeam)
 
   const validateForm = () => {
-    const newErrors: { name?: string; email?: string } = {};
+    const newErrors: { firstName?: string; lastName?: string; email?: string } = {};
 
-    if (!name.trim()) {
-      newErrors.name = 'Имя обязательно';
+    if (!firstName.trim()) {
+      newErrors.firstName = 'Имя обязательно';
+    }
+
+    if (!lastName.trim()) {
+      newErrors.lastName = 'Фамилия обязательна';
     }
 
     if (!email.trim()) {
@@ -67,23 +73,29 @@ export function AddEmployeeModal({
     if (validateForm()) {
       setIsLoading(true);
       try {
-        const selectedRole = selectedRoleId ? roles.find(r => r.r_id.toString() === selectedRoleId) : roles[0];
-        const generatedUuid = crypto.randomUUID();
-        const response = await GFPSApiService.createUser({
-          uuid: generatedUuid,
-          username: name,
-          team: currentTeam?.c_id ? currentTeam.c_id : undefined,
-          data: {
-            email,
-            role: selectedRole?.r_name || '',
-          },
+        const selectedRole = selectedRoleId ? roles.find(r => r.r_id === selectedRoleId) : roles[0];
+        if (!currentTeam?.c_id) {
+          throw new Error('Не выбрана команда');
+        }
+        const response = await GFPSApiService.createManagerInvitations({
+          team_id: String(currentTeam.c_id),
+          invitations: [
+            {
+              email,
+              role_id: selectedRole ? String(selectedRole.r_id) : undefined,
+              firstName: firstName.trim(),
+              lastName: lastName.trim(),
+            },
+          ],
         });
-        // Используем uuid из ответа сервера, если есть, иначе сгенерированный
-        const userUuid = (response.data as any)?.u_id || generatedUuid;
-        onAdd(userUuid, name, email, selectedRoleId);
-        setName('');
+
+        const invitation = response.data?.data?.invitations?.[0];
+
+        onAdd(String(invitation?.id ?? crypto.randomUUID()), `${firstName} ${lastName}`, email, selectedRoleId);
+        setFirstName('');
+        setLastName('');
         setEmail('');
-        setSelectedRoleId(roles.length > 0 ? roles[0].r_id.toString() : '');
+        setSelectedRoleId(roles.length > 0 ? roles[0].r_id : '');
         setErrors({});
       } catch (error) {
         console.error('Failed to create user:', error);
@@ -95,9 +107,10 @@ export function AddEmployeeModal({
 
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen) {
-      setName('');
+      setFirstName('');
+      setLastName('');
       setEmail('');
-      setSelectedRoleId(roles.length > 0 ? roles[0].r_id.toString() : '');
+      setSelectedRoleId(roles.length > 0 ? roles[0].r_id : '');
       setErrors({});
     }
     onOpenChange(newOpen);
@@ -113,16 +126,30 @@ export function AddEmployeeModal({
 
         <div className="grid gap-4 py-4 overflow-y-auto flex-1">
           <div className="grid gap-2">
-            <Label htmlFor="name">Полное имя</Label>
+            <Label htmlFor="first-name">Имя</Label>
             <Input
-              id="name"
-              placeholder="Например: Иван Иванов"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={errors.name ? 'border-red-500' : ''}
+              id="first-name"
+              placeholder="Например: Иван"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className={errors.firstName ? 'border-red-500' : ''}
             />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name}</p>
+            {errors.firstName && (
+              <p className="text-sm text-red-500">{errors.firstName}</p>
+            )}
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="last-name">Фамилия</Label>
+            <Input
+              id="last-name"
+              placeholder="Например: Иванов"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className={errors.lastName ? 'border-red-500' : ''}
+            />
+            {errors.lastName && (
+              <p className="text-sm text-red-500">{errors.lastName}</p>
             )}
           </div>
 
@@ -150,7 +177,7 @@ export function AddEmployeeModal({
                 </SelectTrigger>
                 <SelectContent>
                   {roles.map((role) => (
-                    <SelectItem key={role.r_id} value={role.r_id.toString()}>
+                    <SelectItem key={role.r_id} value={role.r_id}>
                       {role.r_name}
                     </SelectItem>
                   ))}

@@ -1,5 +1,6 @@
 // src/app/layout.js
 import { GeistSans } from 'geist/font/sans'
+import { poppins, inter } from './fonts'
 import { NextIntlClientProvider } from 'next-intl'
 import { headers } from 'next/headers'
 import { Alert } from '@/components/common/Alert'
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }) {
   }
 
   return (
-    <html lang={locale} className={GeistSans.variable}>
+    <html lang={locale} className={`${GeistSans.variable} ${poppins.variable} ${inter.variable}`}>
       <body className={GeistSans.className}>
         <ToastProvider>
         <AuthWrapper>

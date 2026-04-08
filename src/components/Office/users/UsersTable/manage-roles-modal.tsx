@@ -93,10 +93,10 @@ export function ManageRolesModal({
     if (!user?.u_id) return
 
     const newRole: TRole = {
-      r_id: String(Math.max(...roles.map((r) => +r.r_id), 0) + 1),
+      r_id: `temp:${Date.now()}`,
       r_name: newRoleName,
       r_description: newRoleDescription,
-      r_admin_id: +user.u_id
+      r_admin_id: String(user.u_id)
     };
 
     const isSuccess = await onAddRole(newRole);
@@ -117,7 +117,7 @@ export function ManageRolesModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>Управление ролями</DialogTitle>
           <DialogDescription>Просмотр, редактирование и создание ролей пользователей</DialogDescription>
@@ -126,14 +126,14 @@ export function ManageRolesModal({
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as 'list' | 'create')}
-          className="w-full flex flex-col flex-1"
+          className="w-full flex flex-col flex-1 min-h-0"
         >
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="list">Роли</TabsTrigger>
             <TabsTrigger value="create">Новая роль</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="list" className="space-y-4 overflow-y-auto flex-1">
+          <TabsContent value="list" className="space-y-4 overflow-y-auto flex-1 min-h-0">
             {/* Role List */}
             <div className="space-y-2">
               {roles.map((role) => (
@@ -176,23 +176,11 @@ export function ManageRolesModal({
                   ))}
                 </div>
 
-                {/* Delete Button */}
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={async () => {
-                    await onDeleteRole(selectedRole.r_id);
-                  }}
-                  className="gap-2 mt-2"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Удалить роль
-                </Button>
               </div>
             )}
           </TabsContent>
 
-          <TabsContent value="create" className="space-y-4 overflow-y-auto flex-1">
+          <TabsContent value="create" className="space-y-4 overflow-y-auto flex-1 min-h-0">
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium">
@@ -243,18 +231,38 @@ export function ManageRolesModal({
           </TabsContent>
         </Tabs>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Отмена
-          </Button>
-          {activeTab === 'create' || selectedRoleId === null ? (
-            <Button onClick={handleCreateRole}>
-              <Plus className="w-4 h-4 mr-2" />
-              Создать роль
+        <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+          <div className="flex items-center gap-2">
+            {activeTab === 'list' && selectedRole && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={async () => {
+                  const ok = await onDeleteRole(selectedRole.r_id);
+                  if (ok) {
+                    onOpenChange(false);
+                  }
+                }}
+                className="gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Удалить роль
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Отмена
             </Button>
-          ) : (
-            <Button onClick={() => onOpenChange(false)}>Готово</Button>
-          )}
+            {activeTab === 'create' || selectedRoleId === null ? (
+              <Button onClick={handleCreateRole}>
+                <Plus className="w-4 h-4 mr-2" />
+                Создать роль
+              </Button>
+            ) : (
+              <Button onClick={() => onOpenChange(false)}>Готово</Button>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

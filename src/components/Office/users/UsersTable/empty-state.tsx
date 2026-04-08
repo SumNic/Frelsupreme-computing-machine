@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 
 interface EmptyStateProps {
   onAddEmployee: () => void;
+  onImportCsv: () => void;
 }
 
-export function EmptyState({ onAddEmployee }: EmptyStateProps) {
+export function EmptyState({ onAddEmployee, onImportCsv }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-20 px-6">
       <Users className="w-16 h-16 text-gray-300 mb-4" />
@@ -17,11 +18,11 @@ export function EmptyState({ onAddEmployee }: EmptyStateProps) {
       <p className="text-gray-600 mb-6 text-center max-w-sm">
         Начните с добавления первого сотрудника, чтобы развернуть на его компьютере агент.
       </p>
-      <div className="flex gap-3">
-        <Button onClick={onAddEmployee} className="gap-2">
+      <div className="flex w-full max-w-sm flex-col gap-3 sm:flex-row sm:justify-center">
+        <Button onClick={onAddEmployee} className="gap-2 w-full sm:w-auto">
           Добавить сотрудника
         </Button>
-        <Button variant="outline">
+        <Button variant="outline" onClick={onImportCsv} className="w-full sm:w-auto">
           Импорт CSV
         </Button>
       </div>

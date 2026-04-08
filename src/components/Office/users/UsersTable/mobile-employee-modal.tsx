@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Employee, ModuleKey, TARGET_AGENT_VERSION } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { ModuleKey, TARGET_AGENT_VERSION } from '@/lib/types';
+import { TWorkerStats } from '@/shared/types/office.types'
 import { TRole } from '@/shared/api/ibronevik.service';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -24,13 +25,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  getWorkerDisplayName,
+  getWorkerEmail,
+  getWorkerInviteStatus,
+  getWorkerInviteToken,
+  getWorkerStatus,
+} from '@/shared/utils/worker-utils'
+import { useTeamStore } from '@/shared/store/team.store';
 
 interface MobileEmployeeModalProps {
-  employee: Employee | null;
+  employee: TWorkerStats | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDelete?: (employee: Employee) => void;
-  onUpdate?: (employee: Employee) => void;
+  onDelete?: (employee: TWorkerStats) => void;
+  onUpdate?: (employee: TWorkerStats) => void;
   roles?: TRole[];
 }
 
@@ -42,6 +51,7 @@ export function MobileEmployeeModal({
   onUpdate,
   roles = [],
 }: MobileEmployeeModalProps) {
+  const [localEmployee, setLocalEmployee] = useState<TWorkerStats | null>(employee);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editName, setEditName] = useState('');
@@ -56,7 +66,30 @@ export function MobileEmployeeModal({
       reports: false,
     });
 
+  const currentTeam = useTeamStore(state => state.currentTeam)
+
+  useEffect(() => {
+    setLocalEmployee(employee);
+  }, [employee]);
+
   if (!employee) return null;
+
+  const displayEmployee = localEmployee ?? employee;
+  const status = getWorkerStatus(displayEmployee)
+  const role = roles.find(r => r.r_id === String(displayEmployee.worker.role_id))
+  const agentsList = displayEmployee.agent?.id
+    ? [
+        {
+          agent_id: String(displayEmployee.agent.id),
+          hostname: displayEmployee.agent.hostname || 'Unknown',
+          agent_version: displayEmployee.worker.client_version || '1.0.0',
+          first_seen_at: new Date(displayEmployee.agent.created),
+          last_seen_at: displayEmployee.lastActivityTime,
+          installation_state: 'installed',
+          is_online: displayEmployee.status === 'online',
+        },
+      ]
+    : []
 
   const handleCopyAgentId = (agentId: string) => {
     navigator.clipboard.writeText(agentId);
@@ -67,7 +100,7 @@ export function MobileEmployeeModal({
   };
 
   const handleCopyInviteCode = () => {
-    navigator.clipboard.writeText(employee.invite_token.code);
+    navigator.clipboard.writeText(getWorkerInviteToken(displayEmployee));
     showAlert({
       text: ['Код приглашения скопирован'],
       svg: null,
@@ -83,18 +116,18 @@ export function MobileEmployeeModal({
       };
 
       await GFPSApiService.deleteUser({
-        u_id: employee.uuid,
+        u_id: displayEmployee.worker.uuid,
         token: auth.token || '',
         u_hash: auth.u_hash || '',
       });
 
       showAlert({
-        text: [`${employee.name} удалён`],
+        text: [`${getWorkerDisplayName(displayEmployee)} удалён`],
         svg: null,
       }, 3000);
 
       if (onDelete) {
-        onDelete(employee);
+        onDelete(displayEmployee);
       }
       onOpenChange(false);
     } catch (error: any) {
@@ -108,13 +141,20 @@ export function MobileEmployeeModal({
   };
 
   const handleEditClick = () => {
-    setEditName(employee.name);
-    setEditEmail(employee.email);
-    setEditRoleId(employee.role.r_id.toString());
+    setEditName(getWorkerDisplayName(displayEmployee));
+    setEditEmail(getWorkerEmail(displayEmployee));
+    setEditRoleId(displayEmployee.worker.role_id?.toString() || '');
     setShowEditDialog(true);
   };
 
   const handleUpdateEmployee = async () => {
+    if (displayEmployee.worker.id < 0) {
+      showAlert({
+        text: ['Изменить данные сотрудника можно после того, как он подключится к системе.'],
+        svg: null,
+      }, 3000);
+      return;
+    }
     if (!editName.trim() || !editEmail.trim()) {
       showAlert({
         text: ['Заполните все поля'],
@@ -125,13 +165,19 @@ export function MobileEmployeeModal({
 
     setIsUpdating(true);
     try {
+      if (!currentTeam?.c_id) {
+          throw new Error('Не выбрана команда');
+        }
       const selectedRole = roles.find(r => r.r_id.toString() === editRoleId);
+      const fullName = editName.trim().split(' ')
       await GFPSApiService.updateUser({
-        uuid: employee.uuid,
-        username: editName,
+        u_id: displayEmployee.worker.id,
+        team_id: String(currentTeam.c_id), 
         data: {
+          firstName: fullName[0],
+          lastName: fullName[1],
           email: editEmail,
-          role: selectedRole?.r_name || '',
+          role_id: selectedRole ? selectedRole.r_id : undefined,
         },
       });
 
@@ -140,13 +186,19 @@ export function MobileEmployeeModal({
         svg: null,
       }, 3000);
 
-      if (onUpdate) {
-        onUpdate({
-          ...employee,
-          name: editName,
+      const updatedEmployee = {
+        ...displayEmployee,
+        worker: {
+          ...displayEmployee.worker,
+          username: editName,
           email: editEmail,
-          role: selectedRole || employee.role,
-        });
+          role_id: selectedRole ? selectedRole.r_id : displayEmployee.worker.role_id,
+        },
+      };
+
+      setLocalEmployee(updatedEmployee);
+      if (onUpdate) {
+        onUpdate(updatedEmployee);
       }
 
       setShowEditDialog(false);
@@ -160,14 +212,14 @@ export function MobileEmployeeModal({
     }
   };
 
-  const actionStatus = getActionRequired(employee);
+  const actionStatus = getActionRequired(displayEmployee);
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="flex flex-col max-h-[90vh] gap-0 sm:max-w-md">
+          <DialogContent className="flex flex-col max-h-[90vh] gap-0 sm:max-w-md">
           <DialogHeader className="border-b">
-            <DialogTitle className="text-lg">{employee.name}</DialogTitle>
+            <DialogTitle className="text-lg">{getWorkerDisplayName(displayEmployee)}</DialogTitle>
             <DialogDescription>Детали сотрудника и управление устройствами</DialogDescription>
           </DialogHeader>
 
@@ -205,23 +257,23 @@ export function MobileEmployeeModal({
             <div className="space-y-3">
               <div>
                 <label className="text-xs font-medium text-gray-600">Email</label>
-                <p className="text-sm text-foreground">{employee.email}</p>
+                <p className="text-sm text-foreground">{getWorkerEmail(displayEmployee)}</p>
               </div>
 
               <div>
                 <label className="text-xs font-medium text-gray-600">Статус</label>
                 <div className="mt-1">
-                  <StatusBadge status={employee.status} />
+                  <StatusBadge status={status} />
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-medium text-gray-600">Роль</label>
                 <div className="mt-1">
-                  <RoleBadge role={employee.role} />
+                  {role && <RoleBadge role={role} />}
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {employee.role.r_description}
+                  {role ? role.r_description : ''}
                 </p>
               </div>
             </div>
@@ -254,7 +306,7 @@ export function MobileEmployeeModal({
               <label className="text-sm font-medium">Код приглашения</label>
               <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border">
                 <code className="flex-1 font-mono text-sm text-foreground">
-                  {employee.invite_token.code}
+                  {getWorkerInviteToken(displayEmployee)}
                 </code>
                 <Button
                   size="sm"
@@ -268,18 +320,17 @@ export function MobileEmployeeModal({
               <div className="flex items-center gap-2">
                 <span className="text-xs text-gray-600">Статус:</span>
                 <InviteStatusBadge
-                  status={employee.invite_token.invite_status}
-                  usedByAgentId={employee.invite_token.used_by_agent_id}
+                  status={getWorkerInviteStatus(displayEmployee)}
                 />
               </div>
             </div>
 
             {/* Agents */}
-            {employee.agents.length > 0 && (
+            {agentsList.length > 0 && (
               <div className="border-t pt-4 space-y-3">
-                <label className="text-sm font-medium">Агенты ({employee.agents.length})</label>
+                <label className="text-sm font-medium">Агенты ({agentsList.length})</label>
                 <div className="space-y-3">
-                  {employee.agents.map((agent, idx) => (
+                  {agentsList.map((agent) => (
                     <div key={agent.agent_id} className="border rounded-lg p-3 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium truncate">
@@ -363,12 +414,12 @@ export function MobileEmployeeModal({
             <div className="border-t pt-4 space-y-2 text-xs text-gray-600">
               <p>
                 <span className="font-medium">Приглашен:</span>{' '}
-                {formatFullDate(employee.invited_at)}
+                {displayEmployee.worker.invitation?.created ? formatFullDate(new Date(displayEmployee.worker.invitation.created)) : '—'}
               </p>
-              {employee.installed_at && (
+              {displayEmployee.worker.invitation?.installed_at && (
                 <p>
                   <span className="font-medium">Установлен:</span>{' '}
-                  {formatFullDate(employee.installed_at)}
+                  {formatFullDate(new Date(displayEmployee.worker.invitation.installed_at))}
                 </p>
               )}
             </div>

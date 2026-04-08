@@ -4,7 +4,7 @@ export type TUser = {
   u_name: string
   u_middle: string | null
   u_family: string | null
-  u_role: string
+  u_role: number
   u_phone: string | null
   u_photo: string | null
   u_city: string | null
@@ -35,4 +35,3 @@ export type TUserDetails = {
   }
   eff_typ: 'productive' | 'neutral' | 'distracting'
 }
-

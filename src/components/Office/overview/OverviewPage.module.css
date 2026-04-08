@@ -1,0 +1,5 @@
+.loading {
+  padding: 16px;
+  color: var(--text-secondary, #666);
+  font-style: italic;
+}

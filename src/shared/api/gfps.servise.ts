@@ -1,4 +1,5 @@
-import axios, { AxiosResponse, AxiosError } from 'axios'
+import axios, { AxiosResponse } from 'axios'
+
 import {
   TGetManagerBucketsEventsRequest,
   TGetManagerBucketsEventsResponse,
@@ -6,15 +7,15 @@ import {
   TGetManagerBucketsResponse,
   TGetManagerWorkersRequest,
   TGetManagerWorkersResponse,
-  TGetUsersRequest,
-  TGetUsersResponse,
-  TCreateUserRequest,
-  TCreateUserResponse,
+  TGetManagerInvitationsRequest,
+  TCreateManagerInvitationsRequest,
+  TManagerInvitationsResponse,
   TUpdateUserRequest,
   TUpdateUserResponse,
   TDeleteUserRequest,
   TDeleteUserResponse,
-} from '../types/api.types'
+  TUpdateManagerInvitationsRequest,
+} from '../types/gfps.types'
 
 const API_URL = '/api'
 
@@ -59,200 +60,122 @@ function getAuthPayload() {
 
 class ApiService {
   /**
-   * GET /0/user - Получение списка пользователей или конкретного пользователя
+   * PUT /1/manager/users/{u_id} - Обновление сотрудника
    */
-  async getUsers({ u_id }: TGetUsersRequest) {
-    try {
-      const endpoint = u_id ? `/user/${u_id}` : '/user'
-      const auth = getAuthPayload()
-      return checkError(
-        await $api.get<TGetUsersResponse>(endpoint, {
-          // token,
-          // u_hash,
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to fetch users from backend',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
+  async updateUser({ u_id, team_id, data }: TUpdateUserRequest) {
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.put<TUpdateUserResponse>(`/manager/users/${u_id}`, {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        team_id,
+        ...data,
+      })
+    )
   }
 
   /**
-   * POST /0/user - Создание нового пользователя
-   */
-  async createUser(data: TCreateUserRequest) {
-    try {
-      const uuid = data.uuid || crypto.randomUUID()
-      return checkError(
-        await $api.post<TCreateUserResponse>('/user', {
-          uuid,
-          username: data.username,
-          // data: data.data
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to create user',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
-  }
-
-  /**
-   * PUT /0/user/{u_id} - Обновление пользователя
-   */
-  async updateUser({ uuid, username, ...data }: TUpdateUserRequest) {
-    try {
-      return checkError(
-        await $api.put<TUpdateUserResponse>(`/user`, {
-          uuid,
-          username,
-          ...data,
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to update user',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
-  }
-
-  /**
-   * DELETE /0/user/{u_id} - Удаление пользователя
+   * DELETE /1/manager/users/{u_id} - Удаление сотрудника
    */
   async deleteUser({ u_id, token, u_hash }: TDeleteUserRequest) {
-    try {
-      const auth = getAuthPayload()
-      return checkError(
-        await $api.delete<TDeleteUserResponse>(`/user/${u_id}`, {
-          data: {
-            token,
-            u_hash,
-          },
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to delete user',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.delete<TDeleteUserResponse>(`/manager/users/${u_id}`, {
+        data: {
+          token,
+          u_hash,
+        },
+      })
+    )
   }
 
+  /**
+   * GET /1/manager/workers - Получение списка сотрудников
+   */
   async getManagerWorkers({ team_id }: TGetManagerWorkersRequest) {
-    try {
-      const auth = getAuthPayload()
-      return checkError(
-        await $api.post<TGetManagerWorkersResponse>('/manager/workers', {
-          token: auth.token,
-          u_hash: auth.u_hash,
-          team_id,
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData: any = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to fetch from backend',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.post<TGetManagerWorkersResponse>('/manager/workers', {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        team_id,
+      })
+    )
+  }
+
+  /**
+   * POST /api/1/manager/invitations - Получение списка инвайтов
+   */
+  async getManagerInvitations({ team_id }: TGetManagerInvitationsRequest) {
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.post<TManagerInvitationsResponse>('/manager/invitations', {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        ...(team_id ? { team_id } : {}),
+      })
+    )
+  }
+
+  /**
+   * POST /api/1/manager/invitations - Создание инвайтов (также используется для создания сотрудников)
+   */
+  async createManagerInvitations({ team_id, invitations, token, u_hash }: TCreateManagerInvitationsRequest) {
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.post<TManagerInvitationsResponse>('/manager/invitations', {
+        token: token ?? auth.token,
+        u_hash: u_hash ?? auth.u_hash,
+        ...(team_id ? { team_id } : {}),
+        invitations,
+      })
+    )
+  }
+
+  /**
+   * PUT /api/1/manager/invitations - Редактирование инвайта
+   */
+  async updateManagerInvitations({ payload, token, u_hash }: TUpdateManagerInvitationsRequest) {
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.put<TManagerInvitationsResponse>('/manager/invitations', {
+        ...payload,
+        token: token ?? auth.token,
+        u_hash: u_hash ?? auth.u_hash,
+      })
+    )
   }
 
   async getManagerBuckets({ users, team_id }: TgetManagerBucketsRequest) {
-    try {
-      const auth = getAuthPayload()
-      return checkError(
-        await $api.post<TGetManagerBucketsResponse>('/manager/buckets', {
-          token: auth.token,
-          u_hash: auth.u_hash,
-          data: JSON.stringify({
-            users,
-            team_id,
-          }),
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to fetch from backend',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.post<TGetManagerBucketsResponse>('/manager/buckets', {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        data: JSON.stringify({
+          users,
+          team_id,
+        }),
+      })
+    )
   }
 
   async getManagerBucketsEvents({ buckets, start, end, limit }: TGetManagerBucketsEventsRequest) {
-    try {
-      const auth = getAuthPayload()
-      return checkError(
-        await $api.post<TGetManagerBucketsEventsResponse>('/manager/events', {
-          token: auth.token,
-          u_hash: auth.u_hash,
-          ...(auth.u_id ? { u_id: auth.u_id } : {}),
-          data: JSON.stringify({
-            buckets,
-            start,
-            end,
-            limit,
-          }),
-        })
-      )
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        const errorData = error.response?.data || {}
-        const structuredError: any = {
-          status: 'error',
-          code: error.response?.status?.toString() || '500',
-          message: errorData?.message || errorData?.error || error.message || 'Failed to fetch from backend',
-          data: errorData?.data || [],
-        }
-        throw structuredError
-      }
-      throw error
-    }
-  }  
+    const auth = getAuthPayload()
+    return checkError(
+      await $api.post<TGetManagerBucketsEventsResponse>('/manager/events', {
+        token: auth.token,
+        u_hash: auth.u_hash,
+        ...(auth.u_id ? { u_id: auth.u_id } : {}),
+        data: JSON.stringify({
+          buckets,
+          start,
+          end,
+          limit,
+        }),
+      })
+    )
+  }
 }
 
 const GFPSApiService = new ApiService()

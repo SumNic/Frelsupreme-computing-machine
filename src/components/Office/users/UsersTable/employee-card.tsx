@@ -1,6 +1,6 @@
 'use client'
 
-import { Employee } from '@/lib/types'
+import { TWorkerStats } from '@/shared/types/office.types'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from './status-badge'
@@ -11,14 +11,24 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Copy, MoreVertical, AlertTriangle, Check } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useRolesStore } from '@/shared/store/roles.store'
+import {
+  getWorkerDisplayName,
+  getWorkerEmail,
+  getWorkerInviteToken,
+  getWorkerLastSeen,
+  getWorkerStatus,
+} from '@/shared/utils/worker-utils'
 
 interface EmployeeCardProps {
-  employee: Employee
+  employee: TWorkerStats
   isSelected: boolean
   onToggleSelect: () => void
   onCardClick: () => void
   onCopyCode: (code: string) => void
   onResendInvite: (employeeId: string) => void
+  onView?: (employee: TWorkerStats) => void
+  onInstruction?: (employee: TWorkerStats) => void
 }
 
 export function EmployeeCard({
@@ -28,19 +38,26 @@ export function EmployeeCard({
   onCardClick,
   onCopyCode,
   onResendInvite,
+  onView,
+  onInstruction,
 }: EmployeeCardProps) {
   const { toast } = useToast()
-  const hostname = employee.agents[0]?.hostname || '—'
-  const lastSeen = employee.agents[0]?.last_seen_at ? formatTimeAgo(employee.agents[0].last_seen_at) : '—'
-  const isOnline = employee.agents[0]?.is_online || false
+  const hostname = employee.agent?.hostname || '—'
+  const lastSeenRaw = getWorkerLastSeen(employee)
+  const lastSeen = lastSeenRaw && lastSeenRaw.getTime() > 0 ? formatTimeAgo(lastSeenRaw) : '—'
+  const isOnline = employee.status === 'online'
   const actionStatus = getActionRequired(employee)
+  const status = getWorkerStatus(employee)
+
+  const roles = useRolesStore(store => store.roles)
+  const role = roles.find(r => r.r_id === String(employee.worker.role_id))
 
   const handleCopyCode = (e: React.MouseEvent) => {
     e.stopPropagation()
-    navigator.clipboard.writeText(employee.invite_token.code)
+    navigator.clipboard.writeText(getWorkerInviteToken(employee))
     toast({
       title: 'Код скопирован',
-      description: employee.invite_token.code,
+      description: getWorkerInviteToken(employee),
     })
   }
 
@@ -68,15 +85,15 @@ export function EmployeeCard({
         <div className="flex-1 min-w-0">
           {/* Name and Email */}
           <div className="flex-1">
-            <h3 className="font-semibold text-sm text-foreground truncate">{employee.name}</h3>
-            <p className="text-xs text-gray-600 truncate">{employee.email}</p>
+            <h3 className="font-semibold text-sm text-foreground truncate">{getWorkerDisplayName(employee)}</h3>
+            <p className="text-xs text-gray-600 truncate">{getWorkerEmail(employee)}</p>
           </div>
 
           {/* Status and Role */}
           <div className="mt-2 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <StatusBadge status={employee.status} />
-              <RoleBadge role={employee.role} />
+              <StatusBadge status={status} />
+              {role && <RoleBadge role={role} />}
             </div>
 
             {/* Action Required */}
@@ -134,7 +151,7 @@ export function EmployeeCard({
         {/* Actions */}
         <div className="flex gap-1 shrink-0">
           {/* Copy Code Button */}
-          {(employee.status === 'invited' || employee.status === 'active') && (
+          {(status === 'invited' || status === 'active') && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -155,32 +172,47 @@ export function EmployeeCard({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
-              {employee.status === 'invited' && (
+              <DropdownMenuItem
+                onClick={e => {
+                  e.stopPropagation()
+                  onView?.(employee)
+                }}
+              >
+                Просмотр
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={e => {
+                  e.stopPropagation()
+                  onInstruction?.(employee)
+                }}
+              >
+                Инструкция
+              </DropdownMenuItem>
+              {status === 'invited' && (
                 <>
                   <DropdownMenuItem
                     onClick={e => {
                       e.stopPropagation()
-                      onResendInvite(employee.id)
+                      onResendInvite(String(employee.worker.id))
                     }}
                   >
                     Отправить заново
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onCopyCode(employee.invite_token.code)}>
+                  <DropdownMenuItem onClick={() => onCopyCode(getWorkerInviteToken(employee))}>
                     Скопировать код
                   </DropdownMenuItem>
                 </>
               )}
-              {employee.status === 'active' && (
+              {status === 'active' && (
                 <>
-                  <DropdownMenuItem>Просмотр</DropdownMenuItem>
                   <DropdownMenuItem>Сбросить агент</DropdownMenuItem>
                 </>
               )}
-              {employee.status === 'inactive' && (
+              {/* {status === 'inactive' && (
                 <>
                   <DropdownMenuItem>Диагностика</DropdownMenuItem>
                 </>
-              )}
+              )} */}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

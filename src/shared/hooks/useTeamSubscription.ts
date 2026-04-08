@@ -64,14 +64,14 @@ function isSubscriptionActive(subscription: TSubscription | null): boolean {
 
 /**
  * Проверка прав администратора
- * Глобальный админ: u_role === "4"
+ * Глобальный админ: u_role === 4
  * Администратор команды: admin_id === u_id
  */
-function canManageSubscription(user: { u_id: string; u_role: string } | null, teamAdminId: string | null): boolean {
+function canManageSubscription(user: { u_id: string; u_role: number } | null, teamAdminId: string | null): boolean {
   if (!user) return false
 
-  // Глобальный администратор (u_role = "4") может управлять подписками всех команд
-  if (user.u_role === '4') {
+  // Глобальный администратор (u_role = 4) может управлять подписками всех команд
+  if (user.u_role === 4) {
     return true
   }
 
@@ -138,8 +138,8 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
 
     const teamId = String(currentTeam.c_id)
 
-    // Проверяем подписку только если команда изменилась
-    if (teamId !== lastCheckedTeamId.current) {
+    // Проверяем подписку только если команда изменилась И ещё не была проверена
+    if (teamId !== lastCheckedTeamId.current && subscriptionCheckedTeamId !== teamId) {
       lastCheckedTeamId.current = teamId
       checkTeamSubscription(teamId).catch(err => {
         console.warn('Failed to check team subscription:', err)
@@ -147,7 +147,7 @@ export function useTeamSubscription(): TeamSubscriptionStatus {
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTeam?.c_id, pathname]) // Добавляем pathname чтобы не проверять на странице профиля
+  }, [currentTeam?.c_id, pathname, subscriptionCheckedTeamId, subscriptionLoading]) // Добавляем pathname чтобы не проверять на странице профиля
 
   // Вычисляем статус подписки
   const status = useMemo(() => {

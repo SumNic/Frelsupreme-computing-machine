@@ -17,21 +17,13 @@ export default function UsersPage() {
 
   const currentTeam = useTeamStore(state => state.currentTeam)
   const inviteCode = useTeamStore(state => state.inviteCode)
-  const getCarInviteCodes = useTeamStore(state => state.getCarInviteCodes)
   const getTeamAdminId = useTeamStore(state => state.getTeamAdminId)
   const fetchTeamMembers = useTeamStore(state => state.fetchTeamMembers)
   const teamMembersLoading = useTeamStore(state => state.teamMembersLoading)
   const officeUsers = useOfficeStore(state => state.users)
+  const lastOverviewFetchedAt = useOfficeStore(state => state.lastOverviewFetchedAt)
+  const overviewLoadFailed = useOfficeStore(state => state.overviewLoadFailed)
   const user = useUserStore(state => state.user)
-  const [copied, setCopied] = useState(false)
-
-  /** Одна таблица «Пользователи Системы»: при наличии данных GFPS — они, иначе участники команды из ibronevik (как на макете) */
-  const tableUsers = useMemo(() => {
-    if (officeUsers.length > 0) return officeUsers
-  }, [officeUsers])
-
-  const usersForTable = tableUsers !== undefined ? tableUsers : officeUsers
-
 
   const currentTeamAny = currentTeam as any
   const isAdmin = currentTeam && user && getTeamAdminId(currentTeam) === String(user.u_id)
@@ -46,15 +38,15 @@ export default function UsersPage() {
     fetchTeamMembers(currentTeam.c_id).catch(() => {})
   }, [currentTeam?.c_id, fetchTeamMembers])
 
-
+  const showLoading = !lastOverviewFetchedAt && !overviewLoadFailed
 
   return (
     <div className="mainContent">
       <SectionContainer titleKey="sectionSystemUsers">
-        {teamMembersLoading && officeUsers.length === 0 ? (
+        {showLoading || (teamMembersLoading && officeUsers.length === 0) ? (
           <p className={styles.teamMembersEmpty}>{t('sections.loading')}</p>
         ) : (
-          <UsersTable users={usersForTable} />
+          <UsersTable users={officeUsers} />
         )}
       </SectionContainer>
     </div>

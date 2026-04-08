@@ -1,10 +1,9 @@
 'use client';
 
-import { Employee, Status } from '@/lib/types';
+import { TWorkerStats } from '@/shared/types/office.types'
+import { getWorkerDisplayName, getWorkerEmail, getWorkerLastSeen, getWorkerStatus } from '@/shared/utils/worker-utils'
 import { StatusBadge } from './status-badge';
 import { ActionRequired } from './action-required';
-import { OnlineStatus } from './online-status';
-import { InviteStatusBadge } from './invite-status-badge';
 import { SortableHeader } from './sortable-header';
 import { RoleBadge } from './role-badge';
 import { DevicesCount } from './devices-count';
@@ -37,24 +36,19 @@ import { useToast } from '@/hooks/use-toast';
 import { TRole } from '@/shared/api/ibronevik.service';
 
 interface EmployeesTableProps {
-  employees: Employee[];
+  employees: TWorkerStats[];
   selectedRows: Set<string>;
   onToggleRow: (employeeId: string) => void;
   onSelectAll: (checked: boolean) => void;
   selectableCount: number;
-  onRowClick: (employee: Employee) => void;
-  onOpenInstructions: (employee: Employee) => void;
+  onRowClick: (employee: TWorkerStats) => void;
+  onOpenInstructions: (employee: TWorkerStats) => void;
   onResendInvite: (employeeId: string) => void;
   onChangeRole?: (employeeId: string, role: TRole) => void;
   sortBy?: string | null;
   sortOrder?: 'asc' | 'desc' | null;
   onSort?: (key: string) => void;
   allRoles?: TRole[];
-}
-
-function truncateHostname(hostname: string, maxLength: number = 15): string {
-  if (hostname.length <= maxLength) return hostname;
-  return hostname.substring(0, maxLength - 1) + '…';
 }
 
 export function EmployeesTable({
@@ -134,13 +128,27 @@ export function EmployeesTable({
         </TableHeader>
         <TableBody>
           {employees.map((employee) => {
-            const isSelected = selectedRows.has(employee.id);
-            const hostname = employee.agents[0]?.hostname || '—';
-            const truncatedHostname = truncateHostname(hostname);
+            const isSelected = selectedRows.has(String(employee.worker.id));
+            const role = rolesArray.find(r => r.r_id === String(employee.worker.role_id));
+            const agents =
+              employee.agent?.id
+                ? [
+                    {
+                      agent_id: String(employee.agent.id),
+                      hostname: employee.agent.hostname || 'Unknown',
+                      agent_version: employee.worker.client_version || '1.0.0',
+                      first_seen_at: new Date(employee.agent.created),
+                      last_seen_at: employee.lastActivityTime,
+                      installation_state: 'installed' as const,
+                      is_online: employee.status === 'online',
+                      activeTime: employee.activeTime,
+                    },
+                  ]
+                : [];
 
             return (
               <TableRow
-                key={employee.id}
+                key={employee.worker.id}
                 onClick={() => onRowClick(employee)}
                 className="cursor-pointer hover:bg-muted/50"
               >
@@ -149,7 +157,7 @@ export function EmployeesTable({
                   <div className="flex justify-center">
                     <Checkbox
                       checked={isSelected}
-                      onCheckedChange={() => onToggleRow(employee.id)}
+                      onCheckedChange={() => onToggleRow(String(employee.worker.id))}
                       onClick={(e) => e.stopPropagation()}
                       className="border-2 border-primary rounded"
                     />
@@ -157,22 +165,18 @@ export function EmployeesTable({
                 </TableCell>
 
                 {/* Name */}
-                <TableCell className="font-medium">{employee.name}</TableCell>
+                <TableCell className="font-medium">{getWorkerDisplayName(employee)}</TableCell>
 
                 {/* Email */}
                 <TableCell className="text-sm text-muted-foreground">
-                  {employee.email}
+                  {getWorkerEmail(employee)}
                 </TableCell>
 
                 {/* Status */}
                 <TableCell>
                   <StatusBadge
-                    status={employee.status}
-                    isOnline={
-                      employee.agents.length > 0
-                        ? employee.agents[0].is_online
-                        : undefined
-                    }
+                    status={getWorkerStatus(employee)}
+                    isOnline={employee.status === 'online'}
                   />
                 </TableCell>
 
@@ -182,7 +186,7 @@ export function EmployeesTable({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" size="sm" className="h-auto p-0">
-                          <RoleBadge role={employee.role} />
+                          {role ? <RoleBadge role={role} /> : <span className="text-sm">—</span>}
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start">
@@ -191,11 +195,11 @@ export function EmployeesTable({
                             key={role.r_id}
                             onClick={() => {
                               if (onChangeRole) {
-                                onChangeRole(employee.id, role);
+                                onChangeRole(String(employee.worker.id), role);
                               }
                             }}
                             className={
-                              employee.role.r_id === role.r_id ? 'bg-muted' : ''
+                              role.r_id === String(employee.worker.role_id) ? 'bg-muted' : ''
                             }
                           >
                             {role.r_name}
@@ -204,20 +208,20 @@ export function EmployeesTable({
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
-                    <RoleBadge role={employee.role} />
+                    (role ? <RoleBadge role={role} /> : <span className="text-sm">—</span>)
                   )}
                 </TableCell>
 
                 {/* Devices */}
                 <TableCell className="text-sm">
-                  <DevicesCount agents={employee.agents} />
+                  <DevicesCount agents={agents} />
                 </TableCell>
 
                 {/* Version */}
                 <TableCell className="text-sm">
-                  {employee.agents.length > 0 ? (
+                  {agents.length > 0 ? (
                     <div className="space-y-1">
-                      {employee.agents.map((agent) => (
+                      {agents.map((agent) => (
                         <div key={agent.agent_id}>
                           <AgentVersionBadge version={agent.agent_version} showUpdateStatus={true} />
                         </div>
@@ -239,19 +243,17 @@ export function EmployeesTable({
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="text-sm text-gray-600 cursor-help">
-                          {employee.status === 'invited'
-                            ? `Отправлено ${formatTimeAgo(employee.invited_at)}`
-                            : employee.agents.length > 0
-                              ? formatTimeAgo(employee.agents[0].last_seen_at)
-                              : '—'}
+                          {(() => {
+                            const lastSeen = getWorkerLastSeen(employee)
+                            return lastSeen && lastSeen.getTime() > 0 ? formatTimeAgo(lastSeen) : '—'
+                          })()}
                         </span>
                       </TooltipTrigger>
                       <TooltipContent>
-                        {employee.status === 'invited'
-                          ? formatFullDate(employee.invited_at)
-                          : employee.agents.length > 0
-                            ? formatFullDate(employee.agents[0].last_seen_at)
-                            : 'Нет данных'}
+                        {(() => {
+                          const lastSeen = getWorkerLastSeen(employee)
+                          return lastSeen && lastSeen.getTime() > 0 ? formatFullDate(lastSeen) : 'Нет данных'
+                        })()}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -270,12 +272,12 @@ export function EmployeesTable({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      {employee.status === 'invited' && (
+                      {getWorkerStatus(employee) === 'invited' && (
                         <>
                           <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
-                              onResendInvite(employee.id);
+                              onResendInvite(String(employee.worker.id));
                             }}
                           >
                             Отправить заново
@@ -283,7 +285,8 @@ export function EmployeesTable({
                           <DropdownMenuItem
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleCopyCode(employee.invite_token.code, e as any);
+                              const token = employee.worker.invitation?.token || '';
+                              handleCopyCode(token, e as any);
                             }}
                             className="gap-2"
                           >
@@ -292,7 +295,7 @@ export function EmployeesTable({
                           </DropdownMenuItem>
                         </>
                       )}
-                      {employee.status === 'active' && (
+                      {getWorkerStatus(employee) === 'active' && (
                         <>
                           <DropdownMenuItem
                             onClick={(e) => {
@@ -304,7 +307,7 @@ export function EmployeesTable({
                           </DropdownMenuItem>
                         </>
                       )}
-                      {employee.status === 'inactive' && (
+                      {/* {getWorkerStatus(employee) === 'inactive' && (
                         <>
                           <DropdownMenuItem
                             onClick={(e) => {
@@ -315,7 +318,7 @@ export function EmployeesTable({
                             Диагностика
                           </DropdownMenuItem>
                         </>
-                      )}
+                      )} */}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

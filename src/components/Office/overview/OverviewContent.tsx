@@ -1,12 +1,10 @@
 'use client'
 
-import { ReactElement, useEffect, useState } from 'react'
+import { ReactElement, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useFormatDuration } from '@/shared/utils/useFormatDuration'
 import { useOfficeStore } from '@/shared/store/office.store'
-import { useTeamStore } from '@/shared/store/team.store'
 import { TTopApp, TTopSite } from '@/shared/types/office.types'
-import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/constants'
 
 import styles from './OverviewContent.module.css'
 
@@ -31,8 +29,6 @@ export default function OverviewContent() {
   const topApps = useOfficeStore(state => state.topApps)
   const topSites = useOfficeStore(state => state.topSites)
   const workersOnline = useOfficeStore(state => state.workersOnline)
-  const currentTeam = useTeamStore(state => state.currentTeam)
-  const getOverviewData = useOfficeStore(state => state.getOverviewData)
 
   const t = useTranslations()
   const formatDuration = useFormatDuration()
@@ -42,28 +38,6 @@ export default function OverviewContent() {
   const [appsCollapsing, setAppsCollapsing] = useState(false)
   const [sitesCollapsing, setSitesCollapsing] = useState(false)
 
-  useEffect(() => {
-    if (!currentTeam?.c_id) return
-    let isActive = true
-    let inFlight = false
-
-    const tick = () => {
-      if (!isActive || inFlight) return
-      inFlight = true
-      getOverviewData()
-        .catch(() => {})
-        .finally(() => {
-          inFlight = false
-        })
-    }
-
-    tick()
-    const id = setInterval(tick, OVERVIEW_POLL_INTERVAL_MS)
-    return () => {
-      isActive = false
-      clearInterval(id)
-    }
-  }, [currentTeam?.c_id, getOverviewData])
 
   const cards: Card[] = [
     {

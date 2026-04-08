@@ -35,7 +35,7 @@ export type TTokenResponse = {
     u_middle: string
     u_email: string
     u_phone: string
-    u_role: string
+    u_role: number
     u_check_state: string | null
     u_ban: {
       auth: number
@@ -76,64 +76,6 @@ export type TEditUserResponse = {
   status?: string
   message?: string | string[]
   data?: any
-}
-
-// Типы для /0/user (GFPS API)
-export type TGetUsersRequest = {
-  token?: string
-  u_hash?: string
-  u_id?: string
-}
-export type TGetUsersResponse = {
-  status?: string
-  data?: {
-    users?: TUser[]
-    user?: TUser
-  }
-}
-
-export type TCreateUserRequest = {
-  uuid?: string
-  username: string
-  team?: string
-  data: {
-    email: string
-    role: string
-  }
-}
-export type TCreateUserResponse = {
-  status?: string
-  message?: string
-  data?: {
-    u_id: string
-    user?: TUser
-  }
-}
-
-export type TUpdateUserRequest = {
-  uuid: string
-  username?: string
-  data: {
-    email?: string
-    role?: string
-  }
-}
-export type TUpdateUserResponse = {
-  status?: string
-  message?: string
-  data?: {
-    user?: TUser
-  }
-}
-
-export type TDeleteUserRequest = {
-  u_id: string
-  token: string
-  u_hash: string
-}
-export type TDeleteUserResponse = {
-  status?: string
-  message?: string
 }
 
 export type TGetUserSubscriptionResponse = {
@@ -197,40 +139,4 @@ export type TGetPaymentResponse = {
   }
 }
 
-export type TGetManagerWorkersRequest = {
-  team_id: number
-}
-export type TGetManagerWorkersResponse = {
-  data: {
-    workers: TWorkerDocument[]
-  }
-}
 
-export type TgetManagerBucketsRequest = {
-  users: number[]
-  team_id: number
-}
-export type TGetManagerBucketsResponse = {
-  data: {
-    buckets: Record<
-      number,
-      {
-        [hash: string]: TBucketDocument
-      }
-    >
-  }
-}
-
-export type TGetManagerBucketsEventsRequest = {
-  buckets: string[]
-  limit?: number
-  start?: Date
-  end?: Date
-}
-export type TGetManagerBucketsEventsResponse = {
-  data: {
-    events: {
-      [hash: string]: TEventDocument[]
-    }
-  }
-}

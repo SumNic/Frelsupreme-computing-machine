@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useUserStore } from '@/shared/store/user.store'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -12,6 +11,7 @@ import TeamSelector from '../Office/TeamSelector'
 import DateRangeDropdown from '../common/DateRangeDropdown'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
+import { Logo } from './Logo'
 
 export default function UnifiedHeader() {
   const t = useTranslations('landing')
@@ -33,19 +33,45 @@ export default function UnifiedHeader() {
   // Office-specific state
   const getUserTeams = useTeamStore(state => state.getUserTeams)
   const currentTeam = useTeamStore(state => state.currentTeam)
+  const queryEvents = useOfficeStore(state => state.queryEvents)
+  const getDefaultWeekRange = () => {
+    const now = new Date()
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+    const start = new Date(end)
+    start.setDate(end.getDate() - 6)
+    start.setHours(0, 0, 0, 0)
+    return { from: start, to: end }
+  }
+
   const [range, setRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => {
     try {
       const raw = sessionStorage.getItem('officeDateRange')
-      if (!raw) return { from: undefined, to: undefined }
+      if (!raw) return getDefaultWeekRange()
       const parsed = JSON.parse(raw)
       return {
-        from: parsed?.from ? new Date(parsed.from) : undefined,
-        to: parsed?.to ? new Date(parsed.to) : undefined,
+        from: parsed?.from ? new Date(parsed.from) : getDefaultWeekRange().from,
+        to: parsed?.to ? new Date(parsed.to) : getDefaultWeekRange().to,
       }
     } catch {
-      return { from: undefined, to: undefined }
+      return getDefaultWeekRange()
     }
   })
+
+  const isSameRange = (a: { from?: Date; to?: Date }, b: { from?: Date; to?: Date }) => {
+    const aFrom = a.from ? a.from.getTime() : null
+    const aTo = a.to ? a.to.getTime() : null
+    const bFrom = b.from ? b.from.getTime() : null
+    const bTo = b.to ? b.to.getTime() : null
+    return aFrom === bFrom && aTo === bTo
+  }
+
+  useEffect(() => {
+    if (!queryEvents.start && !queryEvents.end) return
+    const nextRange = { from: queryEvents.start, to: queryEvents.end }
+    if (!isSameRange(range, nextRange)) {
+      setRange(nextRange)
+    }
+  }, [queryEvents.start, queryEvents.end])
 
   const logError = (prefix: string, error: unknown) => {
     const msg =
@@ -114,24 +140,12 @@ export default function UnifiedHeader() {
       <div className="max-w-6xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link href={logoLink} className="flex items-center">
-            <picture>
-              <source media="(max-width: 480px)" srcSet="/ctrldesk-logo-mobile.jpg" />
-              <Image
-                src="/ctrldesk-logo-desktop.jpg"
-                alt="CtrlDesk — программа мониторинга рабочего времени"
-                width={152}
-                height={80}
-                priority
-                className="h-12 w-auto sm:h-14"
-              />
-            </picture>
-          </Link>
+          <Logo href={logoLink} className="flex items-center" />
 
           {/* Desktop Navigation - only for authenticated users */}
           {isAuthenticated && (
             <nav className="hidden md:flex items-center gap-1">
-              {officeNavItems.map((item) => {
+              {officeNavItems.map(item => {
                 const isActive = activeTab === item.value
 
                 return (
@@ -209,7 +223,7 @@ export default function UnifiedHeader() {
             <nav className="flex flex-col">
               {isAuthenticated && (
                 <>
-                  {officeNavItems.map((item) => {
+                  {officeNavItems.map(item => {
                     const isActive = activeTab === item.value
                     return (
                       <Link

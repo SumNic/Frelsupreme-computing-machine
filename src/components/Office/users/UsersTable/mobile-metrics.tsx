@@ -1,12 +1,14 @@
 'use client';
 
 // Cache bust: v2
-import { Employee, TARGET_AGENT_VERSION } from '@/lib/types';
+import { TARGET_AGENT_VERSION } from '@/lib/types';
+import { TWorkerStats } from '@/shared/types/office.types'
+import { getWorkerLastSeen, getWorkerStatus } from '@/shared/utils/worker-utils'
 import { Card } from '@/components/ui/card';
 import { AlertCircle, CheckCircle2, Clock, RefreshCw } from 'lucide-react';
 
 interface MobileMetricsProps {
-  employees: Employee[];
+  employees: TWorkerStats[];
   selectedMetric: string;
   onMetricClick: (metric: string) => void;
 }
@@ -19,40 +21,36 @@ export function MobileMetrics({
   const [targetMajor, targetMinor, targetPatch] = TARGET_AGENT_VERSION.split('.').map(Number);
 
   const stats = {
-    not_installed: employees.filter(
-      (emp) => emp.status === 'not_invited' || emp.status === 'invited'
-    ).length,
+    not_installed: employees.filter((emp) => {
+      const status = getWorkerStatus(emp)
+      return status === 'not_invited' || status === 'invited'
+    }).length,
     offline: employees.filter((emp) => {
-      if (!emp.agents || emp.agents.length === 0) return false;
-      const lastAgent = emp.agents[emp.agents.length - 1];
-      if (!lastAgent.last_seen_at) return false;
+      const lastSeen = getWorkerLastSeen(emp)
+      if (!lastSeen || lastSeen.getTime() === 0) return false;
       const now = new Date();
       const diffMins = Math.floor(
-        (now.getTime() - lastAgent.last_seen_at.getTime()) / 60000
+        (now.getTime() - lastSeen.getTime()) / 60000
       );
       return diffMins >= 5 && diffMins < 60;
     }).length,
     active: employees.filter((emp) => {
-      if (!emp.agents || emp.agents.length === 0) return false;
-      const lastAgent = emp.agents[emp.agents.length - 1];
-      if (!lastAgent.last_seen_at) return false;
+      const lastSeen = getWorkerLastSeen(emp)
+      if (!lastSeen || lastSeen.getTime() === 0) return false;
       const now = new Date();
       const diffMins = Math.floor(
-        (now.getTime() - lastAgent.last_seen_at.getTime()) / 60000
+        (now.getTime() - lastSeen.getTime()) / 60000
       );
       return diffMins < 5;
     }).length,
     needsUpdate: employees.filter((emp) => {
-      if (!emp.agents || emp.agents.length === 0) return false;
-      return emp.agents.some((agent) => {
-        if (!agent.agent_version) return false;
-        const [major, minor, patch] = agent.agent_version.split('.').map(Number);
-        return (
-          major < targetMajor ||
-          (major === targetMajor && minor < targetMinor) ||
-          (major === targetMajor && minor === targetMinor && patch < targetPatch)
-        );
-      });
+      if (!emp.worker.client_version) return false
+      const [major, minor, patch] = emp.worker.client_version.split('.').map(Number);
+      return (
+        major < targetMajor ||
+        (major === targetMajor && minor < targetMinor) ||
+        (major === targetMajor && minor === targetMinor && patch < targetPatch)
+      );
     }).length,
   };
 

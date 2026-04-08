@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Employee } from '@/lib/types';
+import { TWorkerStats } from '@/shared/types/office.types'
 import {
   Dialog,
   DialogContent,
@@ -14,11 +14,13 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Copy, Check } from 'lucide-react';
 import { InviteStatusBadge } from './invite-status-badge';
+import { MailApiService } from '@/shared/api/mail.service';
+import { getWorkerDisplayName, getWorkerInviteStatus, getWorkerInviteToken } from '@/shared/utils/worker-utils'
 
 interface InstructionModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  employee: Employee;
+  employee: TWorkerStats;
 }
 
 export function InstructionModal({
@@ -29,26 +31,26 @@ export function InstructionModal({
   const { toast } = useToast();
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedInstructions, setCopiedInstructions] = useState(false);
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
 
-  const isExpired =
-    employee.invite_token.invite_status === 'expired';
+  const isExpired = getWorkerInviteStatus(employee) === 'expired';
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(employee.invite_token.code);
+    navigator.clipboard.writeText(getWorkerInviteToken(employee));
     setCopiedCode(true);
     toast({
       title: 'Код скопирован',
-      description: `Код ${employee.invite_token.code} скопирован в буфер обмена`,
+      description: `Код ${getWorkerInviteToken(employee)} скопирован в буфер обмена`,
     });
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const handleCopyInstructions = () => {
-    const instructions = `Инструкция установки агента для ${employee.name}:
+    const instructions = `Инструкция установки агента для ${getWorkerDisplayName(employee)}:
 
 1. Скачайте инсталлятор Windows-агента с сервера
 2. Запустите файл installer.exe с правами администратора
-3. При запросе введите код: ${employee.invite_token.code}
+3. При запросе введите код: ${getWorkerInviteToken(employee)}
 4. Дождитесь завершения установки
 
 Если у вас возникли проблемы, свяжитесь с IT-поддержкой.`;
@@ -62,16 +64,50 @@ export function InstructionModal({
     setTimeout(() => setCopiedInstructions(false), 2000);
   };
 
-  const handleSendEmail = () => {
-    toast({
-      title: 'Email отправлен',
-      description: `Инструкция отправлена на ${employee.email}`,
-    });
+  const buildInstructionText = () => {
+    return `Инструкция установки агента для ${getWorkerDisplayName(employee)}:
+
+1. Скачайте инсталлятор Windows-агента с сервера
+2. Запустите файл installer.exe с правами администратора
+3. При запросе введите код: ${getWorkerInviteToken(employee)}
+4. Дождитесь завершения установки
+
+Если у вас возникли проблемы, свяжитесь с IT-поддержкой.`;
+  };
+
+  const handleSendEmail = async () => {
+    if (!employee.worker.email) {
+      toast({
+        title: 'Email не указан',
+        description: 'У сотрудника нет email для отправки инструкции',
+      });
+      return;
+    }
+
+    setIsSendingEmail(true);
+    try {
+      await MailApiService.sendMail({
+        email: employee.worker.email,
+        subject: 'Инструкция по установке агента',
+        text: buildInstructionText(),
+      });
+      toast({
+        title: 'Email отправлен',
+        description: `Инструкция отправлена на ${employee.worker.email}`,
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Не удалось отправить email',
+        description: error?.message || 'Попробуйте позже',
+      });
+    } finally {
+      setIsSendingEmail(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col">
+      <DialogContent className="sm:max-w-150 max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Инструкция по установке</DialogTitle>
           <DialogDescription>Шаги для установки агента на компьютер сотрудника</DialogDescription>
@@ -79,7 +115,7 @@ export function InstructionModal({
 
         <div className="space-y-6 py-4 overflow-y-auto flex-1">
           {/* Warning if expired */}
-          {isExpired && (
+          {/* {isExpired && (
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-sm font-medium text-red-900">
                 Код устарел (действителен 7 дней)
@@ -88,7 +124,7 @@ export function InstructionModal({
                 Необходимо переиздать токен для продолжения установки
               </p>
             </div>
-          )}
+          )} */}
 
           {/* Code Section */}
           <div className="space-y-2">
@@ -97,7 +133,7 @@ export function InstructionModal({
             </label>
             <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border">
               <code className="flex-1 font-mono text-lg text-foreground">
-                {employee.invite_token.code}
+                {getWorkerInviteToken(employee)}
               </code>
               <Button
                 size="sm"
@@ -117,8 +153,7 @@ export function InstructionModal({
             <div className="flex items-center gap-2 pt-2">
               <span className="text-xs text-muted-foreground">Статус:</span>
               <InviteStatusBadge
-                status={employee.invite_token.invite_status}
-                usedByAgentId={employee.invite_token.used_by_agent_id}
+                status={getWorkerInviteStatus(employee)}
               />
             </div>
           </div>
@@ -130,7 +165,7 @@ export function InstructionModal({
             </label>
             <div className="space-y-3 p-3 bg-muted rounded-lg border border-border">
               <div className="flex gap-3">
-                <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                <span className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
                   1
                 </span>
                 <div>
@@ -143,7 +178,7 @@ export function InstructionModal({
                 </div>
               </div>
               <div className="flex gap-3">
-                <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                <span className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
                   2
                 </span>
                 <div>
@@ -156,7 +191,7 @@ export function InstructionModal({
                 </div>
               </div>
               <div className="flex gap-3">
-                <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                <span className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
                   3
                 </span>
                 <div>
@@ -169,7 +204,7 @@ export function InstructionModal({
                 </div>
               </div>
               <div className="flex gap-3">
-                <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                <span className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
                   4
                 </span>
                 <div>
@@ -185,12 +220,12 @@ export function InstructionModal({
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-end">
           <Button
             variant="outline"
             onClick={() => handleCopyInstructions()}
             disabled={isExpired}
-            className="gap-2"
+            className="gap-2 whitespace-normal"
           >
             <Copy className="w-4 h-4" />
             {copiedInstructions ? 'Скопирована' : 'Скопировать инструкцию'}
@@ -198,13 +233,11 @@ export function InstructionModal({
           <Button
             variant="outline"
             onClick={handleSendEmail}
-            disabled={isExpired}
+            disabled={isExpired || isSendingEmail}
           >
-            Отправить на email
+            {isSendingEmail ? 'Отправка...' : 'Отправить на email'}
           </Button>
-          <Button onClick={() => onOpenChange(false)}>Закрыть</Button>
         </DialogFooter>
-        <div className="sticky bottom-0 bg-white border-t pt-4 -mx-6 px-6 py-4" />
       </DialogContent>
     </Dialog>
   );

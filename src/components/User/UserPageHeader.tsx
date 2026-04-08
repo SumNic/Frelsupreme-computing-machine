@@ -10,18 +10,14 @@ import { TWorkerStats } from '@/shared/types/office.types'
 
 interface Props {
   employee: TWorkerStats
+  roleName?: string
   dateRange: {
     from: Date | undefined
     to: Date | undefined
   }
-  onDateChange: React.Dispatch<
-    React.SetStateAction<{
-      from: Date | undefined
-      to: Date | undefined
-    }>
-  >
+  onDateChange: (range: { from: Date | undefined; to: Date | undefined }) => void
 }
-export default function UserPageHeader({ employee, dateRange, onDateChange }: Props) {
+export default function UserPageHeader({ employee, roleName, dateRange, onDateChange }: Props) {
   const router = useRouter()
   const t = useTranslations('userProfile')
 
@@ -46,7 +42,7 @@ export default function UserPageHeader({ employee, dateRange, onDateChange }: Pr
                     {employee.isActive ? t('status.active') : t('status.inactive')} */}
         </div>
 
-        <EmployeeInfo employee={employee} />
+        <EmployeeInfo employee={employee} roleName={roleName} />
       </div>
     </Header>
   )

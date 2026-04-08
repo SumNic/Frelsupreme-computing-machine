@@ -30,7 +30,7 @@ export default function UserTimeline({ user }: Props) {
 
   const [selectedDuration, setSelectedDuration] = useState('1h')
   const [selectedAppTypes, setSelectedAppTypes] = useState(['productive', 'neutral', 'distracting'])
-  const bucketData = useOfficeStore(state => state.bucketEventsByUserId[user.id])
+  const bucketData = useOfficeStore(state => state.bucketEventsByUserId[user.worker.id])
 
   const DURATION_OPTIONS = [
     { value: '15m', label: '15м' },

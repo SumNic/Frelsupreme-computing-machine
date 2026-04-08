@@ -1,6 +1,7 @@
 // Типы для Admin Dashboard
 
 import { TRole } from "@/shared/api/ibronevik.service";
+import { TWorkerDocument } from "@/shared/types/gfps.types";
 
 export type Status = 'not_invited' | 'invited' | 'active' | 'inactive';
 export type InstallationState = 'not_installed' | 'installed';
@@ -9,7 +10,7 @@ export type LastAction = 'invited' | 'installed' | 'seen' | 'reinstalled' | 'tok
 export type ModuleKey = 'activity' | 'git' | 'checklist' | 'notifications' | 'reports';
 
 // Target agent version for all employees (default)
-export const TARGET_AGENT_VERSION = '1.2.0';
+export const TARGET_AGENT_VERSION = '1.0.0';
 
 export interface ModuleConfig {
   activity: boolean;
@@ -39,15 +40,12 @@ export interface InviteToken {
 }
 
 export interface Employee {
-  uuid: string;
-  id: string;
-  name: string;
-  email: string;
+  worker: TWorkerDocument;
   status: Status;
   last_action: LastAction;
   agents: Agent[];
   invite_token: InviteToken;
   invited_at: Date;
   installed_at?: Date; // дата первой регистрации агента
-  role: TRole; // роль сотрудника (определяет дефолтные модули)
+  role?: TRole;
 }

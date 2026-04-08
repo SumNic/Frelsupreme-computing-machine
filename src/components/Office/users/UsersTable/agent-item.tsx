@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-interface AgentItemProps {
+export interface AgentItemProps {
   agent: Agent;
   onUnlink: (agentId: string) => void;
   onUpdateName: (agentId: string, newName: string) => void;

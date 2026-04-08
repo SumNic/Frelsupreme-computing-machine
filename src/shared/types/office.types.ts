@@ -1,3 +1,6 @@
+import { TRole } from "@/shared/api/ibronevik.service"
+import { TBucketDocument, TInvitation, TWorkerDocument } from "@/shared/types/gfps.types"
+
 export type TTopApp = {
   id: number
   name: string
@@ -17,10 +20,9 @@ export type TTopSite = {
 }
 
 export type TWorkerStats = {
-  uuid: string
-  id: number
-  name: string
+  worker: TWorkerDocument & { invitation: TInvitation | null }
   status: string
+  agent: TBucketDocument
   activeTime: number
   productivity: number
   lastActivityTime: Date
@@ -30,7 +32,6 @@ export type TWorkerStats = {
     neutral: number
   }
 } & Partial<{
-  email: string
   productivePercent: number
   activityToday: number
   activityByWeek: number
