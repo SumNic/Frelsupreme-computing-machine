@@ -34,3 +34,9 @@
         display: none;
     }
 }
+
+.subtitleColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+}

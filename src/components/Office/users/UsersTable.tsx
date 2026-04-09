@@ -55,18 +55,14 @@ import {
   getWorkerStatus,
 } from '@/shared/utils/worker-utils'
 
-type UsersTableProps = {
-  users?: TWorkerStats[]
-}
-
-export default function UsersTable({ users: usersProp }: UsersTableProps) {
-  const usersFromStore = useOfficeStore(state => state.users)
+export default function UsersTable() {
+  const users = useOfficeStore(state => state.users)
+  const overviewLoading = useOfficeStore(state => state.overviewLoading)
   const user = useUserStore(state => state.user)
   const currentTeam = useTeamStore(state => state.currentTeam)
   const roles = useRolesStore(state => state.roles)
   const loadRoles = useRolesStore(state => state.loadRoles)
   const setRoles = useRolesStore(state => state.setRoles)
-  const users = usersProp !== undefined ? usersProp : usersFromStore
 
   const t = useTranslations('UsersTable')
   const router = useRouter()
@@ -104,11 +100,11 @@ export default function UsersTable({ users: usersProp }: UsersTableProps) {
   }, [user?.u_id, loadRoles])
 
   // Отслеживаем загрузку данных пользователей
-  useEffect(() => {
-    if (users && users.length > 0) {
+  useEffect(() => {    
+    if (users && users.length > 0 || !isLoadingUsers || !overviewLoading) {
       setIsLoadingUsers(false)
     }
-  }, [users])
+  }, [users, overviewLoading])
 
   // Обработчики
   const handleAddEmployee = (uuid: string, name: string, email: string, roleId?: string) => {

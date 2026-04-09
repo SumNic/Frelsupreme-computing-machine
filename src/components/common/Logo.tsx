@@ -20,7 +20,7 @@ export function Logo({ href = '/', className }: LogoProps) {
           width={152}
           height={80}
           priority
-          className="h-12 w-auto sm:h-14"
+          className="w-auto h-14"
         />
       </picture>
       <div className={styles.logoTextWrapper}>
@@ -29,7 +29,11 @@ export function Logo({ href = '/', className }: LogoProps) {
           <span className={styles.desk}>Desk</span>
         </h1>
 
-        <p className={`${inter.className} ${styles.subtitle}`}>УЧЕТ РАБОЧЕГО ВРЕМЕНИ</p>
+        <div className={styles.subtitleColumn}>
+          <p className={`${inter.className} ${styles.subtitle}`}>УПРАВЛЕНИЕ</p>
+          <p className={`${inter.className} ${styles.subtitle}`}>ПРОДУКТИВНОСТЬЮ</p>
+        </div>
+        
       </div>
     </Link>
   )

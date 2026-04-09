@@ -108,7 +108,7 @@ export function ManageRolesModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Управление ролями</DialogTitle>
           <DialogDescription>Просмотр, редактирование и создание ролей пользователей</DialogDescription>
@@ -171,7 +171,7 @@ export function ManageRolesModal({
             )}
           </TabsContent>
 
-          <TabsContent value="create" className="space-y-4 overflow-y-auto flex-1 min-h-0">
+          <TabsContent value="create" className="space-y-4 flex-1 min-h-0">
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium">
