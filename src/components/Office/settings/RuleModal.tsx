@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { CategoryNode, Rule, RuleDraft, SourceType, Productivity } from './categorization.types'
 import styles from './RuleModal.module.css'
@@ -25,7 +25,12 @@ type RuleModalProps = {
   onOpenCategoryEditor?: () => void
 }
 
-export default function RuleModal({
+export default function RuleModal(props: RuleModalProps) {
+  const modalKey = props.initial?.id || 'new'
+  return <RuleModalInner key={modalKey} {...props} />
+}
+
+function RuleModalInner({
   initial = null,
   categories = [],
   onSave,
@@ -41,14 +46,6 @@ export default function RuleModal({
   const [productivity, setProductivity] = useState<Productivity>(initial?.productivity || 'neutral')
   const [sourceType, setSourceType] = useState<SourceType>(initial?.sourceType || 'site')
   const isDefaultBrowserRule = initial?.id === 'default_browsers'
-
-  useEffect(() => {
-    setName(initial?.name || '')
-    setPattern(initial?.pattern || '')
-    setCategoryId(initial?.categoryId || '')
-    setProductivity(initial?.productivity || 'neutral')
-    setSourceType(initial?.sourceType || 'site')
-  }, [initial])
 
   const handleSave = () => {
     if (!name.trim() || !pattern.trim()) {

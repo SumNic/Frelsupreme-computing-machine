@@ -7,14 +7,14 @@ export default function SectionContainer({ titleKey, children }) {
 
   return (
     <div className={styles.mainContent}>
-      <div className={styles.section}>
+      {/* <div className={styles.section}> */}
         {titleKey && (
           <div className={styles.header}>
             <h3>{t(titleKey)}</h3>
           </div>
         )}
         {children}
-      </div>
+      {/* </div> */}
     </div>
   )
 }

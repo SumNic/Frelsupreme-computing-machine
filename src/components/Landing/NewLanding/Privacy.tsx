@@ -15,7 +15,7 @@ export default function Privacy() {
   ]
 
   return (
-    <section className="py-12 md:py-24 bg-white">
+    <section className="py-4 md:py-10 bg-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-8 md:p-12">
           <div className="flex gap-4 items-start mb-6">

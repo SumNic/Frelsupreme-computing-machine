@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, use, useMemo } from 'react'
 import UserPageHeader from '@/components/User/UserPageHeader'
 import { notFound } from 'next/navigation'
 import UserStats from '@/components/User/UserStats'
@@ -14,13 +14,26 @@ import { PrivateRoute } from '@/components/common/PrivateRoute'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
 import { useUserStore } from '@/shared/store/user.store'
+import { useRolesStore } from '@/shared/store/roles.store'
 import { TWorkerStats } from '@/shared/types/office.types'
 import { TTeamMember } from '@/shared/types/team.types'
 import { OVERVIEW_POLL_INTERVAL_MS } from '@/shared/constants'
+import { TRole } from '@/shared/api/ibronevik.service'
+import { TBucketDocument } from '@/shared/types/gfps.types'
 
 /** Минимальный TWorkerStats для участника без данных GFPS (например из Ibronevik) */
-function memberToWorkerStats(m: TTeamMember): TWorkerStats {
+function memberToWorkerStats(m: TTeamMember, _roles: TRole[]): TWorkerStats {
   const id = Number(m.u_id) || 0
+  const uuid = m.u_id || String(id)
+  const worker = {
+    id,
+    uuid,
+    created: m.joined_at ?? new Date(0).toISOString(),
+    username: m.u_name?.trim() || `Участник ${m.u_id}`,
+    email: m.u_email?.trim() || '',
+    role_id: m.u_role ? String(m.u_role) : undefined,
+    invitation: null,
+  }
   const emptyProductivity = {
     productive: { duration: 0, percent: 0 },
     neutral: { duration: 0, percent: 0 },
@@ -33,10 +46,9 @@ function memberToWorkerStats(m: TTeamMember): TWorkerStats {
     { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
   ]
   return {
-    id,
-    name: m.u_name?.trim() || `Участник ${m.u_id}`,
-    email: m.u_email?.trim() || undefined,
+    worker,
     status: 'offline',
+    agent: {} as TBucketDocument,
     activeTime: 0,
     productivity: 0,
     lastActivityTime: new Date(0),
@@ -56,8 +68,7 @@ function memberToWorkerStats(m: TTeamMember): TWorkerStats {
     topSites: [],
     totalDurationByProductivityForApps: { productive: 0, neutral: 0, distracting: 0 },
     teamProductivityOverview: { percent: 0, duration: 0, top: 0 },
-    role: m.u_role?.trim() || undefined,
-  } as TWorkerStats & { role?: string }
+  } as TWorkerStats
 }
 
 /** Минимальный TWorkerStats из текущего пользователя (профиль «себя») */
@@ -65,8 +76,18 @@ function userToWorkerStats(u: {
   u_id: string
   u_name?: string | null
   u_email?: string | null
-  u_role?: string
-}): TWorkerStats & { role?: string } {
+  u_role?: number
+}, _roles: TRole[]): TWorkerStats {
+  const id = Number(u.u_id) || 0
+  const worker = {
+    id,
+    uuid: u.u_id,
+    created: new Date(0).toISOString(),
+    username: (u.u_name || '').trim() || `Пользователь ${u.u_id}`,
+    email: (u.u_email || '').trim() || '',
+    role_id: u.u_role ? String(u.u_role) : undefined,
+    invitation: null,
+  }
   const emptyProductivity = {
     productive: { duration: 0, percent: 0 },
     neutral: { duration: 0, percent: 0 },
@@ -79,10 +100,9 @@ function userToWorkerStats(u: {
     { timeSlot: '15:00 - 18:00', productivity: { productive: 0, neutral: 0, distracting: 0, afk: 0 } },
   ]
   return {
-    id: Number(u.u_id) || 0,
-    name: (u.u_name || '').trim() || `Пользователь ${u.u_id}`,
-    email: (u.u_email || '').trim() || undefined,
+    worker,
     status: 'offline',
+    agent: {} as TBucketDocument,
     activeTime: 0,
     productivity: 0,
     lastActivityTime: new Date(0),
@@ -102,8 +122,7 @@ function userToWorkerStats(u: {
     topSites: [],
     totalDurationByProductivityForApps: { productive: 0, neutral: 0, distracting: 0 },
     teamProductivityOverview: { percent: 0, duration: 0, top: 0 },
-    role: (u.u_role || '').trim() || undefined,
-  } as TWorkerStats & { role?: string }
+  } as TWorkerStats
 }
 
 export default function UserPage({ params }: { params: Promise<{ id: string }> }) {
@@ -113,52 +132,48 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   const teamMembers = useTeamStore(state => state.teamMembers)
   const fetchTeamMembers = useTeamStore(state => state.fetchTeamMembers)
   const user = useUserStore(state => state.user)
+  const roles = useRolesStore(state => state.roles)
+  const loadRoles = useRolesStore(state => state.loadRoles)
 
   const { id } = use(params)
   const idNum = id ? parseInt(id, 10) : NaN
 
-  const [employee, setEmployee] = useState<TWorkerStats | null>(null)
   const [resolved, setResolved] = useState(false)
-
-  const [dateRange, setDateRange] = useState({
-    from: undefined as Date | undefined,
-    to: undefined as Date | undefined,
-  })
   const [isRangeLoading, setIsRangeLoading] = useState(false)
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem('officeDateRange')
-      if (!raw) return
-      const parsed = JSON.parse(raw)
-      const from = parsed?.from ? new Date(parsed.from) : undefined
-      const to = parsed?.to ? new Date(parsed.to) : undefined
-      if (from || to) setDateRange({ from, to })
-    } catch {
-      // ignore storage errors
-    }
-  }, [])
+  const queryEvents = useOfficeStore(state => state.queryEvents)
+
+  const getDefaultWeekRange = () => {
+    const now = new Date()
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+    const start = new Date(end)
+    start.setDate(end.getDate() - 6)
+    start.setHours(0, 0, 0, 0)
+    return { from: start, to: end }
+  }
 
   useEffect(() => {
-    try {
-      const payload = {
-        from: dateRange.from ? dateRange.from.toISOString() : null,
-        to: dateRange.to ? dateRange.to.toISOString() : null,
-      }
-      sessionStorage.setItem('officeDateRange', JSON.stringify(payload))
-    } catch {
-      // ignore storage errors
-    }
-  }, [dateRange.from, dateRange.to])
+    if (queryEvents.start || queryEvents.end) return
+    const { from, to } = getDefaultWeekRange()
+    useOfficeStore.setState({ queryEvents: { start: from, end: to } })
+  }, [queryEvents.start, queryEvents.end])
 
   useEffect(() => {
-    if (!currentTeam?.c_id) return
+    if (user?.u_id) {
+      loadRoles()
+    }
+  }, [user?.u_id, loadRoles])
+
+  const dateRange = { from: queryEvents.start, to: queryEvents.end }
+
+  const handleDateChange = (range: { from: Date | undefined; to: Date | undefined }) => {
     useOfficeStore.setState({
       queryEvents: {
-        start: dateRange.from,
-        end: dateRange.to,
+        start: range.from,
+        end: range.to,
       },
     })
-    if ((dateRange.from && dateRange.to) || (!dateRange.from && !dateRange.to)) {
+    const shouldFetch = (range.from && range.to) || (!range.from && !range.to)
+    if (shouldFetch) {
       setIsRangeLoading(true)
       getOverviewData()
         .catch(() => {})
@@ -166,7 +181,8 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
     } else {
       setIsRangeLoading(false)
     }
-  }, [currentTeam?.c_id, dateRange.from, dateRange.to, getOverviewData])
+    // no persistence: always reset to default on reload
+  }
 
   useEffect(() => {
     if (!currentTeam?.c_id) return
@@ -201,32 +217,30 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
       users.length === 0 ? getOverviewData().catch(() => {}) : Promise.resolve(),
       fetchTeamMembers(currentTeam.c_id),
     ]).finally(() => setResolved(true))
-  }, [currentTeam?.c_id, getOverviewData, fetchTeamMembers])
+  }, [currentTeam?.c_id, getOverviewData, fetchTeamMembers, users.length])
 
-  // Резолв employee: себя (user.u_id), GFPS (users), иначе teamMembers по u_id
-  useEffect(() => {
+  const employee = useMemo(() => {
     if (idNum !== idNum) {
-      setEmployee(null)
-      return
+      return null
     }
-    // Страница «себя»: id совпадает с текущим пользователем — показываем профиль из user store
-    if (user && String(user.u_id) === String(id)) {
-      setEmployee(userToWorkerStats(user))
-      return
-    }
-    const fromGFPS = users.find(u => u.id === idNum)
+    const fromGFPS = users.find(u => u.worker.id === idNum)
     if (fromGFPS) {
-      setEmployee(fromGFPS)
-      return
+      return fromGFPS
     }
-    if (!resolved) return
+    if (!resolved) return null
     const member = teamMembers.find(m => String(m.u_id) === String(id) || Number(m.u_id) === idNum)
     if (member) {
-      setEmployee(memberToWorkerStats(member))
-      return
+      return memberToWorkerStats(member, roles)
     }
-    setEmployee(null)
-  }, [id, idNum, user, users, teamMembers, resolved])
+    return null
+  }, [id, idNum, users, teamMembers, resolved, roles])
+
+  const roleName = useMemo(() => {
+    if (!employee) return undefined
+    const roleId = employee.worker.role_id
+    const found = roles.find(r => String(r.r_id) === String(roleId))
+    return found?.r_name
+  }, [employee, roles])
 
   if (idNum !== idNum) notFound()
   if (!currentTeam?.c_id) return <div style={{ padding: '2rem', textAlign: 'center' }}>Загрузка...</div>
@@ -245,7 +259,7 @@ export default function UserPage({ params }: { params: Promise<{ id: string }> }
   return (
     <PrivateRoute>
       <main>
-        <UserPageHeader employee={employee} dateRange={dateRange} onDateChange={setDateRange} />
+        <UserPageHeader employee={employee} roleName={roleName} dateRange={dateRange} onDateChange={handleDateChange} />
         {isRangeLoading && (
           <div style={{ padding: '0.75rem 2rem', textAlign: 'center', color: '#6b7280' }}>
             Загрузка данных по выбранному периоду...

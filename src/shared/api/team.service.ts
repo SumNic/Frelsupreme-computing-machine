@@ -179,18 +179,6 @@ class TeamService {
   }
 
   /**
-   * Получение списка участников команды.
-   * Form-urlencoded — CORS бэкенда не разрешает Content-Type: application/json.
-   */
-  async getTeamMembers(c_id: string) {
-    const auth = getAuthParams()
-    if (!auth.token || !auth.u_hash) {
-      throw { status: 'error', message: 'unauthorized access', code: '401', data: [] }
-    }
-    return checkError(await $api.post(`/car/${c_id}/members`, toFormBody(auth))) //TODO узнать про members
-  }
-
-  /**
    * Генерация кода приглашения в car.json.codes
    * Создает новый код в структуре codes машины
    */

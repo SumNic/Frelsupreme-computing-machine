@@ -1,10 +1,12 @@
 import OfficeSettings from '@/components/Office/settings/OfficeSettings'
-import styles from './SettingsPage.module.css'
+import SectionContainer from '@/components/Office/SectionContainer'
 
 export default function SettingsPage() {
   return (
-    <div className={styles.mainContent}>
-      <OfficeSettings />
+    <div className="mainContent">
+      <SectionContainer titleKey="sectionSettings">
+        <OfficeSettings />
+      </SectionContainer>
     </div>
   )
 }

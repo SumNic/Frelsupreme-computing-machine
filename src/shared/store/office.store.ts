@@ -2,12 +2,20 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { tryCatch } from '../utils'
 import { GFPSApiService } from '../api/gfps.servise'
-import { TBucket, TEventDocument, TWorkerDocument } from '../types/gfps.types'
+import Servise, { TEmployeeInvitationRow } from '../api/ibronevik.service'
 import { TActivitySummary, TTopApp, TTopSite, TWorkerStats, TWorkerTopApp } from '../types/office.types'
 import { useUserStore } from './user.store'
 import { useTeamStore } from './team.store'
 import { TUserDetails } from '../types/user.types'
-import { TGetManagerBucketsEventsRequest, TGetManagerBucketsResponse } from '../types/api.types'
+import {
+  TGetManagerBucketsEventsRequest,
+  TGetManagerBucketsResponse,
+  TBucket,
+  TBucketDocument,
+  TEventDocument,
+  TInvitation,
+  TWorkerDocument,
+} from '../types/gfps.types'
 import { WORKDAY_END_HOUR, WORKDAY_START_HOUR } from '../constants'
 
 interface TState {
@@ -15,6 +23,9 @@ interface TState {
     start: Date | undefined
     end: Date | undefined
   }
+  overviewLoading: boolean
+  lastOverviewKey: string | null
+  lastOverviewFetchedAt: number | null
   commonTime: number
   topApps: TTopApp[]
   topSites: TTopSite[]
@@ -34,6 +45,9 @@ interface TStore extends TState {
 
 const initialState: TState = {
   queryEvents: { start: undefined, end: undefined },
+  overviewLoading: false,
+  lastOverviewKey: null,
+  lastOverviewFetchedAt: null,
   commonTime: 0,
   topApps: [],
   topSites: [],
@@ -71,9 +85,29 @@ export const useOfficeStore = create(
             return
           }
 
+          const range = get().queryEvents
+          const key = JSON.stringify({
+            team_id,
+            start: range.start ? range.start.toISOString() : null,
+            end: range.end ? range.end.toISOString() : null,
+          })
+
+          if (get().overviewLoading && get().lastOverviewKey === key) {
+            return
+          }
+
+          const lastFetchedAt = get().lastOverviewFetchedAt
+          if (get().lastOverviewKey === key && lastFetchedAt && Date.now() - lastFetchedAt < 10_000) {
+            return
+          }
+
+          set({ overviewLoading: true, lastOverviewKey: key })
+
           let workersRes
+          let invitationUsers
           try {
             workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+            invitationUsers = await GFPSApiService.getManagerInvitations({ team_id: String(team_id) })
           } catch (err: any) {
             const msg = err?.message ?? String(err)
             const isUnauthorized = msg.toLowerCase().includes('unauthorized') || err?.status === 'error'
@@ -81,6 +115,7 @@ export const useOfficeStore = create(
               try {
                 await new Promise(r => setTimeout(r, 1500))
                 workersRes = await GFPSApiService.getManagerWorkers({ team_id })
+                invitationUsers = await GFPSApiService.getManagerInvitations({ team_id: String(team_id) })
               } catch (retryErr: any) {
                 set({ ...initialState, overviewLoadFailed: true })
                 return
@@ -90,8 +125,38 @@ export const useOfficeStore = create(
             }
           }
 
-          const workersDoc = workersRes.data.data.workers
-          console.log(workersDoc, 'workersDoc');
+          // 1. делаем Map по user.id
+          const invitationMap = new Map(
+            invitationUsers?.data.data?.invitations
+              .filter(inv => inv.user) // убираем null
+              .map(inv => [inv.user!.id, inv])
+          )
+
+          // 2. мержим
+          const workersDoc = workersRes.data.data.workers.map(user => {
+            const invitation = invitationMap.get(user.id)
+
+            return {
+              ...user,
+              invitation: invitation || null,
+            }
+          })
+
+          // 3. Создаём "виртуальных пользователей"
+          const invitedUsers = invitationUsers?.data.data?.invitations
+            .filter(inv => !inv.user)
+            .map(inv => ({
+              id: -inv.id, // важно: уникальный id
+              uuid: `invitation-${inv.id}`,
+              created: inv.created,
+              username: [inv.firstName, inv.lastName].filter(Boolean).join(' ') || undefined,
+              firstName: inv.firstName ?? undefined,
+              lastName: inv.lastName ?? undefined,
+              middleName: inv.middleName ?? undefined,
+              email: inv.email,
+              role_id: inv.role_id ?? undefined,
+              invitation: inv,
+            }))
 
           // Ограничиваем количество работников в зависимости от тарифа
           const teamSubscription = useTeamStore.getState().teamSubscription
@@ -109,6 +174,9 @@ export const useOfficeStore = create(
             // Тариф 3 или 6 - 51+ работников (без ограничений)
           }
 
+          const invitedUsersArr = Array.isArray(invitedUsers) ? invitedUsers : []
+          limitedWorkersDoc = [...limitedWorkersDoc, ...invitedUsersArr]
+
           let commonTime = 0
           let topApps: TTopApp[] = []
           let topSites: TTopSite[] = []
@@ -124,13 +192,40 @@ export const useOfficeStore = create(
             { buckets: TBucket[]; eventsByBucket: Record<string, TEventDocument[]> }
           > = {}
 
+          const workerIds = limitedWorkersDoc.map(worker => worker.id)
+          const resBuckets = await GFPSApiService.getManagerBuckets({ users: workerIds, team_id })
+          const bucketsByUser = resBuckets.data.data.buckets || []
+
+          const allBucketHashes = Array.from(
+            new Set(Object.values(bucketsByUser).flatMap(bucketsObj => Object.keys(bucketsObj)))
+          )
+
+          const eventsByBucket = await queryEventsInChunks(allBucketHashes, get().queryEvents)
+
           for (const worker of limitedWorkersDoc) {
-            const bucketsRes = await GFPSApiService.getManagerBuckets({ users: [worker.id], team_id })
+            const bucketsObj = bucketsByUser[worker.id] ?? {}
+            const bucketsCommonData = Object.values(bucketsObj).find(bucket => bucket.type === 'currentwindow')
 
-            const bucketsObj = bucketsRes.data.data.buckets[worker.id]
-
-            const eventsRes = await queryEvents(bucketsObj, get().queryEvents)
-            const eventsDoc = eventsRes.data.data.events
+            if (Object.keys(bucketsObj).length === 0) {
+              // Нет бакетов/событий — все равно добавляем пользователя в список с пустой статистикой
+              if (!users.some(u => u.worker.id === worker.id)) {
+                users.push({
+                  worker,
+                  agent: {} as TBucketDocument,
+                  status: 'offline',
+                  activeTime: 0,
+                  productivity: 0,
+                  lastActivityTime: new Date(0),
+                  productiveTimes: {
+                    productive: 0,
+                    distracting: 0,
+                    neutral: 0,
+                  },
+                } satisfies TWorkerStats)
+              }
+              continue
+            }
+            const eventsDoc = pickEventsByBucket(bucketsObj, eventsByBucket)
 
             const buckets = getBuckets(bucketsObj)
 
@@ -168,6 +263,23 @@ export const useOfficeStore = create(
             const effectiveAppEvents = subtractIntervalsFromEvents(appEvents, webEvents)
             const activeEvents = subtractIntervalsFromEvents([...webEvents, ...effectiveAppEvents], afkStatusEvents)
 
+            // Гарантируем, что сотрудник добавлен в массив users, даже если нет активности за период
+            if (!users.some(u => u.worker.id === worker.id)) {
+              users.push({
+                worker,
+                agent: bucketsCommonData ?? ({} as TBucketDocument),
+                status: 'offline',
+                activeTime: 0,
+                productivity: 0,
+                lastActivityTime: new Date(0),
+                productiveTimes: {
+                  productive: 0,
+                  distracting: 0,
+                  neutral: 0,
+                },
+              } satisfies TWorkerStats)
+            }
+
             activeEvents.forEach(adjustedEvent => {
               if (isSiteEvent(adjustedEvent)) {
                 calculateTopSites(adjustedEvent, topSites, categorisedSites, productiveTimes, worker.id)
@@ -175,11 +287,19 @@ export const useOfficeStore = create(
                 calculateTopApps(adjustedEvent, topApps, categorisedApps, productiveTimes, worker.id)
               }
               commonTime += secondsToMinutes(adjustedEvent.duration)
-              calculateUsersStats(users, workersOnline, worker, adjustedEvent, categorisedApps, categorisedSites)
+              calculateUsersStats(
+                users,
+                workersOnline,
+                worker,
+                adjustedEvent,
+                categorisedApps,
+                categorisedSites,
+                bucketsCommonData
+              )
             })
 
             users = users.map(user => {
-              if (user.id === worker.id) {
+              if (user.worker.id === worker.id) {
                 const time = calculateActiveTime(activeEvents)
                 const lastEvents = getLastActiveAppAndSite(activeEvents)
                 const afk = calculateAfkDurationToday(afkEvents)
@@ -262,7 +382,7 @@ export const useOfficeStore = create(
                 user.teamProductivityOverview!.top =
                   users
                     .toSorted((a, b) => a.teamProductivityOverview!.percent - b.teamProductivityOverview!.percent)
-                    .findIndex(user => user.id === worker.id) + 1
+                    .findIndex(user => user.worker.id === worker.id) + 1
               }
               return user
             })
@@ -279,7 +399,12 @@ export const useOfficeStore = create(
             workersOnline: Object.keys(workersOnline).length,
             users,
             bucketEventsByUserId,
+            overviewLoading: false,
+            lastOverviewFetchedAt: Date.now(),
           })
+        },
+        onFinally: () => {
+          set({ overviewLoading: false })
         },
       }),
   }))
@@ -288,21 +413,67 @@ export const useOfficeStore = create(
 /**
  * Запрашивает события по списку бакетов с учетом выбранного диапазона.
  */
-const queryEvents = async (
-  bucketsObj: TGetManagerBucketsResponse['data']['buckets'][number],
-  queryEvents: TState['queryEvents']
-) => {
-  const query: TGetManagerBucketsEventsRequest = {
-    buckets: Object.keys(bucketsObj),
+const getResolvedRange = (queryEvents: TState['queryEvents']) => {
+  if (queryEvents.start && queryEvents.end) {
+    return queryEvents
+  }
+  const now = new Date()
+  const end = new Date(now)
+  end.setHours(WORKDAY_END_HOUR, 0, 0, 0)
+  const start = new Date(end)
+  start.setDate(end.getDate() - 6)
+  start.setHours(WORKDAY_START_HOUR, 0, 0, 0)
+  return { start, end }
+}
+
+const queryEventsByBuckets = async (bucketHashes: string[], queryEvents: TState['queryEvents']) => {
+  if (bucketHashes.length === 0) {
+    return {}
   }
 
-  if (queryEvents.start && queryEvents.end) {
-    query.start = queryEvents.start
-    query.end = queryEvents.end
+  const query: TGetManagerBucketsEventsRequest = {
+    buckets: bucketHashes,
+  }
+
+  const resolved = getResolvedRange(queryEvents)
+  if (resolved.start && resolved.end) {
+    query.start = resolved.start
+    query.end = resolved.end
     query.limit = -1
   }
 
-  return GFPSApiService.getManagerBucketsEvents(query)
+  const res = await GFPSApiService.getManagerBucketsEvents(query)
+  return res.data.data.events
+}
+
+const queryEventsInChunks = async (bucketHashes: string[], queryEvents: TState['queryEvents']) => {
+  const unique = Array.from(new Set(bucketHashes))
+  if (unique.length === 0) return {}
+
+  const chunkSize = 60
+  const eventsByBucket: Record<string, TEventDocument[]> = {}
+
+  for (let i = 0; i < unique.length; i += chunkSize) {
+    const chunk = unique.slice(i, i + chunkSize)
+    const eventsChunk = await queryEventsByBuckets(chunk, queryEvents)
+    Object.assign(eventsByBucket, eventsChunk)
+  }
+
+  return eventsByBucket
+}
+
+const pickEventsByBucket = (
+  bucketsObj: TGetManagerBucketsResponse['data']['buckets'][number],
+  eventsByBucket: Record<string, TEventDocument[]>
+) => {
+  const picked: Record<string, TEventDocument[]> = {}
+  if (!bucketsObj) return picked
+  for (const hash of Object.keys(bucketsObj)) {
+    if (eventsByBucket[hash]) {
+      picked[hash] = eventsByBucket[hash]
+    }
+  }
+  return picked
 }
 
 /**
@@ -530,14 +701,15 @@ function getCategorised({ details, buckets, eventsDoc }: GetCategorisedProps) {
 const calculateUsersStats = (
   users: TWorkerStats[],
   workersOnline: Record<string, 1>,
-  worker: TWorkerDocument,
+  worker: TWorkerDocument & { invitation: TInvitation | null},
   ev: TEventDocument,
   categorisedApps: { name: string; productivity: TUserDetails['eff_typ'] }[],
-  categorisedSites: { name: string; productivity: TUserDetails['eff_typ'] }[]
+  categorisedSites: { name: string; productivity: TUserDetails['eff_typ'] }[],
+  agent: TBucketDocument | undefined
 ) => {
   const wasInLastMinute = wasEventInLastMinute(ev.timestamp)
   if (wasInLastMinute) workersOnline[worker.id] = 1
-  const userIndex = users.findIndex(el => el.id === worker.id)
+  const userIndex = users.findIndex(el => el.worker.id === worker.id)
   const u = users[userIndex]
 
   const lastTime = new Date(ev.timestamp)
@@ -561,8 +733,8 @@ const calculateUsersStats = (
     }
 
     users.push({
-      id: worker.id,
-      name: worker.username,
+      worker,
+      agent: agent ?? ({} as TBucketDocument),
       status: 'offline',
       activeTime: 0,
       productivity,

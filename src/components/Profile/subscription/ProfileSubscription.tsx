@@ -45,7 +45,14 @@ export default function ProfileSubscription() {
   // Состояния для управления модалками
   const [showChangePlanModal, setShowChangePlanModal] = useState(false)
   const [selectedTariffForChange, setSelectedTariffForChange] = useState<string | null>(null)
-  const [showChange, setShowChange] = useState(false)
+  const [showChange, setShowChange] = useState(() => {
+    const hasPendingPayment =
+      !!searchParams.get('p_id') || (typeof window !== 'undefined' && !!sessionStorage.getItem('pendingPaymentId'))
+    if (hasPendingPayment) return false
+    const hasChangePlan = !!searchParams.get('changePlan')
+    const hasSelectedTariff = typeof window !== 'undefined' && !!sessionStorage.getItem('selectedTariff')
+    return hasChangePlan || hasSelectedTariff
+  })
 
   // Получаем подписку команды (подписку администратора), а не текущего пользователя
   const teamSubscription = useTeamStore(state => state.teamSubscription)
@@ -67,8 +74,8 @@ export default function ProfileSubscription() {
   // Проверяем права: глобальный админ (u_role=4) или администратор команды
   const isTeamAdmin = (() => {
     if (!user) return false
-    // Глобальный администратор (u_role = "4") может управлять подписками всех команд
-    if (user.u_role === '4') {
+    // Глобальный администратор (u_role = 4) может управлять подписками всех команд
+    if (user.u_role === 4) {
       return true
     }
     // Администратор команды может управлять подпиской своей команды
@@ -102,17 +109,6 @@ export default function ProfileSubscription() {
       !!searchParams.get('p_id') || (typeof window !== 'undefined' && !!sessionStorage.getItem('pendingPaymentId'))
     return hasPId ? 'checking' : 'idle'
   })
-
-  // Проверяем, есть ли параметр changePlan в URL или selectedTariff в sessionStorage (после гидратации)
-  useEffect(() => {
-    // Не открываем Pricing во время проверки оплаты/возврата из платежа
-    if (paymentCheckState !== 'idle') return
-    const hasChangePlan = !!searchParams.get('changePlan')
-    const hasSelectedTariff = typeof window !== 'undefined' && !!sessionStorage.getItem('selectedTariff')
-    if (hasChangePlan || hasSelectedTariff) {
-      setShowChange(true)
-    }
-  }, [searchParams, paymentCheckState])
 
   const [payments, setPayments] = useState<TPayment[]>([])
   const [paymentsLoading, setPaymentsLoading] = useState(false)
@@ -163,23 +159,23 @@ export default function ProfileSubscription() {
     })
 
     const ids = rawIds.map(id => String(id)).filter(Boolean)
-
-    if (ids.length === 0) {
-      setPayments([])
-      return
-    }
-
     let isActive = true
-    setPaymentsLoading(true)
 
-    Promise.allSettled(ids.map(id => ApiService.getPayments(id)))
-      .then(results => {
+    const loadPayments = async () => {
+      if (ids.length === 0) {
+        setPayments([])
+        return
+      }
+
+      setPaymentsLoading(true)
+      try {
+        const results = await Promise.allSettled(ids.map(id => ApiService.getPayments(id)))
         if (!isActive) return
         const items = results.flatMap(result => {
           if (result.status !== 'fulfilled') return []
           return result.value?.data?.data?.payment || []
         })
-        
+
         const unique = new Map<string, TPayment>()
         items.forEach(item => {
           if (item?.p_id != null) unique.set(String(item.p_id), item)
@@ -192,10 +188,12 @@ export default function ProfileSubscription() {
         }
         const sorted = Array.from(unique.values()).sort((a, b) => toTimestamp(b) - toTimestamp(a))
         setPayments(sorted)
-      })
-      .finally(() => {
+      } finally {
         if (isActive) setPaymentsLoading(false)
-      })
+      }
+    }
+
+    loadPayments()
 
     return () => {
       isActive = false

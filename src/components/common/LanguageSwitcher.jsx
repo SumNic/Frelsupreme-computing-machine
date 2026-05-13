@@ -8,16 +8,12 @@ export default function LanguageSwitcher() {
   const router = useRouter()
 
   const [open, setOpen] = useState(false)
-  const [currentLocale, setCurrentLocale] = useState('ru') // по умолчанию
-  const wrapperRef = useRef(null)
-
-  // 📌 При монтировании компонента считываем локаль из cookie
-  useEffect(() => {
+  const [currentLocale, setCurrentLocale] = useState(() => {
+    if (typeof document === 'undefined') return 'ru'
     const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]*)/)
-    if (match) {
-      setCurrentLocale(match[1])
-    }
-  }, [])
+    return match ? match[1] : 'ru'
+  }) // по умолчанию
+  const wrapperRef = useRef(null)
 
   useEffect(() => {
     const handleClickOutside = event => {

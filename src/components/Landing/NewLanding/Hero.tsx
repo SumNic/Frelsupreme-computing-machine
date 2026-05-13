@@ -11,7 +11,7 @@ export default function Hero({ onDemoRequest }: HeroProps) {
   const t = useTranslations('landing')
 
   return (
-    <section className="bg-linear-to-b from-white to-muted py-12 md:py-24">
+    <section className="bg-linear-to-b from-white to-muted py-6 md:py-14">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           <div className="space-y-6">

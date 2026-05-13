@@ -4,6 +4,7 @@ import styles from './Header.module.css'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ReactNode } from 'react'
+import { Logo } from '@/components/common/Logo'
 
 interface HeaderProps {
   children: ReactNode
@@ -15,25 +16,10 @@ interface HeaderProps {
 const Header = ({
   children,
   leftContent = null,
-  logoLink = null,
+  logoLink = '/',
   headerActionsClassName = '',
   headerActionsStyle = {},
 }: HeaderProps) => {
-  const t = useTranslations('landing')
-
-  const logo = (
-    <picture>
-      <source media="(max-width: 768px)" srcSet="/ctrldesk-logo-mobile.jpg" />
-      <Image
-        src="/ctrldesk-logo-desktop.jpg"
-        alt={t('header.logo')}
-        width={152}
-        height={80}
-        priority
-        className={styles.logoImage}
-      />
-    </picture>
-  )
 
   return (
     <header className={styles.CommonHeader}>
@@ -41,13 +27,8 @@ const Header = ({
         <div className={styles.logoSection}>
           {leftContent && <div className={styles.leftContent}>{leftContent}</div>}
 
-          {logoLink ? (
-            <Link href={logoLink} className={styles.logoLink}>
-              {logo}
-            </Link>
-          ) : (
-            <div className={styles.logoWrapper}>{logo}</div>
-          )}
+          {/* Logo */}
+                    <Logo href={logoLink} className="flex items-center" />
         </div>
 
         {/* headerActions: allow external className / style through props */}

@@ -166,6 +166,8 @@
     "collapse": "Collapse"
   },
   "sections": {
+    "sectionOverview": "Overview",
+    "sectionSettings": "Settings",
     "sectionTeamMembers": "Team members",
     "sectionSystemUsers": "System users",
     "sectionUsedApps": "Used Applications",

@@ -86,7 +86,7 @@
 /* --- Адаптив --- */
 
 /* До 768px: убираем весь текст, оставляем только иконку */
-@media (max-width: 885px) {
+@media (max-width: 1235px) {
   .languageBtn {
     padding: 0.375rem 0.5rem;
     font-size: 0.8125rem;

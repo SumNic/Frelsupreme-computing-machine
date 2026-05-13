@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useUserStore } from '@/shared/store/user.store'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -12,12 +11,9 @@ import TeamSelector from '../Office/TeamSelector'
 import DateRangeDropdown from '../common/DateRangeDropdown'
 import { useOfficeStore } from '@/shared/store/office.store'
 import { useTeamStore } from '@/shared/store/team.store'
+import { Logo } from './Logo'
 
-interface UnifiedHeaderProps {
-  variant?: 'landing' | 'office'
-}
-
-export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProps) {
+export default function UnifiedHeader() {
   const t = useTranslations('landing')
   const router = useRouter()
   const pathname = usePathname()
@@ -26,22 +22,40 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // Навигация для авторизованных пользователей
+  const officeNavItems = [
+    { value: 'home', label: 'Главная', href: '/' },
+    { value: 'office', label: 'Кабинет', href: '/office' },
+  ]
+
+  const activeTab = pathname === '/office' ? 'office' : 'home'
+
   // Office-specific state
   const getUserTeams = useTeamStore(state => state.getUserTeams)
   const currentTeam = useTeamStore(state => state.currentTeam)
-  const [range, setRange] = useState<{ from: Date | undefined; to: Date | undefined }>(() => {
-    try {
-      const raw = sessionStorage.getItem('officeDateRange')
-      if (!raw) return { from: undefined, to: undefined }
-      const parsed = JSON.parse(raw)
-      return {
-        from: parsed?.from ? new Date(parsed.from) : undefined,
-        to: parsed?.to ? new Date(parsed.to) : undefined,
-      }
-    } catch {
-      return { from: undefined, to: undefined }
+  const queryEvents = useOfficeStore(state => state.queryEvents)
+  const getDefaultWeekRange = () => {
+    const now = new Date()
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+    const start = new Date(end)
+    start.setDate(end.getDate() - 6)
+    start.setHours(0, 0, 0, 0)
+    return { from: start, to: end }
+  }
+
+  const defaultRange = useMemo(() => getDefaultWeekRange(), [])
+
+  const range = useMemo(() => {
+    if (queryEvents.start || queryEvents.end) {
+      return { from: queryEvents.start, to: queryEvents.end }
     }
-  })
+    return defaultRange
+  }, [queryEvents.start, queryEvents.end, defaultRange])
+
+  useEffect(() => {
+    if (queryEvents.start || queryEvents.end) return
+    useOfficeStore.setState({ queryEvents: { start: defaultRange.from, end: defaultRange.to } })
+  }, [defaultRange, queryEvents.start, queryEvents.end])
 
   const logError = (prefix: string, error: unknown) => {
     const msg =
@@ -60,9 +74,6 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
   // Load overview data when team or date range changes
   useEffect(() => {
     if (!isAuthenticated || !currentTeam?.c_id) return
-    if (range.from && range.to) {
-      useOfficeStore.setState({ queryEvents: { start: range.from, end: range.to } })
-    }
     useOfficeStore
       .getState()
       .getOverviewData()
@@ -90,59 +101,37 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
         .getOverviewData()
         .catch(error => logError('[UnifiedHeader] Ошибка при загрузке данных обзора:', error))
     }
-    setRange({ from, to })
-    try {
-      const payload = {
-        from: from ? from.toISOString() : null,
-        to: to ? to.toISOString() : null,
-      }
-      sessionStorage.setItem('officeDateRange', JSON.stringify(payload))
-    } catch {
-      // ignore storage errors
-    }
+    // no persistence: always reset to default on reload
   }
 
   // Logo link depends on authentication
-  const logoLink = isAuthenticated ? '/office' : '/'
+  const logoLink = '/'
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-border">
       <div className="max-w-6xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link href={logoLink} className="flex items-center">
-            <picture>
-              <source media="(max-width: 480px)" srcSet="/ctrldesk-logo-mobile.jpg" />
-              <Image
-                src="/ctrldesk-logo-desktop.jpg"
-                alt="CtrlDesk — программа мониторинга рабочего времени"
-                width={152}
-                height={80}
-                priority
-                className="h-12 w-auto sm:h-14"
-              />
-            </picture>
-          </Link>
+          <Logo href={logoLink} className="flex items-center" />
 
           {/* Desktop Navigation - only for authenticated users */}
           {isAuthenticated && (
             <nav className="hidden md:flex items-center gap-1">
-              <Link
-                href="/"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  pathname === '/' ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                Главная
-              </Link>
-              <Link
-                href="/office"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                  pathname.startsWith('/office') ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                Кабинет
-              </Link>
+              {officeNavItems.map(item => {
+                const isActive = activeTab === item.value
+
+                return (
+                  <Link
+                    key={item.value}
+                    href={item.href}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                      isActive ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
             </nav>
           )}
 
@@ -206,25 +195,24 @@ export default function UnifiedHeader({ variant = 'landing' }: UnifiedHeaderProp
             <nav className="flex flex-col">
               {isAuthenticated && (
                 <>
-                  <Link
-                    href="/"
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                      pathname === '/' ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                    }`}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Главная
-                  </Link>
-                  <Link
-                    href="/office"
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
-                      pathname.startsWith('/office') ? 'text-primary hover:bg-muted' : 'text-foreground hover:bg-muted'
-                    }`}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Кабинет
-                  </Link>
+                  {officeNavItems.map(item => {
+                    const isActive = activeTab === item.value
+                    return (
+                      <Link
+                        key={item.value}
+                        href={item.href}
+                        className={`px-4 py-2 text-sm font-medium rounded-lg transition ${
+                          isActive ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                        }`}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    )
+                  })}
+                  <div className="px-4 py-2">
                     <TeamSelector />
+                  </div>
                 </>
               )}
             </nav>

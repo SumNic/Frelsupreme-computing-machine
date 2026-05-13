@@ -3,7 +3,7 @@
 
 :root {
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  --background: oklch(0.98 0.001 0);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.01 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.01 0);
@@ -59,12 +59,15 @@
   body {
     @apply bg-background text-foreground;
   }
+  html {
+    scrollbar-gutter: stable;
+  }
 }
 
 /* Office page mobile responsiveness */
 .mainContent {
   padding: 1.5rem 0;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;

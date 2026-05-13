@@ -2,7 +2,7 @@ export type TTeamMember = {
   u_id: string
   u_name: string
   u_email: string
-  u_role: string
+  u_role: number
   joined_at?: string
 }
 

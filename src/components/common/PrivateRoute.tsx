@@ -88,16 +88,6 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
     return null
   }
 
-  if (shouldEnforceSubscription && (!isResolved || subscriptionLoading)) {
-    return (
-      <div className={styles.subscriptionBlocked}>
-        <div className={styles.blockedCard}>
-          <p>{t('subscription.checkingStatus')}</p>
-        </div>
-      </div>
-    )
-  }
-
   if (shouldBlockForSubscription) {
     return (
       <div className={styles.subscriptionBlocked}>

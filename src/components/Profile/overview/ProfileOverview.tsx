@@ -31,14 +31,8 @@ export default function ProfileOverview() {
   const [citySearchQuery, setCitySearchQuery] = useState('')
   const [citySuggestions, setCitySuggestions] = useState<Array<{ id: string; name: string }>>([])
   const [showCitySuggestions, setShowCitySuggestions] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
   const cityInputRef = useRef<HTMLInputElement>(null)
   const citySuggestionsRef = useRef<HTMLDivElement>(null)
-
-  // Отслеживаем монтирование компонента на клиенте
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   // Функция для получения названия города по ID
   const getCityName = (cityId: string | null | undefined): string => {
@@ -97,6 +91,7 @@ export default function ProfileOverview() {
       setShowCitySuggestions(true)
     } else {
       // Если поле очищено, также очищаем ID города
+      setIsDirty(true)
       setUser(prev => ({ ...prev, location: '' }))
       setCitySuggestions([])
       setShowCitySuggestions(false)
@@ -106,6 +101,7 @@ export default function ProfileOverview() {
   // Обработчик выбора города из подсказок
   const handleCitySelect = (cityId: string, cityName: string) => {
     setCitySearchQuery(cityName)
+    setIsDirty(true)
     setUser(prev => ({ ...prev, location: cityId }))
     setCitySuggestions([])
     setShowCitySuggestions(false)
@@ -130,23 +126,6 @@ export default function ProfileOverview() {
     }
   }, [])
 
-  // Инициализация поля города при загрузке
-  useEffect(() => {
-    if (userStore?.u_city && cities) {
-      const cityName = getCityName(userStore.u_city)
-      if (cityName && cityName !== userStore.u_city) {
-        // Если получили название города (а не просто ID), устанавливаем его
-        setCitySearchQuery(cityName)
-      } else if (!citySearchQuery) {
-        // Если название не найдено, оставляем пустым
-        setCitySearchQuery('')
-      }
-    } else if (!userStore?.u_city && !citySearchQuery) {
-      // Если города нет, очищаем поле
-      setCitySearchQuery('')
-    }
-  }, [userStore?.u_city, cities])
-
   // Функция для получения position и department из u_details
   const getProfileDetails = () => {
     // Извлекаем position и department из u_details
@@ -160,38 +139,14 @@ export default function ProfileOverview() {
     return { position: '', department: '' }
   }
 
-  // Формируем начальное состояние (без чтения localStorage для SSR)
+  // Формируем начальное состояние
   const getInitialUser = () => {
     const fullNameParts = [userStore?.u_name, userStore?.u_middle, userStore?.u_family].filter(Boolean)
     const fullName = fullNameParts.join(' ')
 
-    // На сервере не читаем localStorage, чтобы избежать ошибок гидратации
-    // Всегда возвращаем пустые строки для position и department при инициализации
-    return {
-      fullName: fullName || '',
-      email: userStore?.u_email || '',
-      phone: userStore?.u_phone || '',
-      position: '', // Будет загружено из localStorage после монтирования
-      department: '', // Будет загружено из localStorage после монтирования
-      location: userStore?.u_city || '', // Это ID города, не название
-      registeredAt: '',
-    }
-  }
-
-  const [user, setUser] = useState<Record<TFormFields, string | null>>(getInitialUser())
-
-  useEffect(() => {
-    // Обновляем данные только после монтирования на клиенте
-    if (!isMounted) return
-
-    // Формируем полное имя из u_name, u_middle, u_family
-    const fullNameParts = [userStore?.u_name, userStore?.u_middle, userStore?.u_family].filter(Boolean)
-    const fullName = fullNameParts.join(' ')
-
-    // Получаем должность и отдел (теперь безопасно, так как мы на клиенте)
     const profileDetails = getProfileDetails()
 
-    setUser({
+    return {
       fullName: fullName || '',
       email: userStore?.u_email || '',
       phone: userStore?.u_phone || '',
@@ -199,8 +154,14 @@ export default function ProfileOverview() {
       department: profileDetails.department,
       location: userStore?.u_city || '', // Это ID города, не название
       registeredAt: '',
-    })
-  }, [userStore, isMounted])
+    }
+  }
+
+  const initialUser = getInitialUser()
+  const [user, setUser] = useState<Record<TFormFields, string | null>>(() => initialUser)
+  const [isDirty, setIsDirty] = useState(false)
+  const effectiveUser = isDirty ? user : initialUser
+  const cityDisplayName = useMemo(() => getCityName(effectiveUser.location), [effectiveUser.location, cities, locale])
 
   const t = useTranslations('profileOverview')
 
@@ -214,6 +175,7 @@ export default function ProfileOverview() {
   ]
 
   const handleChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsDirty(true)
     setUser(prev => ({ ...prev, [field]: e.target.value }))
   }
 
@@ -299,7 +261,7 @@ export default function ProfileOverview() {
       // Обработка местоположения
       // u_city должен быть ID города из справочника cities, а не произвольная строка
       // user.location содержит ID города (установлен при выборе из подсказок)
-      const locationId = user.location?.trim() || ''
+      const locationId = effectiveUser.location?.trim() || ''
       if (locationId !== (userStore?.u_city || '')) {
         if (locationId.length === 0) {
           // Если местоположение пустое, отправляем null
@@ -453,11 +415,12 @@ export default function ProfileOverview() {
                           ref={cityInputRef}
                           type="text"
                           name={FORM_FILEDS[field]}
-                          value={citySearchQuery}
+                          value={citySearchQuery || cityDisplayName}
                           onChange={handleCityInputChange}
                           onFocus={() => {
-                            if (citySearchQuery.trim()) {
-                              searchCities(citySearchQuery)
+                            const query = (citySearchQuery || cityDisplayName).trim()
+                            if (query) {
+                              searchCities(query)
                               setShowCitySuggestions(true)
                             }
                           }}
@@ -490,7 +453,7 @@ export default function ProfileOverview() {
                       <input
                         type="text"
                         name={FORM_FILEDS[field]}
-                        value={user[field] || ''}
+                        value={effectiveUser[field] || ''}
                         onChange={handleChange(field)}
                         className={styles.input}
                       />
@@ -498,12 +461,10 @@ export default function ProfileOverview() {
                   ) : (
                     <p suppressHydrationWarning>
                       {field === 'location'
-                        ? user[field]
-                          ? getCityName(user[field] as string)
-                          : isMounted
-                            ? '_'
-                            : ''
-                        : user[field] || (isMounted ? '_' : '')}
+                        ? effectiveUser[field]
+                          ? getCityName(effectiveUser[field] as string)
+                          : '_'
+                        : effectiveUser[field] || '_'}
                     </p>
                   )}
                 </div>
@@ -512,7 +473,7 @@ export default function ProfileOverview() {
           </div>
 
           {/* Дата регистрации - скрываем, если данных нет в API */}
-          {user.registeredAt && user.registeredAt !== '_' && (
+          {effectiveUser.registeredAt && effectiveUser.registeredAt !== '_' && (
             <div className={styles.footer}>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -527,7 +488,7 @@ export default function ProfileOverview() {
                 <rect width="16" height="16" x="3" y="4" rx="2" />
                 <path d="M3 10h18" />
               </svg>
-              <span>{t('registeredAt', { date: user.registeredAt })}</span>
+              <span>{t('registeredAt', { date: effectiveUser.registeredAt })}</span>
             </div>
           )}
         </div>

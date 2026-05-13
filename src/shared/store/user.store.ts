@@ -60,7 +60,7 @@ const initialState: TState = {
     u_name: '',
     u_middle: null,
     u_family: '',
-    u_role: '',
+    u_role: 0,
     u_phone: '',
     u_photo: '',
     u_city: '',
