@@ -16,7 +16,7 @@ export function Logo({ href = '/', className }: LogoProps) {
       <picture>
         <Image
           src="/ctrldesk-logo-mobile.jpg"
-          alt="CtrlDesk — программа мониторинга рабочего времени"
+          alt="CtrlDesk — управление продуктивностью"
           width={152}
           height={80}
           priority

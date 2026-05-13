@@ -32,7 +32,14 @@ import { ManageRolesModal } from '@/components/Office/users/UsersTable/manage-ro
 import { MobileEmployeeModal } from '@/components/Office/users/UsersTable/mobile-employee-modal'
 import Servise from '@/shared/api/ibronevik.service'
 import type { TRole } from '@/shared/api/ibronevik.service'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -67,6 +74,7 @@ export default function UsersTable() {
   const t = useTranslations('UsersTable')
   const router = useRouter()
   const formatDuration = useFormatDuration()
+  const getOverviewData = useOfficeStore(state => state.getOverviewData)
 
   const [isLoadingUsers, setIsLoadingUsers] = useState(true)
   const [showFilterSheet, setShowFilterSheet] = useState(false)
@@ -90,7 +98,6 @@ export default function UsersTable() {
   const [isImporting, setIsImporting] = useState(false)
   const [importProgress, setImportProgress] = useState<{ total: number; success: number; failed: number } | null>(null)
   const csvInputRef = useRef<HTMLInputElement | null>(null)
-  const inviteConfirmUrl = process.env.NEXT_PUBLIC_INVITE_CONFIRM_URL?.trim()
 
   // Загрузка ролей при монтировании
   useEffect(() => {
@@ -100,17 +107,20 @@ export default function UsersTable() {
   }, [user?.u_id, loadRoles])
 
   // Отслеживаем загрузку данных пользователей
-  useEffect(() => {    
-    if (users && users.length > 0 || !isLoadingUsers || !overviewLoading) {
+  useEffect(() => {
+    if ((users && users.length > 0) || !isLoadingUsers || !overviewLoading) {
       setIsLoadingUsers(false)
     }
   }, [users, overviewLoading])
 
   // Обработчики
-  const handleAddEmployee = (uuid: string, name: string, email: string, roleId?: string) => {
-    const selectedRole = roleId ? roles.find(r => r.r_id === String(roleId)) : roles[0]
-    showAlert({ text: [`${name} добавлен с ролью "${selectedRole?.r_name}"`] }, 2000)
+  const handleAddEmployee = async (name: string, roleId?: string) => {
+    const selectedRole = roleId ? roles.find(r => r.r_id === String(roleId)) : undefined
+    showAlert({ text: [`${name} добавлен ${selectedRole ? `с ролью ${selectedRole.r_name}` : 'без роли'}`] }, 2000)
     setShowAddModal(false)
+
+    // Обновляем список сотрудников сразу после добавления
+    await getOverviewData()
   }
 
   const handleOpenInstructions = useCallback((employee: TWorkerStats) => {
@@ -184,11 +194,11 @@ export default function UsersTable() {
     setIsSendingBulk(true)
     try {
       await new Promise(resolve => setTimeout(resolve, 500))
-      await employeeActions.resendInvitations(inviteConfirmUrl || undefined)
+      await employeeActions.resendInvitations()
     } finally {
       setIsSendingBulk(false)
     }
-  }, [employeeActions, inviteConfirmUrl])
+  }, [employeeActions])
 
   const handleBulkCopyCodes = useCallback(() => {
     employeeActions.copyCodes()
@@ -205,11 +215,11 @@ export default function UsersTable() {
   const handleBulkSendInvitation = useCallback(async () => {
     setIsSendingBulk(true)
     try {
-      await employeeActions.sendInvitations(inviteConfirmUrl || undefined)
+      await employeeActions.sendInvitations()
     } finally {
       setIsSendingBulk(false)
     }
-  }, [employeeActions, inviteConfirmUrl])
+  }, [employeeActions])
 
   const handleMetricClick = useCallback(
     (metric: string) => {
@@ -222,37 +232,30 @@ export default function UsersTable() {
     setEmployeeToDelete(employee)
   }, [])
 
-  const handleUpdateEmployee = useCallback(
-    (updatedEmployee: TWorkerStats) => {
-      // Обновляем выбранные карточки, чтобы данные сразу обновились в UI
-      setSelectedEmployee(prev =>
-        prev && prev.worker.id === updatedEmployee.worker.id ? updatedEmployee : prev
-      )
-      setMobileSelectedEmployee(prev =>
-        prev && prev.worker.id === updatedEmployee.worker.id ? updatedEmployee : prev
-      )
+  const handleUpdateEmployee = useCallback((updatedEmployee: TWorkerStats) => {
+    // Обновляем выбранные карточки, чтобы данные сразу обновились в UI
+    setSelectedEmployee(prev => (prev && prev.worker.id === updatedEmployee.worker.id ? updatedEmployee : prev))
+    setMobileSelectedEmployee(prev => (prev && prev.worker.id === updatedEmployee.worker.id ? updatedEmployee : prev))
 
-      // Синхронизируем данные в store, чтобы список и карточки обновились сразу
-      useOfficeStore.setState(state => ({
-        users: state.users.map(u => {
-          const isMatch =
-            String(u.worker.id) === String(updatedEmployee.worker.id) ||
-            String(u.worker.uuid) === String(updatedEmployee.worker.uuid)
-          if (!isMatch) return u
-          return {
-            ...u,
-            worker: {
-              ...u.worker,
-              username: updatedEmployee.worker.username,
-              email: updatedEmployee.worker.email,
-              role_id: updatedEmployee.worker.role_id,
-            },
-          }
-        }),
-      }))
-    },
-    []
-  )
+    // Синхронизируем данные в store, чтобы список и карточки обновились сразу
+    useOfficeStore.setState(state => ({
+      users: state.users.map(u => {
+        const isMatch =
+          String(u.worker.id) === String(updatedEmployee.worker.id) ||
+          String(u.worker.uuid) === String(updatedEmployee.worker.uuid)
+        if (!isMatch) return u
+        return {
+          ...u,
+          worker: {
+            ...u.worker,
+            username: updatedEmployee.worker.username,
+            email: updatedEmployee.worker.email,
+            role_id: updatedEmployee.worker.role_id,
+          },
+        }
+      }),
+    }))
+  }, [])
 
   const handleConfirmDelete = useCallback(() => {
     if (employeeToDelete) {
@@ -315,11 +318,7 @@ export default function UsersTable() {
     return lines.map(parseLine)
   }
 
-  const normalizeHeader = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/\s+/g, '')
-      .replace(/[_-]/g, '')
+  const normalizeHeader = (value: string) => value.toLowerCase().replace(/\s+/g, '').replace(/[_-]/g, '')
 
   const getFullNameColumnIndex = (headers: string[]) => {
     const normalized = headers.map(normalizeHeader)
@@ -475,7 +474,10 @@ export default function UsersTable() {
 
         const uniqueEntries = Array.from(
           new Map(
-            entries.map(entry => [`${entry.firstName.toLowerCase()}|${entry.lastName.toLowerCase()}|${entry.email.toLowerCase()}`, entry])
+            entries.map(entry => [
+              `${entry.firstName.toLowerCase()}|${entry.lastName.toLowerCase()}|${entry.email.toLowerCase()}`,
+              entry,
+            ])
           ).values()
         )
 
@@ -486,55 +488,46 @@ export default function UsersTable() {
         const concurrencyLimit = 3
         const delayBetweenRequestsMs = 200
 
-        await runWithConcurrency(
-          uniqueEntries,
-          concurrencyLimit,
-          delayBetweenRequestsMs,
-          async entry => {
-            if (!entry.firstName || !entry.lastName || !entry.email) {
-              failedCount += 1
-              setImportProgress(prev =>
-                prev ? { ...prev, failed: prev.failed + 1 } : { total: 0, success: 0, failed: 1 }
-              )
-              return
-            }
-            try {
-              if (!currentTeam?.c_id) throw new Error('Не выбрана команда')
-              const roleValue = entry.role ? parseInt(entry.role, 10) : NaN
-              const roleId =
-                Number.isFinite(roleValue)
-                  ? String(roleValue)
-                  : roles.find(r => r.r_name.toLowerCase() === entry.role.toLowerCase())?.r_id
-
-              const response = await GFPSApiService.createManagerInvitations({
-                team_id: String(currentTeam.c_id),
-                invitations: [
-                  {
-                    email: entry.email,
-                    role_id: roleId,
-                    firstName: entry.firstName,
-                    lastName: entry.lastName,
-                  },
-                ],
-              })
-
-              successCount += 1
-              setImportProgress(prev =>
-                prev ? { ...prev, success: prev.success + 1 } : { total: 0, success: 1, failed: 0 }
-              )
-            } catch (error) {
-              failedCount += 1
-              setImportProgress(prev =>
-                prev ? { ...prev, failed: prev.failed + 1 } : { total: 0, success: 0, failed: 1 }
-              )
-            }
+        await runWithConcurrency(uniqueEntries, concurrencyLimit, delayBetweenRequestsMs, async entry => {
+          if (!entry.firstName || !entry.lastName || !entry.email) {
+            failedCount += 1
+            setImportProgress(prev =>
+              prev ? { ...prev, failed: prev.failed + 1 } : { total: 0, success: 0, failed: 1 }
+            )
+            return
           }
-        )
+          try {
+            if (!currentTeam?.c_id) throw new Error('Не выбрана команда')
+            const roleValue = entry.role ? parseInt(entry.role, 10) : NaN
+            const roleId = Number.isFinite(roleValue)
+              ? String(roleValue)
+              : roles.find(r => r.r_name.toLowerCase() === entry.role.toLowerCase())?.r_id
 
-        showAlert(
-          { text: [`Импорт завершён. Успешно: ${successCount}, ошибок: ${failedCount}`] },
-          3000
-        )
+            const response = await GFPSApiService.createManagerInvitations({
+              team_id: String(currentTeam.c_id),
+              invitations: [
+                {
+                  email: entry.email,
+                  role_id: roleId,
+                  firstName: entry.firstName,
+                  lastName: entry.lastName,
+                },
+              ],
+            })
+
+            successCount += 1
+            setImportProgress(prev =>
+              prev ? { ...prev, success: prev.success + 1 } : { total: 0, success: 1, failed: 0 }
+            )
+          } catch (error) {
+            failedCount += 1
+            setImportProgress(prev =>
+              prev ? { ...prev, failed: prev.failed + 1 } : { total: 0, success: 0, failed: 1 }
+            )
+          }
+        })
+
+        showAlert({ text: [`Импорт завершён. Успешно: ${successCount}, ошибок: ${failedCount}`] }, 3000)
       } catch (error) {
         console.error('[UsersTable] Ошибка импорта CSV:', error)
         showAlert({ text: ['Не удалось импортировать CSV'] }, 2000)
@@ -553,7 +546,7 @@ export default function UsersTable() {
         r_name: updatedRole.r_name,
         r_description: updatedRole.r_description,
       })
-      
+
       setRoles(roles.map(r => (r.r_id === updatedRole.r_id ? updatedRole : r)))
 
       showAlert({ text: [`Роль "${updatedRole.r_name}" обновлена`] }, 2000)
@@ -596,9 +589,7 @@ export default function UsersTable() {
       if (tId !== undefined && tId !== null) {
         const normalizedId = String(tId)
         // Заменяем временный ID на реальный от сервера
-        setRoles(prev =>
-          prev.map(r => (r.r_id === tempId ? { ...r, r_id: normalizedId } : r))
-        )
+        setRoles(prev => prev.map(r => (r.r_id === tempId ? { ...r, r_id: normalizedId } : r)))
       } else {
         // Если сервер не вернул id, перезагружаем роли
         await loadRoles()
@@ -683,9 +674,7 @@ export default function UsersTable() {
 
     const tableRows = [
       `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`,
-      ...rows.map(
-        row => `<tr>${row.map(cell => `<td>${escapeHtml(String(cell))}</td>`).join('')}</tr>`
-      ),
+      ...rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(String(cell))}</td>`).join('')}</tr>`),
     ].join('')
 
     const html = `<!DOCTYPE html>
@@ -742,7 +731,7 @@ export default function UsersTable() {
   const handleSelectAll = useCallback(
     (checked: boolean) => {
       if (checked) {
-      setSelectedRows(new Set(filteredEmployees.map(emp => String(emp.worker.id))))
+        setSelectedRows(new Set(filteredEmployees.map(emp => String(emp.worker.id))))
       } else {
         setSelectedRows(new Set())
       }
@@ -759,20 +748,12 @@ export default function UsersTable() {
           <div className="mb-4 md:mb-6">
             <div className="block md:hidden">
               {users && (
-                <MobileMetrics
-                  employees={users}
-                  selectedMetric={metricFilter}
-                  onMetricClick={handleMetricClick}
-                />
+                <MobileMetrics employees={users} selectedMetric={metricFilter} onMetricClick={handleMetricClick} />
               )}
             </div>
             <div className="hidden md:block">
               {users && (
-                <MetricsCards
-                  employees={users}
-                  onStatusClick={handleMetricClick}
-                  selectedStatus={metricFilter}
-                />
+                <MetricsCards employees={users} onStatusClick={handleMetricClick} selectedStatus={metricFilter} />
               )}
             </div>
           </div>
@@ -795,12 +776,7 @@ export default function UsersTable() {
               <Settings className="w-4 h-4" />
               <span className="hidden md:inline">Настроить роли</span>
             </Button>
-            <Button
-              variant="outline"
-              className="gap-2 h-9 md:h-auto"
-              size="default"
-              onClick={handleDownloadTable}
-            >
+            <Button variant="outline" className="gap-2 h-9 md:h-auto" size="default" onClick={handleDownloadTable}>
               <Download className="w-4 h-4" />
               <span className="hidden md:inline">Скачать</span>
             </Button>
@@ -834,20 +810,14 @@ export default function UsersTable() {
               </DialogHeader>
 
               <div className="space-y-3 text-sm text-muted-foreground">
-                <div>
-                  Обязательные колонки: `email` и ФИО.
-                </div>
-                <div>
-                  Возможные варианты заголовков:
-                </div>
+                <div>Обязательные колонки: `email` и ФИО.</div>
+                <div>Возможные варианты заголовков:</div>
                 <div className="space-y-1 font-mono text-xs text-foreground bg-muted rounded-md p-3">
                   first_name, last_name, email, role
                   <br />
                   name, email, role
                 </div>
-                <div>
-                  Колонка роли может быть числом (ID) или названием роли.
-                </div>
+                <div>Колонка роли может быть числом (ID) или названием роли.</div>
               </div>
 
               <DialogFooter>
@@ -957,10 +927,7 @@ export default function UsersTable() {
             <div className="animate-pulse text-muted-foreground">Загрузка...</div>
           </div>
         ) : users.length === 0 ? (
-          <EmptyState
-            onAddEmployee={() => setShowAddModal(true)}
-            onImportCsv={handleMassImportClick}
-          />
+          <EmptyState onAddEmployee={() => setShowAddModal(true)} onImportCsv={handleMassImportClick} />
         ) : filteredEmployees.length > 0 ? (
           <>
             {/* Mobile: Card list */}
@@ -980,11 +947,11 @@ export default function UsersTable() {
                     handleResendInvite(String(employee.worker.id))
                     showAlert({ text: [`Приглашение отправлено для ${getWorkerDisplayName(employee)}`] }, 2000)
                   }}
-                  onView={(emp) => {
+                  onView={emp => {
                     setMobileSelectedEmployee(emp)
                     setShowMobileModal(true)
                   }}
-                  onInstruction={(emp) => {
+                  onInstruction={emp => {
                     handleOpenInstructions(emp)
                   }}
                 />
@@ -1035,7 +1002,7 @@ export default function UsersTable() {
                 </TableHeader>
                 <TableBody>
                   {filteredEmployees.map(employee => {
-                  const isSelected = selectedRows.has(String(employee.worker.id))
+                    const isSelected = selectedRows.has(String(employee.worker.id))
 
                     return (
                       <TableRow
@@ -1070,10 +1037,7 @@ export default function UsersTable() {
 
                         {/* Status */}
                         <TableCell>
-                          <StatusBadge
-                            status={getWorkerStatus(employee)}
-                            isOnline={employee.status === 'online'}
-                          />
+                          <StatusBadge status={getWorkerStatus(employee)} isOnline={employee.status === 'online'} />
                         </TableCell>
 
                         {/* Active Time */}
@@ -1081,9 +1045,7 @@ export default function UsersTable() {
                           {employee.activeTime === 0 ? (
                             '—'
                           ) : (
-                            <span className="text-sm text-gray-600">
-                              {formatDuration(employee.activeTime)}
-                            </span>
+                            <span className="text-sm text-gray-600">{formatDuration(employee.activeTime)}</span>
                           )}
                         </TableCell>
 
@@ -1263,7 +1225,8 @@ export default function UsersTable() {
         <AlertDialogContent>
           <AlertDialogTitle>Удалить сотрудника?</AlertDialogTitle>
           <AlertDialogDescription>
-            Вы уверены, что хотите удалить {employeeToDelete ? getWorkerDisplayName(employeeToDelete) : ''}? Это действие нельзя отменить.
+            Вы уверены, что хотите удалить {employeeToDelete ? getWorkerDisplayName(employeeToDelete) : ''}? Это
+            действие нельзя отменить.
           </AlertDialogDescription>
           <div className="flex gap-3 justify-end">
             <AlertDialogCancel>Отмена</AlertDialogCancel>

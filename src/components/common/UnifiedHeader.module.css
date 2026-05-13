@@ -1,9 +1,9 @@
 .logoTextWrapper {
-    padding-top: 7px;
-    margin-left: -2px;
+  padding-top: 7px;
+  margin-left: -2px;
 }
 .logo {
-    margin-left: -2px;
+  margin-left: -2px;
 }
 
 .ctrl {
@@ -30,13 +30,13 @@
 }
 
 @media (max-width: 510px) {
-    .logoTextWrapper {
+  .logoTextWrapper {
         display: none;
     }
 }
 
 .subtitleColumn {
-    display: flex;
-    flex-direction: column;
-    align-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
 }

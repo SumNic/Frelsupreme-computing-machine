@@ -193,7 +193,8 @@ export const useOfficeStore = create(
           > = {}
 
           const workerIds = limitedWorkersDoc.map(worker => worker.id)
-          const bucketsByUser = await getBucketsByUsersInChunks(workerIds, team_id)
+          const resBuckets = await GFPSApiService.getManagerBuckets({ users: workerIds, team_id })
+          const bucketsByUser = resBuckets.data.data.buckets || []
 
           const allBucketHashes = Array.from(
             new Set(Object.values(bucketsByUser).flatMap(bucketsObj => Object.keys(bucketsObj)))
@@ -261,6 +262,23 @@ export const useOfficeStore = create(
             const afkStatusEvents = afkEvents.filter(ev => (ev.data.status || '').toLocaleLowerCase() === 'afk')
             const effectiveAppEvents = subtractIntervalsFromEvents(appEvents, webEvents)
             const activeEvents = subtractIntervalsFromEvents([...webEvents, ...effectiveAppEvents], afkStatusEvents)
+
+            // Гарантируем, что сотрудник добавлен в массив users, даже если нет активности за период
+            if (!users.some(u => u.worker.id === worker.id)) {
+              users.push({
+                worker,
+                agent: bucketsCommonData ?? ({} as TBucketDocument),
+                status: 'offline',
+                activeTime: 0,
+                productivity: 0,
+                lastActivityTime: new Date(0),
+                productiveTimes: {
+                  productive: 0,
+                  distracting: 0,
+                  neutral: 0,
+                },
+              } satisfies TWorkerStats)
+            }
 
             activeEvents.forEach(adjustedEvent => {
               if (isSiteEvent(adjustedEvent)) {
@@ -442,25 +460,6 @@ const queryEventsInChunks = async (bucketHashes: string[], queryEvents: TState['
   }
 
   return eventsByBucket
-}
-
-const getBucketsByUsersInChunks = async (userIds: number[], team_id: number) => {
-  const unique = Array.from(new Set(userIds))
-  if (unique.length === 0) return {}
-
-  const bucketsByUser: TGetManagerBucketsResponse['data']['buckets'] = {}
-
-  const delayMs = 150
-
-  for (const userId of unique) {
-    const res = await GFPSApiService.getManagerBuckets({ users: [userId], team_id })
-    Object.assign(bucketsByUser, res.data.data.buckets)
-    if (delayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, delayMs))
-    }
-  }
-
-  return bucketsByUser
 }
 
 const pickEventsByBucket = (

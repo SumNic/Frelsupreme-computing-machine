@@ -42,22 +42,12 @@ function getAuthPayload() {
 }
 
 class ApiService {
-  async sendMail(payload: { email: string; subject: string; text: string }) {
-    return checkError(
-      await $api.post('/send-email', {
-        email: payload.email,
-        subject: payload.subject,
-        text: payload.text,
-      })
-    )
-  }
-
-  async sendBulkMail(emails: string[], confirmUrl: string) {
+  async sendBulkMail(emails: string[], subject: string, texts: string[]) {
     return checkError(
       await $api.post('/send-email', {
         emails,
-        subject: 'Приглашение от CtrlDesk',
-        text: `Для скачивания инсталлятора перейдите по ссылке ${confirmUrl}`,
+        subject,
+        texts,
       })
     )
   }

@@ -1,19 +1,14 @@
 import nodemailer from 'nodemailer'
+import pLimit from 'p-limit'
 
 export async function POST(req: Request) {
-  const { email, emails, subject, text } = await req.json()
-  const recipients: string[] = Array.isArray(emails)
-    ? emails
-    : typeof email === 'string'
-    ? [email]
-    : []
+  const { emails, subject, texts } = await req.json()
 
-  if (recipients.length === 0) {
+  if (emails.length === 0) {
     return Response.json({ success: false, error: 'Email list is empty' }, { status: 400 })
   }
 
-  const port =
-  process.env.SMTP_PORT !== undefined ? Number(process.env.SMTP_PORT) : undefined
+  const port = process.env.SMTP_PORT !== undefined ? Number(process.env.SMTP_PORT) : undefined
 
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -26,23 +21,21 @@ export async function POST(req: Request) {
   })
 
   const fromAddress = `"CtrlDesk" <${process.env.SMTP_FROM}>`
-  const sendOptions =
-    recipients.length > 1
-      ? {
-          from: fromAddress,
-          to: process.env.SMTP_FROM,
-          bcc: recipients,
-          subject,
-          text,
-        }
-      : {
-          from: fromAddress,
-          to: recipients[0],
-          subject,
-          text,
-        }
 
-  await transporter.sendMail(sendOptions)
+  const limit = pLimit(5) // максимум 5 одновременно
+
+  await Promise.all(
+    emails.map((email: string, index: number) =>
+      limit(() =>
+        transporter.sendMail({
+          from: fromAddress,
+          to: email,
+          subject,
+          text: texts[index],
+        })
+      )
+    )
+  )
 
   return Response.json({ success: true })
 }

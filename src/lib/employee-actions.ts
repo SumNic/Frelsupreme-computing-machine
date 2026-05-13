@@ -9,6 +9,7 @@ import {
   getWorkerInviteToken,
   getWorkerStatus,
 } from '@/shared/utils/worker-utils'
+import Servise from '@/shared/api/ibronevik.service'
 
 export const EMPLOYEE_ACTION_LABELS = {
   SEND_INVITATIONS: 'Отправить приглашения',
@@ -20,6 +21,10 @@ export interface EmployeeActionsContext {
   filteredEmployees: TWorkerStats[]
   selectedRows: Set<string>
   onClearSelection: () => void
+}
+
+const fillTemplate = (template: string, data: Record<string, string>) => {
+  return template.replace(/%(\w+)%/g, (_, key) => data[key] ?? '')
 }
 
 export function createEmployeeActions(context: EmployeeActionsContext) {
@@ -78,9 +83,7 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
 
     sendInvitations: async (confirmUrl?: string) => {
       const selectedEmployees = filteredEmployees.filter(
-        emp =>
-          selectedRows.has(String(emp.worker.id)) &&
-          (getWorkerStatus(emp) === 'not_invited')
+        emp => selectedRows.has(String(emp.worker.id)) && getWorkerStatus(emp) === 'not_invited'
       )
 
       if (selectedEmployees.length === 0) {
@@ -103,8 +106,20 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
       }
 
       try {
+        const res = await Servise.getData()
+        const template = res.data.data.data.lang_vls['instruction']['1']
+        const url = res.data.data.data.site_constants['url_install_1_0']['value']
         const emails = selectedEmployees.map(emp => getWorkerEmail(emp))
-        await MailApiService.sendBulkMail(emails, resolvedConfirmUrl)
+        const texts = selectedEmployees.map(emp =>
+          fillTemplate(template, {
+            name: getWorkerDisplayName(emp),
+            token: getWorkerInviteToken(emp),
+            url,
+          })
+        )
+
+        const subject = 'Приглашение от CtrlDesk'
+        await MailApiService.sendBulkMail(emails, subject, texts)
         const payload = selectedEmployees.reduce(
           (acc, emp) => {
             const inviteId = emp.worker.invitation?.id
@@ -151,8 +166,20 @@ export function createEmployeeActions(context: EmployeeActionsContext) {
       }
 
       try {
+        const res = await Servise.getData()
+        const template = res.data.data.data.lang_vls['instruction']['1']
+        const url = res.data.data.data.site_constants['url_install_1_0']['value']
+
         const emails = selectedEmployees.map(emp => getWorkerEmail(emp))
-        await MailApiService.sendBulkMail(emails, resolvedConfirmUrl)
+        const texts = selectedEmployees.map(emp =>
+          fillTemplate(template, {
+            name: getWorkerDisplayName(emp),
+            token: getWorkerInviteToken(emp),
+            url,
+          })
+        )
+        const subject = 'Повторное приглашение от CtrlDesk'
+        await MailApiService.sendBulkMail(emails, subject, texts)
         const payload = selectedEmployees.reduce(
           (acc, emp) => {
             const inviteId = emp.worker.invitation?.id

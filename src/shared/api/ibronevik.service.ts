@@ -127,6 +127,26 @@ export type TGetAllRolesResponse = {
   message?: string
 }
 
+export type TGetDataResponse = {
+  code: string
+  status: 'success' | 'error'
+  data: {
+    data: {
+      lang_vls: {
+        [key: string]: {
+          '1': string
+          '2': string
+        }
+      },
+      site_constants: {
+        [key: string]: {
+          [key: string]: string
+        }
+      }
+    }
+  }
+}
+
 const IBRONEVIK_AW_ROOT = process.env.NEXT_PUBLIC_IBRONEVIK_API_URL
 
 const $api = axios.create({
@@ -522,6 +542,21 @@ class ApiService {
         data: JSON.stringify({
           '{$r_id}': r_id,
         }),
+        token,
+        u_hash,
+      })
+    )
+  }
+
+  /**
+   * Получение данных
+   */
+  async getData() {
+    const token = localStorage.getItem('token')
+    const u_hash = localStorage.getItem('u_hash')
+
+    return checkError<TGetDataResponse>(
+      await $api.post(`/data`, {
         token,
         u_hash,
       })
